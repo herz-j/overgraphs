@@ -11,4 +11,4 @@ wheels/
 # temporary data
 cache/
 outputs/
-
+scratch/
