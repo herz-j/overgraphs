@@ -1,3 +1,4 @@
+import overgraphs
 import json
 from dataclasses import dataclass
 from datetime import date
@@ -16,9 +17,9 @@ def load_data(path: str) -> dict:
         data = json.load(f)
         return Dataset(
             rows = data["rows"],
-            hero_roles = data.get("hero_roles", {})
-            patch = data["patch"],
-            fe
+            hero_roles = data.get("hero_roles", {}),
+            patch = data.get("patch_note"),
+            fetched = date.fromisoformat(data.get("fetched_at")[:10])
         )
 
     
