@@ -12,7 +12,7 @@ def arithmatic_mean(input: list) -> float | None:
 
 def narrow_rank(rows: list[dict], rank: str | None) -> list[dict] | None:
 
-    if rank is not None and rank not in constants.RANKS:
+    if rank is not None and rank != "all" and rank not in constants.RANKS:
         print("Input error in from_rank: rank string not valid")
         return None
     
@@ -34,26 +34,21 @@ def narrow_region(rows: list[dict], region: str | None) -> list[dict]:
 
     return output if output else None
 
-# so you have a few cases here that you need to be able to handle
-# firstly, if you get a hero name as input, you output a dict with just six keys: three lists of rates by rank and three floats of the average values
-# then you need the only the specified region, unless that is None, in which case it's the average of the three regions
-# so actually the best way to do this is probably just to create a function that creates a table for one hero and then just reuse that for create the multihero table
-# actually just break this one down into a bunch of subfunctions, probably the easiest
-# actually you could just 
-
-
-#TODO add input checking
 def find_hero_region_rank_rates(rows: list[dict], hero: str, rank: str, region: str) -> dict:
+    output = None
     matching_row = next(
         (row for row in rows if row["hero"] == hero and row["region"] == region and row["tier"] == "all"), None
         )
     if matching_row:
-        output = {rate_type: matching_row[rate_type] for rate_type in constants.RATE_TYPES}
+        output = {rate_type: matching_row.get(rate_type) for rate_type in constants.RATE_TYPES}
+        return output
+    else: 
+        return None
 
 def find_hero_average_rates(rows: list[dict], hero: str, region: str | None) -> dict:
 
     if region is None:
-        # creates a list of dictionaries with the rates for the hero each region and drops 
+        # creates a list of dictionaries with the rates for the hero each region 
         per_region_rates = [
             find_hero_region_rank_rates(rows, hero, "all", region) for region in constants.REGIONS
         ]
@@ -63,11 +58,15 @@ def find_hero_average_rates(rows: list[dict], hero: str, region: str | None) -> 
         for rate_type in constants.RATE_TYPES:
             values = [entry[rate_type] for entry in per_region_rates]
             output[rate_type] = statistics.mean(values)
-
+        return output if output != {} else None
     else:
         return find_hero_region_rank_rates(rows, hero, "all", region)
 
 
 def hero_stats_table(rows: list[dict], hero, region: str | None):
-    pass
+    
+    averages = find_hero_average_rates(rows, hero, region)
+
+
+
     
