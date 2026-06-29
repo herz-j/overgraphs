@@ -1,8 +1,8 @@
-from overgraphs import constants
+from overgraphs import constants, data
 import statistics
 
+# will have to see if this is useful as well
 def arithmatic_mean(input: list) -> float | None:
-
     values = [value for value in input if value is not None]
 
     if values != []:
@@ -10,24 +10,7 @@ def arithmatic_mean(input: list) -> float | None:
     else:
         return None
 
-def narrow_rank(rows: list[dict], rank: str | None) -> list[dict] | None:
-    
-    check = rank if rank is not None else "all"
-    output = [row for row in rows if row["tier"] == check]
-
-    return output if output else None
-    
-def narrow_region(rows: list[dict], region: str | None) -> list[dict]:
-
-    if region is None:
-        return rows
-    
-    output = [row for row in rows if row["region"] == region]
-
-    return output if output else None
-
-def find_hero_region_rank_rates(rows: list[dict], hero: str, rank: str, region: str) -> dict:
-    output = None
+def find_hero_region_rank_rates(rows: list[dict], hero: str, rank: str, region: str) -> dict | None:
     matching_row = next(
         (row for row in rows if row["hero"] == hero and row["region"] == region and row["tier"] == rank), 
         None
@@ -40,10 +23,7 @@ def find_hero_region_rank_rates(rows: list[dict], hero: str, rank: str, region: 
 
 def find_hero_rates(rows: list[dict], hero: str, rank: str | None, region: str | None) -> dict:
 
-    if rank is None:
-        tier = "all"
-    else:
-        tier = rank
+    tier = "all" if rank is None else rank
 
     if region is None:
         # creates a list of dictionaries with the rates for the hero each region 
@@ -60,6 +40,10 @@ def find_hero_rates(rows: list[dict], hero: str, rank: str | None, region: str |
     else:
         return find_hero_region_rank_rates(rows, hero, tier, region)
 
-def heroes_averages(row: list[dict], tier: str | None, region: str | None) -> dict[dict]:
-
-    pass
+# so you want a table of heroes with their average values
+# so you'll need to iterate through all the heroes
+def heroes_averages(data: data.Dataset, rank: str | None, region: str | None) -> dict[dict]:
+    table: dict = {}
+    for hero in data.hero_roles:
+        table[hero] = find_hero_rates(data.rows, hero, rank, region)
+    return table

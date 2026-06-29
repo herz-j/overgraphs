@@ -5,7 +5,7 @@ from datetime import date
 @dataclass
 class Dataset:
     rows: list[dict]
-    hero_roles: dict[str, str]
+    hero_roles: dict
     patch: str | None
     fetched: date | None
 
