@@ -5,6 +5,7 @@ build/
 dist/
 wheels/
 *.egg-info
+
 # Virtual environments
 .venv
 
@@ -12,3 +13,9 @@ wheels/
 cache/
 outputs/
 scratch/
+
+# just for me :)
+docs/
+
+# system files
+.DS_Store
