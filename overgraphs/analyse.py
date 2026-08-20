@@ -1,4 +1,4 @@
-from overgraphs import constants, data
+from overgraphs import constants, parse
 import statistics
 
 # will have to see if this is useful as well
@@ -52,7 +52,7 @@ def find_hero_rates(rows: list[dict], hero: str, rank: str | None, region: str |
 
 # so you want a table of heroes with their average values
 # so you'll need to iterate through all the heroes
-def heroes_averages(dataset: data.Dataset, rank: str | None, region: str | None) -> dict[dict]:
+def heroes_averages(dataset: parse.Dataset, rank: str | None, region: str | None) -> dict[dict]:
     table: dict = {}
     for hero in dataset.hero_roles:
         table[hero] = find_hero_rates(dataset.rows, hero, rank, region)

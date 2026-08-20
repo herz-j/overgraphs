@@ -9,11 +9,15 @@ Usage:
     python -m overgraphs.scraper --input controller   # controller input method
     python -m overgraphs.scraper --maps all           # one file per map -> data/maps/comp_mnk/
     python -m overgraphs.scraper --maps kings-row     # one specific map
-    python -m overgraphs.scraper --no-cache           # ignore cached responses
+    python -m overgraphs.scraper --cache              # replay cached responses
     python -m overgraphs.scraper --out myfile.json    # custom output path
 
-Responses are cached under cache/<patch>/ so a re-run costs nothing, but a new
-patch always fetches fresh data.
+Every run fetches fresh data. Rates drift throughout a patch as more games are
+played, so being on the same patch does not mean the numbers are unchanged.
+
+Responses are still saved under cache/<patch>/, and --cache replays them instead
+of refetching. That is a development convenience — for iterating on the parsing
+code without hammering the API — not a way to keep data current.
 """
 
 import argparse
@@ -122,9 +126,12 @@ def archive_data_for_patch(old_patch: str) -> None:
 
 # ── Cache ─────────────────────────────────────────────────────────────────────
 #
-# The cache is keyed by patch. The previous version was not, which meant a
-# re-run after a patch bump silently served the old patch's numbers back and
-# wrote them out as if they were current.
+# Off unless --cache is passed. Rates move continuously within a patch, so a
+# cached response is stale the moment it is written and can never stand in for
+# a real fetch. This exists so parsing code can be debugged against a saved
+# response, nothing more.
+#
+# Still keyed by patch, so a replayed cache can't silently mix patches.
 
 def cache_path(
     patch: str | None,
@@ -376,7 +383,11 @@ def main() -> None:
         help="Map to scrape, or 'all' for one file per map. See --list-maps.",
     )
     parser.add_argument("--list-maps", action="store_true", help="List map slugs and exit")
-    parser.add_argument("--no-cache", action="store_true", help="Ignore cached responses")
+    parser.add_argument(
+        "--cache", action="store_true",
+        help="Replay saved responses instead of fetching. For debugging the parser "
+             "— the data will be as old as the last real run.",
+    )
     parser.add_argument(
         "--out", metavar="FILE",
         help="Output file path (auto-derived if omitted; ignored when --maps all)",
@@ -394,7 +405,9 @@ def main() -> None:
         parser.error("--out cannot be used with --maps all (one file is written per map)")
 
     mode, input_method = args.mode, args.input_method
-    use_cache = not args.no_cache
+    use_cache = args.cache
+    if use_cache:
+        print("--cache: replaying saved responses, numbers may be out of date\n")
 
     print("Checking current patch...")
     patch = fetch_patch()
