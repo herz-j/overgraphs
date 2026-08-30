@@ -14,9 +14,12 @@ cache/
 outputs/
 scratch/
 
-# just for me :)
+# personal reference 
 docs/
-CLAUDE.md
+*.md
 
 # system files
 .DS_Store
+
+# exceptions
+- README.md

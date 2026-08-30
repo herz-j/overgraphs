@@ -4,7 +4,7 @@ ROLE_COLORS = {
     "support": "#70AD47",
 }
 
-ROLES = {"tank", "damage", "support"}
+ROLES = ("tank", "damage", "support")
 
 ROLE_DISPLAY = {
     "tank" : "Tank",
@@ -12,7 +12,7 @@ ROLE_DISPLAY = {
     "support" : "Support"
 }
 
-REGIONS = {"americas", "europe", "asia"}
+REGIONS = ("americas", "europe", "asia")
 
 REGION_DISPLAY = {
     "americas" : "Americas",
@@ -21,7 +21,7 @@ REGION_DISPLAY = {
     "all" : "All Regions"
 }
 
-RANKS = {"bronze", "silver", "gold", "platinum", "emerald", "diamond", "master", "grandmaster"}
+RANKS = ("bronze", "silver", "gold", "platinum", "emerald", "diamond", "master", "grandmaster")
 
 RANK_DISPLAY = {
     "bronze" : "Bronze",

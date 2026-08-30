@@ -10,9 +10,15 @@ Usage:
     python -m overgraphs.scraper --maps all           # one file per map -> data/maps/comp_mnk/
     python -m overgraphs.scraper --maps kings-row     # one specific map
     python -m overgraphs.scraper --vocab              # print what the site currently offers, exit
+    python -m overgraphs.scraper --list-snapshots     # what's already in data/
+    python -m overgraphs.scraper --reindex            # rebuild data/index.json, no fetching
+    python -m overgraphs.scraper --date 2026-08-29    # write into a specific snapshot folder
     python -m overgraphs.scraper --cache              # replay cached responses
     python -m overgraphs.scraper --force              # write even if the audit objects
-    python -m overgraphs.scraper --out myfile.json    # custom output path
+    python -m overgraphs.scraper --out myfile.json    # custom output path, outside data/
+
+Each run writes into data/<YYYY-MM-DD>/, so re-running on the same day replaces that
+day's files and leaves earlier days alone. data/index.json lists what exists.
 """
 
 import argparse
@@ -58,7 +64,12 @@ MODES_WITHOUT_BANS = {"qp"}
 SLEEP_SEC = 1.2
 MAX_RETRIES = 4
 
-PATCH_FILE = _ROOT / ".patch_version"
+DATA_DIR = _ROOT / "data"
+INDEX_FILE = DATA_DIR / "index.json"
+
+# Folders in data/ named like this are snapshots. Anything else living there —
+# rank_weights.json, index.json — is not ours and is left alone.
+SNAPSHOT_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 # ── Vocabulary ────────────────────────────────────────────────────────────────
@@ -203,44 +214,180 @@ def reconcile_with_constants(vocab: Vocabulary) -> list[str]:
     return notes
 
 
-# ── Patch tracking ────────────────────────────────────────────────────────────
+# ── Snapshots and the index ───────────────────────────────────────────────────
+#
+# Every scrape lands in data/<YYYY-MM-DD>/, so a second run on the same day replaces
+# that day's files and leaves every earlier day untouched.
+#
+# The reason to keep days apart at all: rates drift within a patch as the sample
+# grows and the meta settles, so two scrapes a week apart on the same patch are two
+# real observations, not one number refreshed. Keeping them is what makes a time axis
+# possible later. It is cheap to start and impossible to backfill.
+#
+# data/index.json is the map of what exists. It is rebuilt by scanning the directory
+# rather than appended to, so it can never claim a file that isn't there, and deleting
+# a snapshot folder by hand is all it takes to retire it. Static hosting has no
+# directory listing, so this is also the only way the site will be able to discover
+# which dates it can offer.
 
-def read_saved_patch() -> str | None:
-    """The patch the data/ directory was last scraped at, if we know it."""
-    if PATCH_FILE.exists():
-        return PATCH_FILE.read_text(encoding="utf-8").strip()
+def snapshot_dir(date: str) -> Path:
+    return DATA_DIR / date
+
+
+def today_utc() -> str:
+    """Snapshot dates are UTC, so they agree with the fetched_at inside the files."""
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def _read_json(path: Path) -> dict | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, OSError):
+        return None
+
+
+def scan_snapshots() -> list[dict]:
+    """Describe every snapshot folder actually present in data/, newest first."""
+    entries = []
+    if not DATA_DIR.exists():
+        return entries
+
+    for folder in sorted(DATA_DIR.iterdir(), reverse=True):
+        if not folder.is_dir() or not SNAPSHOT_DATE_RE.match(folder.name):
+            continue
+
+        datasets = {}
+        for file in sorted(folder.glob("*.json")):
+            meta = _read_json(file)
+            if meta is None or "rows" not in meta:
+                continue
+            datasets[file.stem] = {
+                "patch": meta.get("patch_note"),
+                "fetched_at": meta.get("fetched_at"),
+                "rows": len(meta["rows"]),
+                "heroes": len({r["hero"] for r in meta["rows"] if "hero" in r}),
+            }
+
+        maps = {}
+        maps_dir = folder / "maps"
+        if maps_dir.is_dir():
+            maps = {d.name: len(list(d.glob("*.json")))
+                    for d in sorted(maps_dir.iterdir()) if d.is_dir()}
+
+        if not datasets and not maps:
+            continue
+
+        # A day's files should share a patch, but a scrape running across a Blizzard
+        # deploy can straddle two. Report both rather than silently picking one.
+        patches = sorted({d["patch"] for d in datasets.values() if d["patch"]})
+        entries.append({
+            "date": folder.name,
+            "patch": patches[0] if len(patches) == 1 else patches,
+            "datasets": datasets,
+            "maps": maps,
+        })
+    return entries
+
+
+def write_index() -> dict:
+    """Rebuild data/index.json from what is on disk right now."""
+    snapshots = scan_snapshots()
+    index = {
+        "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "latest": snapshots[0]["date"] if snapshots else None,
+        "snapshots": snapshots,
+    }
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = INDEX_FILE.with_name(INDEX_FILE.name + ".tmp")
+    tmp.write_text(json.dumps(index, indent=2), encoding="utf-8")
+    os.replace(tmp, INDEX_FILE)
+    return index
+
+
+def previous_version(date: str, relative: Path) -> Path | None:
+    """
+    The same file from the newest snapshot that isn't this one — what the audit
+    compares against to notice heroes appearing or vanishing between runs.
+    """
+    for entry in scan_snapshots():
+        if entry["date"] == date:
+            continue
+        candidate = snapshot_dir(entry["date"]) / relative
+        if candidate.exists():
+            return candidate
     return None
 
 
-def save_patch(patch: str | None) -> None:
-    if patch:
-        PATCH_FILE.write_text(patch, encoding="utf-8")
+def previous_patch(date: str) -> str | None:
+    """The patch of the newest snapshot older than `date`."""
+    for entry in scan_snapshots():
+        if entry["date"] < date and isinstance(entry["patch"], str):
+            return entry["patch"]
+    return None
 
 
-def archive_data_for_patch(old_patch: str) -> None:
+def stamp_snapshot(path: Path, date: str) -> None:
     """
-    Snapshot data/ into releases/patch_<old>/ before the new patch overwrites it.
-
-    This copies rather than moves. data/ holds hand-made files too — rank_weights.json
-    is solved offline, not scraped — and moving the directory wholesale swept those
-    into releases/ where nothing would look for them again.
+    Record which snapshot a file belongs to inside the file itself, so a copy that
+    gets separated from its folder still knows. Files written before this field
+    existed get it backfilled when they are migrated.
     """
-    data_dir = _ROOT / "data"
-    if not data_dir.exists():
+    meta = _read_json(path)
+    if meta is None or meta.get("snapshot") == date:
         return
+    rows = meta.pop("rows", [])
+    meta["snapshot"] = date
+    meta["rows"] = rows
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    os.replace(tmp, path)
 
-    releases_dir = _ROOT / "releases" / f"patch_{old_patch}"
-    if releases_dir.exists():
-        print(f"  releases/patch_{old_patch}/ already exists, leaving it alone")
-        return
-    releases_dir.mkdir(parents=True, exist_ok=True)
 
-    for item in data_dir.iterdir():
-        dest = releases_dir / item.name
-        if item.is_dir():
-            shutil.copytree(item, dest)
-        else:
-            shutil.copy2(item, dest)
+def migrate_loose_files() -> list[str]:
+    """
+    Move pre-snapshot files (data/comp_mnk.json, data/maps/...) into the dated folder
+    their own fetched_at says they belong to.
+
+    A file is only moved if it looks like a scrape output — it has rows and a
+    fetched_at. rank_weights.json is solved offline, not scraped, so it stays at the
+    root of data/ where the analysis expects it.
+    """
+    moved = []
+    if not DATA_DIR.exists():
+        return moved
+
+    for file in sorted(DATA_DIR.glob("*.json")):
+        if file == INDEX_FILE:
+            continue
+        meta = _read_json(file)
+        if meta is None or "rows" not in meta or not meta.get("fetched_at"):
+            continue
+        date = meta["fetched_at"][:10]
+        dest = snapshot_dir(date) / file.name
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(file), str(dest))
+        stamp_snapshot(dest, date)
+        moved.append(f"{file.name} -> {dest.parent.name}/{file.name}")
+
+    old_maps = DATA_DIR / "maps"
+    if old_maps.is_dir():
+        for file in sorted(old_maps.rglob("*.json")):
+            meta = _read_json(file)
+            if meta is None or not meta.get("fetched_at"):
+                continue
+            dest = snapshot_dir(meta["fetched_at"][:10]) / "maps" / file.parent.name / file.name
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(file), str(dest))
+            stamp_snapshot(dest, meta["fetched_at"][:10])
+            moved.append(f"maps/{file.parent.name}/{file.name} -> {dest.parents[2].name}/")
+        # Only ever remove directories we have just emptied.
+        for folder in sorted(old_maps.iterdir(), reverse=True):
+            if folder.is_dir() and not any(folder.iterdir()):
+                folder.rmdir()
+        if not any(old_maps.iterdir()):
+            old_maps.rmdir()
+
+    return moved
 
 
 # ── Cache ─────────────────────────────────────────────────────────────────────
@@ -506,10 +653,12 @@ def write_output(
     hero_roles: dict[str, str],
     patch: str | None,
     out_path: Path,
+    snapshot: str | None = None,
     extra_meta: dict | None = None,
 ) -> None:
     output = {
         "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "snapshot": snapshot,
         "patch_note": patch,
         "hero_roles": dict(sorted(hero_roles.items())),
     }
@@ -525,16 +674,24 @@ def write_output(
     os.replace(tmp, out_path)
 
 
-def derive_out_path(mode: str, input_method: str, map_slug: str | None) -> Path:
+def derive_out_path(date: str, mode: str, input_method: str, map_slug: str | None) -> Path:
     if map_slug:
-        return _ROOT / "data" / "maps" / f"{mode}_{input_method}" / f"{map_slug}.json"
-    return _ROOT / "data" / f"{mode}_{input_method}.json"
+        return snapshot_dir(date) / "maps" / f"{mode}_{input_method}" / f"{map_slug}.json"
+    return snapshot_dir(date) / f"{mode}_{input_method}.json"
+
+
+def relative_to_snapshot(mode: str, input_method: str, map_slug: str | None) -> Path:
+    """Where this dataset sits inside any snapshot — used to find the previous copy."""
+    if map_slug:
+        return Path("maps") / f"{mode}_{input_method}" / f"{map_slug}.json"
+    return Path(f"{mode}_{input_method}.json")
 
 
 # ── Scrape routines ───────────────────────────────────────────────────────────
 
 def scrape_standard(
     vocab: Vocabulary,
+    snapshot: str,
     mode: str,
     input_method: str,
     use_cache: bool,
@@ -564,17 +721,21 @@ def scrape_standard(
                 time.sleep(SLEEP_SEC)
 
     print()
-    blocking, warnings = audit(all_rows, hero_roles, tiers, regions, mode, out_path)
+    # Compare against the newest earlier snapshot, not the file we are about to
+    # replace, so "new heroes since last run" still means something on a fresh day.
+    previous = previous_version(snapshot, relative_to_snapshot(mode, input_method, None))
+    blocking, warnings = audit(all_rows, hero_roles, tiers, regions, mode, previous)
     if not report_audit(blocking, warnings, force):
         sys.exit(1)
 
-    write_output(all_rows, hero_roles, vocab.patch, out_path)
+    write_output(all_rows, hero_roles, vocab.patch, out_path, snapshot)
     print(f"\nWrote {len(all_rows)} rows to {out_path}")
     print(f"  ({len(tiers)} tiers x {len(regions)} regions x ~{len(all_rows) // total} heroes)")
 
 
 def scrape_map(
     vocab: Vocabulary,
+    snapshot: str,
     map_slug: str,
     mode: str,
     input_method: str,
@@ -598,11 +759,12 @@ def scrape_map(
         if from_network:
             time.sleep(SLEEP_SEC)
 
-    blocking, warnings = audit(all_rows, hero_roles, ["All"], regions, mode, out_path)
+    previous = previous_version(snapshot, relative_to_snapshot(mode, input_method, map_slug))
+    blocking, warnings = audit(all_rows, hero_roles, ["All"], regions, mode, previous)
     if not report_audit(blocking, warnings, force):
         sys.exit(1)
 
-    write_output(all_rows, hero_roles, vocab.patch, out_path,
+    write_output(all_rows, hero_roles, vocab.patch, out_path, snapshot,
                  {"map": vocab.maps.get(map_slug, map_slug)})
     print(f"  Wrote {len(all_rows)} rows to {out_path}")
 
@@ -617,6 +779,17 @@ def print_vocabulary(vocab: Vocabulary) -> None:
     print(f"  tiers:   {', '.join(vocab.tiers)}")
     print(f"  regions: {', '.join(vocab.regions)}")
     print(f"  maps:    {len(vocab.maps)}")
+
+
+def print_snapshots(index: dict) -> None:
+    if not index["snapshots"]:
+        print("  no snapshots in data/ yet")
+        return
+    for entry in index["snapshots"]:
+        names = ", ".join(sorted(entry["datasets"])) or "(maps only)"
+        maps = f"  +{sum(entry['maps'].values())} map files" if entry["maps"] else ""
+        marker = " <- latest" if entry["date"] == index["latest"] else ""
+        print(f"  {entry['date']}  patch {entry['patch']}  {names}{maps}{marker}")
 
 
 def main() -> None:
@@ -639,6 +812,18 @@ def main() -> None:
         help="Print what the site currently offers (tiers, regions, mode codes) and exit",
     )
     parser.add_argument(
+        "--date", metavar="YYYY-MM-DD",
+        help="Snapshot folder to write into (default: today's date, UTC)",
+    )
+    parser.add_argument(
+        "--list-snapshots", action="store_true",
+        help="List the snapshots already in data/ and exit",
+    )
+    parser.add_argument(
+        "--reindex", action="store_true",
+        help="Rebuild data/index.json from what's on disk and exit. No fetching.",
+    )
+    parser.add_argument(
         "--cache", action="store_true",
         help="Replay saved responses instead of fetching. For debugging the parser "
              "— the data will be as old as the last real run.",
@@ -649,9 +834,21 @@ def main() -> None:
     )
     parser.add_argument(
         "--out", metavar="FILE",
-        help="Output file path (auto-derived if omitted; ignored when --maps all)",
+        help="Output file path, outside the snapshot layout "
+             "(auto-derived if omitted; ignored when --maps all)",
     )
     args = parser.parse_args()
+
+    # These only read data/, so don't go near the network for them.
+    if args.list_snapshots or args.reindex:
+        for line in migrate_loose_files():
+            print(f"  moved {line}")
+        print_snapshots(write_index())
+        return
+
+    date = args.date or today_utc()
+    if not SNAPSHOT_DATE_RE.match(date):
+        parser.error(f"--date must look like YYYY-MM-DD, got {date!r}")
 
     mode, input_method = args.mode, args.input_method
     use_cache = args.cache
@@ -679,25 +876,34 @@ def main() -> None:
     if args.maps == "all" and args.out:
         parser.error("--out cannot be used with --maps all (one file is written per map)")
 
-    previous = read_saved_patch()
-    if previous and vocab.patch and previous != vocab.patch:
-        print(f"Patch incremented from {previous} to {vocab.patch}")
-        print(f"Archiving previous data to releases/patch_{previous}/...\n")
-        archive_data_for_patch(previous)
-    save_patch(vocab.patch)
+    for line in migrate_loose_files():
+        print(f"  moved {line}")
+
+    # Worth saying out loud, but nothing needs archiving any more: earlier snapshots
+    # keep their own patch number and are never overwritten.
+    was = previous_patch(date)
+    if was and vocab.patch and was != vocab.patch:
+        print(f"Patch changed from {was} to {vocab.patch} since the last snapshot.\n")
+
+    print(f"Writing snapshot data/{date}/\n")
 
     if args.maps == "all":
         for slug in vocab.maps:
-            scrape_map(vocab, slug, mode, input_method, use_cache,
-                       derive_out_path(mode, input_method, slug), args.force)
+            scrape_map(vocab, date, slug, mode, input_method, use_cache,
+                       derive_out_path(date, mode, input_method, slug), args.force)
     elif args.maps:
-        scrape_map(vocab, args.maps, mode, input_method, use_cache,
-                   Path(args.out) if args.out else derive_out_path(mode, input_method, args.maps),
+        scrape_map(vocab, date, args.maps, mode, input_method, use_cache,
+                   Path(args.out) if args.out
+                   else derive_out_path(date, mode, input_method, args.maps),
                    args.force)
     else:
-        scrape_standard(vocab, mode, input_method, use_cache,
-                        Path(args.out) if args.out else derive_out_path(mode, input_method, None),
+        scrape_standard(vocab, date, mode, input_method, use_cache,
+                        Path(args.out) if args.out
+                        else derive_out_path(date, mode, input_method, None),
                         args.force)
+
+    index = write_index()
+    print(f"\ndata/index.json: {len(index['snapshots'])} snapshot(s), latest {index['latest']}")
 
 
 if __name__ == "__main__":

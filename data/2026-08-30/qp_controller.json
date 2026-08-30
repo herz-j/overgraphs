@@ -1,5 +1,5 @@
 {
-  "fetched_at": "2026-08-30T15:41:02Z",
+  "fetched_at": "2026-08-30T15:41:08Z",
   "patch_note": "18.53.0",
   "hero_roles": {
     "Ana": "support",
@@ -56,83 +56,84 @@
     "Zarya": "tank",
     "Zenyatta": "support"
   },
+  "snapshot": "2026-08-30",
   "rows": [
     {
       "region": "americas",
       "hero": "Ana",
-      "pick_rate": 25.2,
-      "win_rate": 47.9,
+      "pick_rate": 21.5,
+      "win_rate": 46.8,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Anran",
-      "pick_rate": 10.3,
-      "win_rate": 51.7,
+      "pick_rate": 9.2,
+      "win_rate": 51.6,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Ashe",
-      "pick_rate": 11,
-      "win_rate": 51,
+      "pick_rate": 12.9,
+      "win_rate": 51.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Baptiste",
-      "pick_rate": 5.2,
-      "win_rate": 46.4,
+      "pick_rate": 6.2,
+      "win_rate": 48.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Bastion",
-      "pick_rate": 12.3,
-      "win_rate": 49.1,
+      "pick_rate": 13.4,
+      "win_rate": 49.8,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Brigitte",
-      "pick_rate": 5.8,
-      "win_rate": 51.4,
+      "pick_rate": 6.3,
+      "win_rate": 51.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Cassidy",
-      "pick_rate": 14,
-      "win_rate": 47.2,
+      "pick_rate": 13.3,
+      "win_rate": 48,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "D.Mon",
-      "pick_rate": 29.8,
-      "win_rate": 54.6,
+      "pick_rate": 30.1,
+      "win_rate": 53.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "D.Va",
-      "pick_rate": 6.7,
-      "win_rate": 44.3,
+      "pick_rate": 9.9,
+      "win_rate": 46.5,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Domina",
-      "pick_rate": 4.1,
+      "pick_rate": 3.6,
       "win_rate": 49.3,
       "ban_rate": null,
       "tier": "all"
@@ -140,135 +141,135 @@
     {
       "region": "americas",
       "hero": "Doomfist",
-      "pick_rate": 5.8,
-      "win_rate": 50.4,
+      "pick_rate": 5.6,
+      "win_rate": 50.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Echo",
-      "pick_rate": 4.7,
-      "win_rate": 48.4,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Emre",
-      "pick_rate": 7.2,
-      "win_rate": 47.9,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Freja",
-      "pick_rate": 7.6,
-      "win_rate": 48.2,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Genji",
-      "pick_rate": 11.5,
-      "win_rate": 50.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Hanzo",
-      "pick_rate": 8.8,
-      "win_rate": 49.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Hazard",
-      "pick_rate": 2.1,
-      "win_rate": 49.3,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Illari",
-      "pick_rate": 5.5,
-      "win_rate": 49.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Jetpack Cat",
-      "pick_rate": 15.1,
-      "win_rate": 52.8,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Junker Queen",
-      "pick_rate": 3.5,
-      "win_rate": 53.2,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Junkrat",
-      "pick_rate": 11.5,
-      "win_rate": 52.5,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Juno",
-      "pick_rate": 23.9,
-      "win_rate": 51.9,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Kiriko",
-      "pick_rate": 21.7,
-      "win_rate": 46.2,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Lifeweaver",
-      "pick_rate": 11.4,
+      "pick_rate": 4.8,
       "win_rate": 48.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
+      "hero": "Emre",
+      "pick_rate": 7.9,
+      "win_rate": 47.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Freja",
+      "pick_rate": 7.7,
+      "win_rate": 48.5,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Genji",
+      "pick_rate": 11.4,
+      "win_rate": 49.6,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Hanzo",
+      "pick_rate": 8.4,
+      "win_rate": 49,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Hazard",
+      "pick_rate": 1.7,
+      "win_rate": 47.8,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Illari",
+      "pick_rate": 6.4,
+      "win_rate": 50.6,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Jetpack Cat",
+      "pick_rate": 16.4,
+      "win_rate": 52.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Junker Queen",
+      "pick_rate": 3,
+      "win_rate": 51.8,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Junkrat",
+      "pick_rate": 9.8,
+      "win_rate": 51.9,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Juno",
+      "pick_rate": 27.1,
+      "win_rate": 52,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Kiriko",
+      "pick_rate": 15.4,
+      "win_rate": 45.5,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Lifeweaver",
+      "pick_rate": 12,
+      "win_rate": 47.7,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
       "hero": "L\u00facio",
-      "pick_rate": 7.1,
-      "win_rate": 51.4,
+      "pick_rate": 7.7,
+      "win_rate": 51.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Mauga",
-      "pick_rate": 4.8,
-      "win_rate": 49.2,
+      "pick_rate": 5.4,
+      "win_rate": 50.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Mei",
-      "pick_rate": 8.4,
+      "pick_rate": 7.4,
       "win_rate": 53.9,
       "ban_rate": null,
       "tier": "all"
@@ -276,7 +277,7 @@
     {
       "region": "americas",
       "hero": "Mercy",
-      "pick_rate": 21,
+      "pick_rate": 23.6,
       "win_rate": 47.3,
       "ban_rate": null,
       "tier": "all"
@@ -284,7 +285,7 @@
     {
       "region": "americas",
       "hero": "Mizuki",
-      "pick_rate": 14.9,
+      "pick_rate": 13.3,
       "win_rate": 51.8,
       "ban_rate": null,
       "tier": "all"
@@ -292,79 +293,79 @@
     {
       "region": "americas",
       "hero": "Moira",
-      "pick_rate": 23.3,
-      "win_rate": 51,
+      "pick_rate": 22.1,
+      "win_rate": 50.7,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Orisa",
-      "pick_rate": 7.4,
-      "win_rate": 45.8,
+      "pick_rate": 9.6,
+      "win_rate": 48.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Pharah",
-      "pick_rate": 4.3,
-      "win_rate": 52.6,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Ramattra",
-      "pick_rate": 6.8,
-      "win_rate": 49.3,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Reaper",
-      "pick_rate": 7.3,
-      "win_rate": 52,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Reinhardt",
-      "pick_rate": 9.4,
-      "win_rate": 52.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Roadhog",
-      "pick_rate": 6.2,
-      "win_rate": 45.4,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Shion",
-      "pick_rate": 12.8,
-      "win_rate": 48.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Sierra",
-      "pick_rate": 13.8,
+      "pick_rate": 2.6,
       "win_rate": 49.6,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
+      "hero": "Ramattra",
+      "pick_rate": 6.2,
+      "win_rate": 49.6,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Reaper",
+      "pick_rate": 7.9,
+      "win_rate": 52.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Reinhardt",
+      "pick_rate": 8.1,
+      "win_rate": 52.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Roadhog",
+      "pick_rate": 6,
+      "win_rate": 45.7,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Shion",
+      "pick_rate": 13,
+      "win_rate": 49,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Sierra",
+      "pick_rate": 13.2,
+      "win_rate": 49.9,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
       "hero": "Sigma",
-      "pick_rate": 5.3,
+      "pick_rate": 4.4,
       "win_rate": 48.6,
       "ban_rate": null,
       "tier": "all"
@@ -372,159 +373,159 @@
     {
       "region": "americas",
       "hero": "Sojourn",
-      "pick_rate": 8,
-      "win_rate": 45.1,
+      "pick_rate": 7.2,
+      "win_rate": 45.5,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Soldier: 76",
-      "pick_rate": 12.1,
-      "win_rate": 49.2,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Sombra",
-      "pick_rate": 5.4,
-      "win_rate": 48.2,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Symmetra",
-      "pick_rate": 3.1,
-      "win_rate": 54.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Torbj\u00f6rn",
-      "pick_rate": 5,
-      "win_rate": 57.1,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Tracer",
-      "pick_rate": 5.3,
-      "win_rate": 50,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Vendetta",
-      "pick_rate": 5.3,
-      "win_rate": 51.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Venture",
-      "pick_rate": 3.1,
-      "win_rate": 52.8,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Widowmaker",
-      "pick_rate": 7.2,
-      "win_rate": 45.9,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Winston",
-      "pick_rate": 2.7,
-      "win_rate": 49.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Wrecking Ball",
-      "pick_rate": 2.7,
-      "win_rate": 48.9,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "americas",
-      "hero": "Wuyang",
-      "pick_rate": 7.8,
+      "pick_rate": 13.1,
       "win_rate": 50.5,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
-      "hero": "Zarya",
+      "hero": "Sombra",
+      "pick_rate": 6.9,
+      "win_rate": 48.3,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Symmetra",
+      "pick_rate": 3.2,
+      "win_rate": 55.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Torbj\u00f6rn",
+      "pick_rate": 5.2,
+      "win_rate": 58.3,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Tracer",
+      "pick_rate": 5.1,
+      "win_rate": 51.7,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Vendetta",
+      "pick_rate": 4.4,
+      "win_rate": 49.7,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Venture",
       "pick_rate": 2.7,
-      "win_rate": 47.8,
+      "win_rate": 52.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Widowmaker",
+      "pick_rate": 9.5,
+      "win_rate": 45.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Winston",
+      "pick_rate": 1.8,
+      "win_rate": 48.7,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Wrecking Ball",
+      "pick_rate": 2.5,
+      "win_rate": 48.8,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Wuyang",
+      "pick_rate": 6.7,
+      "win_rate": 49.2,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "americas",
+      "hero": "Zarya",
+      "pick_rate": 2.1,
+      "win_rate": 48.3,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "americas",
       "hero": "Zenyatta",
-      "pick_rate": 12.1,
-      "win_rate": 55.2,
+      "pick_rate": 15.2,
+      "win_rate": 55.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Ana",
-      "pick_rate": 38.1,
-      "win_rate": 48.4,
+      "pick_rate": 34.4,
+      "win_rate": 47.4,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Anran",
-      "pick_rate": 10.4,
-      "win_rate": 52.5,
+      "pick_rate": 9.1,
+      "win_rate": 51.8,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Ashe",
-      "pick_rate": 9.8,
-      "win_rate": 51.3,
+      "pick_rate": 11.3,
+      "win_rate": 51,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Baptiste",
-      "pick_rate": 5.8,
-      "win_rate": 46.3,
+      "pick_rate": 8.1,
+      "win_rate": 48.5,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Bastion",
-      "pick_rate": 10,
-      "win_rate": 49,
+      "pick_rate": 12.4,
+      "win_rate": 49.8,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Brigitte",
-      "pick_rate": 4.7,
+      "pick_rate": 5.4,
       "win_rate": 50.1,
       "ban_rate": null,
       "tier": "all"
@@ -532,7 +533,7 @@
     {
       "region": "asia",
       "hero": "Cassidy",
-      "pick_rate": 20.7,
+      "pick_rate": 18.1,
       "win_rate": 47.2,
       "ban_rate": null,
       "tier": "all"
@@ -540,7 +541,7 @@
     {
       "region": "asia",
       "hero": "D.Mon",
-      "pick_rate": 25.1,
+      "pick_rate": 25.3,
       "win_rate": 53.2,
       "ban_rate": null,
       "tier": "all"
@@ -548,8 +549,8 @@
     {
       "region": "asia",
       "hero": "D.Va",
-      "pick_rate": 5,
-      "win_rate": 45.1,
+      "pick_rate": 6.4,
+      "win_rate": 47.4,
       "ban_rate": null,
       "tier": "all"
     },
@@ -557,38 +558,38 @@
       "region": "asia",
       "hero": "Domina",
       "pick_rate": 3.7,
-      "win_rate": 50.9,
+      "win_rate": 51.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Doomfist",
-      "pick_rate": 7.4,
-      "win_rate": 50.3,
+      "pick_rate": 7,
+      "win_rate": 49.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Echo",
-      "pick_rate": 4.6,
-      "win_rate": 49.7,
+      "pick_rate": 4.3,
+      "win_rate": 49.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Emre",
-      "pick_rate": 6.8,
-      "win_rate": 48.3,
+      "pick_rate": 7.3,
+      "win_rate": 47.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Freja",
-      "pick_rate": 9.2,
+      "pick_rate": 8.1,
       "win_rate": 48.7,
       "ban_rate": null,
       "tier": "all"
@@ -596,103 +597,103 @@
     {
       "region": "asia",
       "hero": "Genji",
-      "pick_rate": 12.1,
-      "win_rate": 50.5,
+      "pick_rate": 10.6,
+      "win_rate": 49.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Hanzo",
-      "pick_rate": 5.8,
-      "win_rate": 49.6,
+      "pick_rate": 5.1,
+      "win_rate": 49.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Hazard",
-      "pick_rate": 2.7,
-      "win_rate": 51,
+      "pick_rate": 2.3,
+      "win_rate": 49.4,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Illari",
-      "pick_rate": 4.3,
-      "win_rate": 50.5,
+      "pick_rate": 4.8,
+      "win_rate": 52.7,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Jetpack Cat",
-      "pick_rate": 16.2,
-      "win_rate": 52.9,
+      "pick_rate": 18.8,
+      "win_rate": 53.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Junker Queen",
-      "pick_rate": 2.6,
-      "win_rate": 54.6,
+      "pick_rate": 2.7,
+      "win_rate": 52.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Junkrat",
-      "pick_rate": 7,
-      "win_rate": 52.5,
+      "pick_rate": 6.7,
+      "win_rate": 52.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Juno",
-      "pick_rate": 17.4,
-      "win_rate": 51.4,
+      "pick_rate": 23.8,
+      "win_rate": 52.3,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Kiriko",
-      "pick_rate": 40,
-      "win_rate": 47,
+      "pick_rate": 30.9,
+      "win_rate": 45.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Lifeweaver",
-      "pick_rate": 7.1,
-      "win_rate": 48.3,
+      "pick_rate": 7.4,
+      "win_rate": 48.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "L\u00facio",
-      "pick_rate": 5.3,
-      "win_rate": 49.9,
+      "pick_rate": 5.9,
+      "win_rate": 51.5,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Mauga",
-      "pick_rate": 6,
-      "win_rate": 48.8,
+      "pick_rate": 6.7,
+      "win_rate": 50.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Mei",
-      "pick_rate": 6.7,
+      "pick_rate": 6.6,
       "win_rate": 53.8,
       "ban_rate": null,
       "tier": "all"
@@ -700,103 +701,103 @@
     {
       "region": "asia",
       "hero": "Mercy",
-      "pick_rate": 5.8,
-      "win_rate": 45.2,
+      "pick_rate": 5.6,
+      "win_rate": 45.6,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Mizuki",
-      "pick_rate": 14.2,
-      "win_rate": 51.1,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Moira",
-      "pick_rate": 19.3,
-      "win_rate": 51.8,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Orisa",
-      "pick_rate": 9.6,
-      "win_rate": 46.2,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Pharah",
-      "pick_rate": 6,
-      "win_rate": 51.6,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Ramattra",
-      "pick_rate": 6.5,
-      "win_rate": 49.6,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Reaper",
-      "pick_rate": 8.6,
-      "win_rate": 52.2,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Reinhardt",
-      "pick_rate": 7.4,
-      "win_rate": 52,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Roadhog",
-      "pick_rate": 4.8,
-      "win_rate": 44.9,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Shion",
-      "pick_rate": 12.4,
-      "win_rate": 49.3,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Sierra",
-      "pick_rate": 12.4,
-      "win_rate": 49.3,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Sigma",
-      "pick_rate": 7.9,
+      "pick_rate": 13.6,
       "win_rate": 51.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
+      "hero": "Moira",
+      "pick_rate": 19.8,
+      "win_rate": 51.2,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
+      "hero": "Orisa",
+      "pick_rate": 11.9,
+      "win_rate": 48.8,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
+      "hero": "Pharah",
+      "pick_rate": 3.7,
+      "win_rate": 48.8,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
+      "hero": "Ramattra",
+      "pick_rate": 6.3,
+      "win_rate": 49.5,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
+      "hero": "Reaper",
+      "pick_rate": 9.4,
+      "win_rate": 52.8,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
+      "hero": "Reinhardt",
+      "pick_rate": 6.9,
+      "win_rate": 51.1,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
+      "hero": "Roadhog",
+      "pick_rate": 4.7,
+      "win_rate": 43.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
+      "hero": "Shion",
+      "pick_rate": 12.6,
+      "win_rate": 49.2,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
+      "hero": "Sierra",
+      "pick_rate": 13.3,
+      "win_rate": 49.6,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
+      "hero": "Sigma",
+      "pick_rate": 6.8,
+      "win_rate": 51.1,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "asia",
       "hero": "Sojourn",
-      "pick_rate": 12.1,
+      "pick_rate": 12,
       "win_rate": 45.5,
       "ban_rate": null,
       "tier": "all"
@@ -804,72 +805,72 @@
     {
       "region": "asia",
       "hero": "Soldier: 76",
-      "pick_rate": 11.7,
-      "win_rate": 49.5,
+      "pick_rate": 13.2,
+      "win_rate": 49.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Sombra",
-      "pick_rate": 4.6,
-      "win_rate": 47,
+      "pick_rate": 6.5,
+      "win_rate": 48.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Symmetra",
-      "pick_rate": 3.8,
-      "win_rate": 56.7,
+      "pick_rate": 3.9,
+      "win_rate": 57.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Torbj\u00f6rn",
-      "pick_rate": 4.8,
-      "win_rate": 57,
+      "pick_rate": 5.7,
+      "win_rate": 58.5,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Tracer",
-      "pick_rate": 9.5,
-      "win_rate": 50,
+      "pick_rate": 9.4,
+      "win_rate": 51.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Vendetta",
-      "pick_rate": 4.4,
-      "win_rate": 50.8,
+      "pick_rate": 3.5,
+      "win_rate": 48.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Venture",
-      "pick_rate": 2.6,
-      "win_rate": 53.2,
+      "pick_rate": 2.3,
+      "win_rate": 52.8,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Widowmaker",
-      "pick_rate": 3.7,
-      "win_rate": 45.9,
+      "pick_rate": 4.8,
+      "win_rate": 45.3,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
       "hero": "Winston",
-      "pick_rate": 3.9,
-      "win_rate": 49.5,
+      "pick_rate": 2.7,
+      "win_rate": 48.5,
       "ban_rate": null,
       "tier": "all"
     },
@@ -877,262 +878,262 @@
       "region": "asia",
       "hero": "Wrecking Ball",
       "pick_rate": 3,
-      "win_rate": 49.2,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Wuyang",
-      "pick_rate": 11.3,
-      "win_rate": 52.1,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "asia",
-      "hero": "Zarya",
-      "pick_rate": 4.3,
       "win_rate": 48.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "asia",
-      "hero": "Zenyatta",
-      "pick_rate": 10.4,
-      "win_rate": 54.8,
+      "hero": "Wuyang",
+      "pick_rate": 8.8,
+      "win_rate": 50.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
-      "region": "europe",
-      "hero": "Ana",
-      "pick_rate": 27.4,
-      "win_rate": 47.9,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Anran",
-      "pick_rate": 9.6,
-      "win_rate": 52.2,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Ashe",
-      "pick_rate": 12.4,
-      "win_rate": 50.9,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Baptiste",
-      "pick_rate": 5.1,
-      "win_rate": 47,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Bastion",
-      "pick_rate": 11.2,
-      "win_rate": 49.4,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Brigitte",
-      "pick_rate": 5.4,
-      "win_rate": 51.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Cassidy",
-      "pick_rate": 14.8,
-      "win_rate": 47.4,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "D.Mon",
-      "pick_rate": 26.2,
-      "win_rate": 54,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "D.Va",
-      "pick_rate": 6.9,
-      "win_rate": 44.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Domina",
-      "pick_rate": 4.3,
-      "win_rate": 49.5,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Doomfist",
-      "pick_rate": 7,
-      "win_rate": 50.6,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Echo",
-      "pick_rate": 4.3,
+      "region": "asia",
+      "hero": "Zarya",
+      "pick_rate": 3.5,
       "win_rate": 48.7,
       "ban_rate": null,
       "tier": "all"
     },
     {
-      "region": "europe",
-      "hero": "Emre",
-      "pick_rate": 6.9,
-      "win_rate": 47.9,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Freja",
-      "pick_rate": 7.8,
-      "win_rate": 48.4,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Genji",
-      "pick_rate": 12.3,
-      "win_rate": 51.1,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Hanzo",
-      "pick_rate": 10,
-      "win_rate": 49.4,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Hazard",
-      "pick_rate": 2.1,
-      "win_rate": 49.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Illari",
-      "pick_rate": 5.8,
-      "win_rate": 49.8,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Jetpack Cat",
-      "pick_rate": 15.2,
-      "win_rate": 52.6,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Junker Queen",
-      "pick_rate": 3.4,
-      "win_rate": 53.4,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Junkrat",
-      "pick_rate": 10.7,
-      "win_rate": 52.3,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Juno",
-      "pick_rate": 20.8,
-      "win_rate": 51.9,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Kiriko",
-      "pick_rate": 23,
-      "win_rate": 46.7,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Lifeweaver",
-      "pick_rate": 11.5,
-      "win_rate": 48.3,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "L\u00facio",
-      "pick_rate": 6.6,
-      "win_rate": 51.8,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Mauga",
-      "pick_rate": 5.1,
-      "win_rate": 49.4,
-      "ban_rate": null,
-      "tier": "all"
-    },
-    {
-      "region": "europe",
-      "hero": "Mei",
-      "pick_rate": 6.9,
+      "region": "asia",
+      "hero": "Zenyatta",
+      "pick_rate": 12.7,
       "win_rate": 54.4,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
+      "hero": "Ana",
+      "pick_rate": 25,
+      "win_rate": 47.2,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Anran",
+      "pick_rate": 7.5,
+      "win_rate": 51.8,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Ashe",
+      "pick_rate": 15,
+      "win_rate": 51.8,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Baptiste",
+      "pick_rate": 6.7,
+      "win_rate": 49.5,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Bastion",
+      "pick_rate": 12,
+      "win_rate": 49.9,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Brigitte",
+      "pick_rate": 5.8,
+      "win_rate": 52.6,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Cassidy",
+      "pick_rate": 15.5,
+      "win_rate": 48.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "D.Mon",
+      "pick_rate": 23.7,
+      "win_rate": 53.6,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "D.Va",
+      "pick_rate": 11,
+      "win_rate": 47.6,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Domina",
+      "pick_rate": 3,
+      "win_rate": 48.9,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Doomfist",
+      "pick_rate": 9.2,
+      "win_rate": 50.9,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Echo",
+      "pick_rate": 4.2,
+      "win_rate": 48.2,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Emre",
+      "pick_rate": 7.3,
+      "win_rate": 47.4,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Freja",
+      "pick_rate": 7.5,
+      "win_rate": 49,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Genji",
+      "pick_rate": 13.1,
+      "win_rate": 50.6,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Hanzo",
+      "pick_rate": 9.1,
+      "win_rate": 48.7,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Hazard",
+      "pick_rate": 1.9,
+      "win_rate": 49,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Illari",
+      "pick_rate": 6,
+      "win_rate": 51.3,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Jetpack Cat",
+      "pick_rate": 18.7,
+      "win_rate": 52.2,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Junker Queen",
+      "pick_rate": 2.6,
+      "win_rate": 51.8,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Junkrat",
+      "pick_rate": 8.8,
+      "win_rate": 51.2,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Juno",
+      "pick_rate": 23.6,
+      "win_rate": 52.1,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Kiriko",
+      "pick_rate": 17.6,
+      "win_rate": 46.3,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Lifeweaver",
+      "pick_rate": 11.7,
+      "win_rate": 48.1,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "L\u00facio",
+      "pick_rate": 7.3,
+      "win_rate": 52.3,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Mauga",
+      "pick_rate": 5.8,
+      "win_rate": 50.2,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
+      "hero": "Mei",
+      "pick_rate": 5.4,
+      "win_rate": 53.7,
+      "ban_rate": null,
+      "tier": "all"
+    },
+    {
+      "region": "europe",
       "hero": "Mercy",
-      "pick_rate": 22.6,
-      "win_rate": 46.8,
+      "pick_rate": 28.1,
+      "win_rate": 47.4,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Mizuki",
-      "pick_rate": 14.1,
+      "pick_rate": 11.2,
       "win_rate": 51.8,
       "ban_rate": null,
       "tier": "all"
@@ -1140,39 +1141,39 @@
     {
       "region": "europe",
       "hero": "Moira",
-      "pick_rate": 22.8,
-      "win_rate": 51.5,
+      "pick_rate": 18.7,
+      "win_rate": 50.6,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Orisa",
-      "pick_rate": 7.4,
-      "win_rate": 46.2,
+      "pick_rate": 9.1,
+      "win_rate": 47.8,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Pharah",
-      "pick_rate": 4.4,
-      "win_rate": 52.5,
+      "pick_rate": 2.8,
+      "win_rate": 50.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Ramattra",
-      "pick_rate": 6.3,
-      "win_rate": 49.6,
+      "pick_rate": 5.2,
+      "win_rate": 48.8,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Reaper",
-      "pick_rate": 6.7,
+      "pick_rate": 8,
       "win_rate": 52.3,
       "ban_rate": null,
       "tier": "all"
@@ -1180,120 +1181,120 @@
     {
       "region": "europe",
       "hero": "Reinhardt",
-      "pick_rate": 10.2,
-      "win_rate": 52.8,
+      "pick_rate": 9.1,
+      "win_rate": 52.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Roadhog",
-      "pick_rate": 6.9,
-      "win_rate": 45.6,
+      "pick_rate": 7.9,
+      "win_rate": 47,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Shion",
-      "pick_rate": 12.8,
-      "win_rate": 48.7,
+      "pick_rate": 11.2,
+      "win_rate": 49.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Sierra",
-      "pick_rate": 13.2,
-      "win_rate": 49.7,
+      "pick_rate": 11.4,
+      "win_rate": 49.5,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Sigma",
-      "pick_rate": 5.6,
-      "win_rate": 49,
+      "pick_rate": 4.6,
+      "win_rate": 49.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Sojourn",
-      "pick_rate": 8.1,
-      "win_rate": 45.5,
+      "pick_rate": 7.7,
+      "win_rate": 46.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Soldier: 76",
-      "pick_rate": 12.5,
-      "win_rate": 49.4,
+      "pick_rate": 15.8,
+      "win_rate": 50.8,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Sombra",
-      "pick_rate": 5.5,
-      "win_rate": 48.3,
+      "pick_rate": 6.4,
+      "win_rate": 47.9,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Symmetra",
-      "pick_rate": 2.7,
-      "win_rate": 55,
+      "pick_rate": 2.4,
+      "win_rate": 56,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Torbj\u00f6rn",
-      "pick_rate": 4.5,
-      "win_rate": 57.3,
+      "pick_rate": 4.2,
+      "win_rate": 58.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Tracer",
-      "pick_rate": 5.5,
-      "win_rate": 50.2,
+      "pick_rate": 6.2,
+      "win_rate": 52.1,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Vendetta",
-      "pick_rate": 4.9,
-      "win_rate": 51.6,
+      "pick_rate": 3.7,
+      "win_rate": 49.5,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Venture",
-      "pick_rate": 2.5,
-      "win_rate": 53,
+      "pick_rate": 2,
+      "win_rate": 51.7,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Widowmaker",
-      "pick_rate": 9.6,
-      "win_rate": 45.5,
+      "pick_rate": 12.9,
+      "win_rate": 45.7,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Winston",
-      "pick_rate": 2.6,
-      "win_rate": 50.5,
+      "pick_rate": 1.9,
+      "win_rate": 49.4,
       "ban_rate": null,
       "tier": "all"
     },
@@ -1301,31 +1302,31 @@
       "region": "europe",
       "hero": "Wrecking Ball",
       "pick_rate": 3.1,
-      "win_rate": 49.1,
+      "win_rate": 49.2,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Wuyang",
-      "pick_rate": 7.8,
-      "win_rate": 50.6,
+      "pick_rate": 6.3,
+      "win_rate": 49.3,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Zarya",
-      "pick_rate": 2.9,
-      "win_rate": 48.4,
+      "pick_rate": 1.9,
+      "win_rate": 48.8,
       "ban_rate": null,
       "tier": "all"
     },
     {
       "region": "europe",
       "hero": "Zenyatta",
-      "pick_rate": 12.1,
-      "win_rate": 54.8,
+      "pick_rate": 13.4,
+      "win_rate": 54.2,
       "ban_rate": null,
       "tier": "all"
     }

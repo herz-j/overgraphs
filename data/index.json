@@ -1,0 +1,37 @@
+{
+  "updated_at": "2026-08-30T17:02:29Z",
+  "latest": "2026-08-30",
+  "snapshots": [
+    {
+      "date": "2026-08-30",
+      "patch": "18.53.0",
+      "datasets": {
+        "comp_controller": {
+          "patch": "18.53.0",
+          "fetched_at": "2026-08-30T15:40:56Z",
+          "rows": 1431,
+          "heroes": 53
+        },
+        "comp_mnk": {
+          "patch": "18.53.0",
+          "fetched_at": "2026-08-30T15:39:47Z",
+          "rows": 1431,
+          "heroes": 53
+        },
+        "qp_controller": {
+          "patch": "18.53.0",
+          "fetched_at": "2026-08-30T15:41:08Z",
+          "rows": 159,
+          "heroes": 53
+        },
+        "qp_mnk": {
+          "patch": "18.53.0",
+          "fetched_at": "2026-08-30T17:01:32Z",
+          "rows": 159,
+          "heroes": 53
+        }
+      },
+      "maps": {}
+    }
+  ]
+}
