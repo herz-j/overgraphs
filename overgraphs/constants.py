@@ -1,11 +1,3 @@
-RANKS = ("bronze", "silver", "gold", "platinum",  "diamond", "master", "grandmaster")
-
-BRONZE, SILVER, GOLD, PLATINUM, DIAMOND, MASTER, GRANDMASTER = range(len(RANKS))
-
-REGIONS = {"americas", "asia", "europe"}
-
-RATE_TYPES = {"pick_rate", "win_rate", "ban_rate"}
-
 ROLE_COLORS = {
     "tank":    "#5B9BD5",
     "damage":  "#E87722",
@@ -30,9 +22,10 @@ RANK_DISPLAY = {
     "silver" : "Silver",
     "gold" : "Gold",
     "platinum" : "Platinum",
+    "emerald" : "Emerald",
     "diamond" : "Diamond",
     "master" : "Masters",
-    "grandmasters" : "GM+",
+    "grandmaster" : "GM+",
     "all" : "All Ranks"
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Scrapes hero pick/win/ban rates from overwatch.blizzard.com/en-us/rates/
-across all tier x region combinations, via the background JSON API the page uses.
+across all tier x region combinations from the background JSON API.
 
 Usage:
     python -m overgraphs.scraper                      # comp + mnk, all tiers/regions
@@ -12,12 +12,6 @@ Usage:
     python -m overgraphs.scraper --cache              # replay cached responses
     python -m overgraphs.scraper --out myfile.json    # custom output path
 
-Every run fetches fresh data. Rates drift throughout a patch as more games are
-played, so being on the same patch does not mean the numbers are unchanged.
-
-Responses are still saved under cache/<patch>/, and --cache replays them instead
-of refetching. That is a development convenience — for iterating on the parsing
-code without hammering the API — not a way to keep data current.
 """
 
 import argparse
@@ -30,6 +24,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
+
+from overgraphs import constants
 
 _ROOT = Path(__file__).resolve().parent.parent
 
@@ -46,8 +42,10 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-TIERS = ["All", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master", "Grandmaster"]
-REGIONS = ["Americas", "Asia", "Europe"]
+# Single source of truth is constants.py. Built from the display dicts' *keys*,
+# title-cased — the values are labels ("Masters", "GM+") the API wouldn't accept.
+TIERS = ["All"] + [t.title() for t in constants.RANK_DISPLAY if t != "all"]
+REGIONS = [r.title() for r in constants.REGION_DISPLAY if r != "all"]
 
 GAME_MODES = {"comp": "2", "qp": "0"}
 INPUT_METHODS = {"mnk": "PC", "controller": "Console"}
@@ -82,6 +80,7 @@ MAPS = {
     "esperanca":            "Esperança",
     "new-queen-street":     "New Queen Street",
     "runasapi":             "Runasapi",
+    "neon-junction":        "Neon Junction"
 }
 
 # every rate the API reports, and the key it uses for each
@@ -126,12 +125,7 @@ def archive_data_for_patch(old_patch: str) -> None:
 
 # ── Cache ─────────────────────────────────────────────────────────────────────
 #
-# Off unless --cache is passed. Rates move continuously within a patch, so a
-# cached response is stale the moment it is written and can never stand in for
-# a real fetch. This exists so parsing code can be debugged against a saved
-# response, nothing more.
-#
-# Still keyed by patch, so a replayed cache can't silently mix patches.
+# Off unless --cache is passed. This exists so parsing code can be debugged against a saved response.
 
 def cache_path(
     patch: str | None,
@@ -195,11 +189,7 @@ def fetch_rates(
     map_slug: str | None,
     use_cache: bool = True,
 ) -> tuple[dict, bool]:
-    """Returns (payload, came_from_network)."""
-    path = cache_path(patch, mode, input_method, map_slug, tier, region)
-    if use_cache and path.exists():
-        return json.loads(path.read_text(encoding="utf-8")), False
-
+    """Returns (payload, came_from_network). Raises if the API won't answer the query we asked."""
     params = {
         "rq": GAME_MODES[mode],
         "tier": tier,
@@ -208,6 +198,14 @@ def fetch_rates(
     }
     if map_slug:
         params["map"] = map_slug
+
+    path = cache_path(patch, mode, input_method, map_slug, tier, region)
+    if use_cache and path.exists():
+        cached = json.loads(path.read_text(encoding="utf-8"))
+        problem = mismatch(cached, params)
+        if problem is None:
+            return cached, False
+        print(f"    cached response is for a different query ({problem}); refetching")
 
     delay = 2.0
     for attempt in range(1, MAX_RETRIES + 1):
@@ -220,6 +218,16 @@ def fetch_rates(
                 continue
             resp.raise_for_status()
             data = _normalise_payload(resp.json())
+
+            # Only cache once we know it answered the right question, so a bad
+            # response can't be replayed later as if it were good.
+            problem = mismatch(data, params)
+            if problem:
+                print(f"    wrong query answered ({problem}), retry {attempt}/{MAX_RETRIES} in {delay:.0f}s")
+                time.sleep(delay)
+                delay *= 2
+                continue
+
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(data, indent=2), encoding="utf-8")
             return data, True
@@ -231,7 +239,9 @@ def fetch_rates(
             delay *= 2
 
     raise RuntimeError(
-        f"Failed to fetch tier={tier!r} region={region!r} after {MAX_RETRIES} retries"
+        f"Failed to fetch tier={tier!r} region={region!r} after {MAX_RETRIES} retries. "
+        f"If the last error was a wrong query, the API is misbehaving — try again later "
+        f"rather than trusting a partial file."
     )
 
 
@@ -267,13 +277,38 @@ def parse_rows(data: dict, tier: str, region: str) -> tuple[list[dict], dict[str
     return rows, roles
 
 
-def validate(data: dict, expected_tier: str, expected_region: str) -> None:
-    """Warn if the API answered with a different slice than we asked for."""
+# "rq" is echoed back as "0" no matter what we asked for — verified Aug 2026,
+# while the response body was correct competitive data. Checking it would reject
+# every competitive fetch, so it is verified by behaviour instead (see below).
+UNTRUSTED_ECHO = {"rq"}
+
+
+def mismatch(data: dict, params: dict) -> str | None:
+    """
+    The API echoes the query it actually answered back in "selected". Compare it
+    against the parameters we sent; returns a description, or None if it agrees.
+
+    The echo is worth checking because in Aug 2026 the API spent a while ignoring
+    "rq" and serving quickplay for competitive requests, which is otherwise
+    indistinguishable from real data (quickplay has no bans, so every ban rate
+    came back 0).
+
+    The mode is now verified by behaviour rather than by its own echo, which is
+    the stronger check anyway: quickplay has no rank breakdown, so a quickplay
+    response to a competitive request comes back with tier "All". If we asked for
+    a named tier and got that tier back, the response cannot be quickplay.
+
+    The one gap is a competitive request for tier "All", where both modes echo the
+    same thing. Those rows are the only ones not independently confirmed — they
+    should sit in line with the seven per-tier fetches, which are.
+    """
     selected = data.get("selected", {})
-    if selected.get("tier") != expected_tier:
-        print(f"  WARNING: expected tier={expected_tier!r}, got {selected.get('tier')!r}")
-    if selected.get("region") != expected_region:
-        print(f"  WARNING: expected region={expected_region!r}, got {selected.get('region')!r}")
+    wrong = [
+        f"{key}: asked {value!r}, got {selected.get(key)!r}"
+        for key, value in params.items()
+        if key not in UNTRUSTED_ECHO and selected.get(key) != value
+    ]
+    return "; ".join(wrong) if wrong else None
 
 
 # ── Output ────────────────────────────────────────────────────────────────────
@@ -327,7 +362,6 @@ def scrape_standard(
             data, from_network = fetch_rates(
                 patch, tier, region, mode, input_method, None, use_cache
             )
-            validate(data, tier, region)
             rows, roles = parse_rows(data, tier, region)
             all_rows.extend(rows)
             hero_roles.update(roles)
