@@ -4,7 +4,6 @@ from pathlib import Path
 import pandas as pd
 
 DATA_DIR = Path(__file__).parent.parent / "data"
-MODES = {'comp_mnk', 'comp_controller', 'qp_mnk', 'qp_controller'}
 
 # fetches the path of the most recent snapshot if None is passed. If a specific date is passed, checks to make sure that it exists before returning it.
 def resolve_date(date:str | None) -> str:
@@ -21,17 +20,25 @@ def resolve_date(date:str | None) -> str:
 
     return date
 
+# checks that mode input is valid and returns "comp_mnk" if None is passed
+def resolve_mode(mode: str | None) -> str:
+
+    if mode is None:
+        return "comp_mnk"
+
+    modes = {"comp_mnk", "comp_controller", "qp_mnk", "qp_controller"}
+    if mode not in modes:
+        raise ValueError(f"{mode!r} is not a valid mode. Valid modes are: {modes!r}")
+
+    return mode
+
 # loads the json snapshot into a dataframe 
 def load_snapshot(mode: str | None = None, date: str | None = None) -> pd.DataFrame:
 
-    if mode is not None and mode not in MODES:
-        raise ValueError(f"{mode!r} is not a valid mode. Valid modes are: {MODES}")
-
+    mode = resolve_mode(mode)
     date = resolve_date(date)
 
-    file = "comp_mnk.json" if mode is None else f"{mode}.json"
-
-    with open(DATA_DIR / date / file) as f:
+    with open(DATA_DIR / date / f"{mode}.json") as f:
         snapshot = json.load(f)
 
     df = pd.DataFrame(snapshot["rows"])
