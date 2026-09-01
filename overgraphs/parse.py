@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from overgraphs import constants
 
 import pandas as pd
 
@@ -20,7 +21,7 @@ def resolve_date(date:str | None) -> str:
 
     return date
 
-# checks that mode input is valid and returns "comp_mnk" if None is passed
+# returns "comp_mnk" if no mode is specified, otherwise checks that the mode is valid
 def resolve_mode(mode: str | None) -> str:
 
     if mode is None:
@@ -43,4 +44,5 @@ def load_snapshot(mode: str | None = None, date: str | None = None) -> pd.DataFr
 
     df = pd.DataFrame(snapshot["rows"])
     df["role"] = df["hero"].map(snapshot["hero_roles"]) # adds in an extra column marking each hero's role
+    df["tier"] = pd.Categorical(df["tier"], categories=constants.RANKS, ordered=True) # orders the roles from bronze to gm
     return df

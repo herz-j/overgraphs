@@ -1,26 +1,6 @@
 #!/usr/bin/env python3
-"""
-Scrapes hero pick/win/ban rates from overwatch.blizzard.com/en-us/rates/
-across all tier x region combinations from the background JSON API.
 
-Usage:
-    python -m overgraphs.scraper                      # comp + mnk, all tiers/regions
-    python -m overgraphs.scraper --mode qp            # quickplay (no tier breakdown)
-    python -m overgraphs.scraper --input controller   # controller input method
-    python -m overgraphs.scraper --maps all           # one file per map -> data/maps/comp_mnk/
-    python -m overgraphs.scraper --maps kings-row     # one specific map
-    python -m overgraphs.scraper --vocab              # print what the site currently offers, exit
-    python -m overgraphs.scraper --list-snapshots     # what's already in data/
-    python -m overgraphs.scraper --reindex            # rebuild data/index.json, no fetching
-    python -m overgraphs.scraper --date 2026-08-29    # write into a specific snapshot folder
-    python -m overgraphs.scraper --cache              # replay cached responses
-    python -m overgraphs.scraper --force              # write even if the audit objects
-    python -m overgraphs.scraper --out myfile.json    # custom output path, outside data/
-
-Each run writes into data/<YYYY-MM-DD>/, so re-running on the same day replaces that
-day's files and leaves earlier days alone. data/index.json lists what exists.
-"""
-
+# scrapes hero pick/win/ban rates from overwatch.blizzard.com/en-us/rates/
 import argparse
 import html as html_lib
 import json
@@ -42,7 +22,6 @@ _ROOT = Path(__file__).resolve().parent.parent
 BASE_URL = "https://overwatch.blizzard.com/en-us/rates/"
 API_URL = "https://overwatch.blizzard.com/en-us/rates/data/"
 
-# we need to pretend that we are a browser, otherwise our requests might be automatically rejected
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -52,52 +31,27 @@ HEADERS = {
     "Accept-Language": "en-US,en;q=0.9",
 }
 
-# every rate the API reports, and the key it uses for each
-RATE_FIELDS = {"pick_rate": "pickrate", "win_rate": "winrate", "ban_rate": "banrate"}
+RATES = ("pickrate", "winrate", "banrate")
 
-# Quickplay has no ban phase at all, so a 0 there is "not applicable", not "nobody
-# banned anyone". Recording it as None keeps the column present but stops anyone
-# averaging a column of meaningless zeroes.
 MODES_WITHOUT_BANS = {"qp"}
 
-# let's try not to get rate limited
 SLEEP_SEC = 1.2
 MAX_RETRIES = 4
 
 DATA_DIR = _ROOT / "data"
 INDEX_FILE = DATA_DIR / "index.json"
 
-# Folders in data/ named like this are snapshots. Anything else living there —
-# rank_weights.json, index.json — is not ours and is left alone.
 SNAPSHOT_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-
-# ── Vocabulary ────────────────────────────────────────────────────────────────
-#
-# Everything the API will accept — tier names, region names, the magic number for
-# each game mode, map slugs — is read off the rates page at the start of every run
-# rather than hardcoded here.
-#
-# This is not neatness. In Aug 2026 competitive silently moved from rq=2 to rq=1.
-# The API's response to an rq it doesn't recognise is not an error: it quietly
-# serves quickplay while still honouring the tier filter, so the scrape completes,
-# looks plausible, and writes quickplay numbers into a file labelled Bronze through
-# GM with every ban rate zero. Reading the values off the page means a renumbering
-# like that fixes itself. The same goes for a new rank or a new map appearing.
-
-# Matched against the option labels, lowercased, all substrings must be present.
 MODE_LABEL_HINTS = {"comp": ("competitive", "role queue"), "qp": ("quick play", "role queue")}
 INPUT_LABEL_HINTS = {"mnk": ("mouse",), "controller": ("controller",)}
 
-# Only used when the page can't be parsed. Correct as of patch 18.53.0; the point
-# of the discovery above is that these should never be the thing keeping us right.
 FALLBACK_MODES = {"comp": "1", "qp": "0"}
 FALLBACK_INPUTS = {"mnk": "PC", "controller": "Console"}
 FALLBACK_TIERS = ("All", "Bronze", "Silver", "Gold", "Platinum", "Emerald", "Diamond",
                   "Master", "Grandmaster")
 FALLBACK_REGIONS = ("Americas", "Asia", "Europe")
 
-# The "all maps" entry is the absence of a map filter, not a map.
 MAP_SENTINELS = {"all-maps", "all"}
 
 _OPTION_RE = re.compile(r"<option\b([^>]*)>(.*?)</option>", re.S | re.I)
@@ -107,14 +61,13 @@ _TAG_RE = re.compile(r"<[^>]+>")
 
 @dataclass(frozen=True)
 class Vocabulary:
-    """What the site says it accepts right now."""
     patch: str | None
     tiers: tuple[str, ...]
     regions: tuple[str, ...]
-    modes: dict[str, str]      # our name -> the API's rq value
-    inputs: dict[str, str]     # our name -> the API's input value
-    maps: dict[str, str]       # slug -> display name
-    from_page: bool            # False means every field above is a hardcoded guess
+    modes: dict[str, str]
+    inputs: dict[str, str]
+    maps: dict[str, str]
+    from_page: bool
 
 
 def _clean_label(raw: str) -> str:
@@ -122,7 +75,6 @@ def _clean_label(raw: str) -> str:
 
 
 def _options(page: str, name: str) -> list[tuple[str, str]]:
-    """The (value, label) pairs of one dropdown on the rates page."""
     block = re.search(
         rf'<select[^>]*id="filter-{name}-select"[^>]*>(.*?)</select>', page, re.S | re.I
     )
@@ -138,10 +90,6 @@ def _options(page: str, name: str) -> list[tuple[str, str]]:
 
 def _match_by_label(options: list[tuple[str, str]], hints: dict[str, tuple[str, ...]],
                     fallback: dict[str, str], what: str) -> dict[str, str]:
-    """
-    Resolve our names ("comp") to the API's values ("1") by reading the option
-    labels rather than trusting a remembered number.
-    """
     resolved = {}
     for name, needles in hints.items():
         hits = [v for v, label in options if all(n in label.lower() for n in needles)]
@@ -156,17 +104,10 @@ def _match_by_label(options: list[tuple[str, str]], hints: dict[str, tuple[str, 
 
 
 def fetch_vocabulary() -> Vocabulary:
-    """
-    One request for the rates page, which gives us the patch number and every
-    dropdown's contents. Deliberately never cached: the patch decides whether
-    every other cached response is stale, so a cached copy could hide that.
-    """
     resp = requests.get(BASE_URL, headers={**HEADERS, "X-Requested-With": None}, timeout=20)
     resp.raise_for_status()
     page = resp.text
 
-    # Anchored on the RUM config, which is where the site states its own version.
-    # The loose pattern is a backstop in case that block moves or is renamed.
     patch_match = re.search(r'"appVersion"\s*:\s*"(\d+\.\d+\.\d+)"', page) \
         or re.search(r"(\d+\.\d+\.\d+)", page)
     patch = patch_match.group(1) if patch_match else None
@@ -176,8 +117,6 @@ def fetch_vocabulary() -> Vocabulary:
     maps = {v: label for v, label in _options(page, "map") if v not in MAP_SENTINELS}
     mode_opts, input_opts = _options(page, "rq"), _options(page, "input")
 
-    # If the page shape changed enough that the dropdowns are gone, say so loudly
-    # and carry on with the last known values rather than scraping nothing.
     if not (tiers and regions and mode_opts and input_opts):
         print("  ! could not read the filter dropdowns off the rates page.")
         print("  ! falling back to hardcoded values — check the page layout hasn't changed.")
@@ -196,11 +135,6 @@ def fetch_vocabulary() -> Vocabulary:
 
 
 def reconcile_with_constants(vocab: Vocabulary) -> list[str]:
-    """
-    constants.py holds the display names and — more importantly — the order ranks
-    go in, which the API doesn't tell us. It can't be derived, so when Blizzard adds
-    a rank or a region we have to be told to go and add it by hand.
-    """
     notes = []
     for label, seen, known in (
         ("rank", {t.lower() for t in vocab.tiers}, set(constants.RANK_DISPLAY)),
@@ -214,28 +148,11 @@ def reconcile_with_constants(vocab: Vocabulary) -> list[str]:
     return notes
 
 
-# ── Snapshots and the index ───────────────────────────────────────────────────
-#
-# Every scrape lands in data/<YYYY-MM-DD>/, so a second run on the same day replaces
-# that day's files and leaves every earlier day untouched.
-#
-# The reason to keep days apart at all: rates drift within a patch as the sample
-# grows and the meta settles, so two scrapes a week apart on the same patch are two
-# real observations, not one number refreshed. Keeping them is what makes a time axis
-# possible later. It is cheap to start and impossible to backfill.
-#
-# data/index.json is the map of what exists. It is rebuilt by scanning the directory
-# rather than appended to, so it can never claim a file that isn't there, and deleting
-# a snapshot folder by hand is all it takes to retire it. Static hosting has no
-# directory listing, so this is also the only way the site will be able to discover
-# which dates it can offer.
-
 def snapshot_dir(date: str) -> Path:
     return DATA_DIR / date
 
 
 def today_utc() -> str:
-    """Snapshot dates are UTC, so they agree with the fetched_at inside the files."""
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
 
@@ -247,7 +164,6 @@ def _read_json(path: Path) -> dict | None:
 
 
 def scan_snapshots() -> list[dict]:
-    """Describe every snapshot folder actually present in data/, newest first."""
     entries = []
     if not DATA_DIR.exists():
         return entries
@@ -262,7 +178,7 @@ def scan_snapshots() -> list[dict]:
             if meta is None or "rows" not in meta:
                 continue
             datasets[file.stem] = {
-                "patch": meta.get("patch_note"),
+                "patch": meta.get("patch"),
                 "fetched_at": meta.get("fetched_at"),
                 "rows": len(meta["rows"]),
                 "heroes": len({r["hero"] for r in meta["rows"] if "hero" in r}),
@@ -277,8 +193,6 @@ def scan_snapshots() -> list[dict]:
         if not datasets and not maps:
             continue
 
-        # A day's files should share a patch, but a scrape running across a Blizzard
-        # deploy can straddle two. Report both rather than silently picking one.
         patches = sorted({d["patch"] for d in datasets.values() if d["patch"]})
         entries.append({
             "date": folder.name,
@@ -290,7 +204,6 @@ def scan_snapshots() -> list[dict]:
 
 
 def write_index() -> dict:
-    """Rebuild data/index.json from what is on disk right now."""
     snapshots = scan_snapshots()
     index = {
         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -305,10 +218,6 @@ def write_index() -> dict:
 
 
 def previous_version(date: str, relative: Path) -> Path | None:
-    """
-    The same file from the newest snapshot that isn't this one — what the audit
-    compares against to notice heroes appearing or vanishing between runs.
-    """
     for entry in scan_snapshots():
         if entry["date"] == date:
             continue
@@ -319,7 +228,6 @@ def previous_version(date: str, relative: Path) -> Path | None:
 
 
 def previous_patch(date: str) -> str | None:
-    """The patch of the newest snapshot older than `date`."""
     for entry in scan_snapshots():
         if entry["date"] < date and isinstance(entry["patch"], str):
             return entry["patch"]
@@ -327,11 +235,6 @@ def previous_patch(date: str) -> str | None:
 
 
 def stamp_snapshot(path: Path, date: str) -> None:
-    """
-    Record which snapshot a file belongs to inside the file itself, so a copy that
-    gets separated from its folder still knows. Files written before this field
-    existed get it backfilled when they are migrated.
-    """
     meta = _read_json(path)
     if meta is None or meta.get("snapshot") == date:
         return
@@ -344,14 +247,6 @@ def stamp_snapshot(path: Path, date: str) -> None:
 
 
 def migrate_loose_files() -> list[str]:
-    """
-    Move pre-snapshot files (data/comp_mnk.json, data/maps/...) into the dated folder
-    their own fetched_at says they belong to.
-
-    A file is only moved if it looks like a scrape output — it has rows and a
-    fetched_at. rank_weights.json is solved offline, not scraped, so it stays at the
-    root of data/ where the analysis expects it.
-    """
     moved = []
     if not DATA_DIR.exists():
         return moved
@@ -380,7 +275,6 @@ def migrate_loose_files() -> list[str]:
             shutil.move(str(file), str(dest))
             stamp_snapshot(dest, meta["fetched_at"][:10])
             moved.append(f"maps/{file.parent.name}/{file.name} -> {dest.parents[2].name}/")
-        # Only ever remove directories we have just emptied.
         for folder in sorted(old_maps.iterdir(), reverse=True):
             if folder.is_dir() and not any(folder.iterdir()):
                 folder.rmdir()
@@ -389,10 +283,6 @@ def migrate_loose_files() -> list[str]:
 
     return moved
 
-
-# ── Cache ─────────────────────────────────────────────────────────────────────
-#
-# Off unless --cache is passed. This exists so parsing code can be debugged against a saved response.
 
 def cache_path(
     patch: str | None,
@@ -411,14 +301,7 @@ def cache_path(
     return base / folder / f"api_{key}.json"
 
 
-# ── Fetching ──────────────────────────────────────────────────────────────────
-
 def _normalise_payload(data: dict) -> dict:
-    """
-    The API has shipped two response shapes: a flat one, and a newer one that
-    nests everything a second level down under "rates". Flatten to the flat one
-    here so nothing downstream has to care which we got.
-    """
     inner = data.get("rates")
     if isinstance(inner, dict) and "rates" in inner:
         return {
@@ -438,7 +321,6 @@ def fetch_rates(
     map_slug: str | None,
     use_cache: bool = True,
 ) -> tuple[dict, bool]:
-    """Returns (payload, came_from_network). Raises if the API won't answer the query we asked."""
     params = {
         "rq": vocab.modes[mode],
         "tier": tier,
@@ -468,8 +350,6 @@ def fetch_rates(
             resp.raise_for_status()
             data = _normalise_payload(resp.json())
 
-            # Only cache once we know it answered the right question, so a bad
-            # response can't be replayed later as if it were good.
             problem = mismatch(data, params)
             if problem:
                 print(f"    wrong query answered ({problem}), retry {attempt}/{MAX_RETRIES} in {delay:.0f}s")
@@ -495,17 +375,6 @@ def fetch_rates(
 
 
 def mismatch(data: dict, params: dict) -> str | None:
-    """
-    The API echoes the query it actually answered back in "selected". Compare it
-    against what we sent; returns a description of the disagreement, or None.
-
-    Every field is checked, including "rq". An earlier version of this exempted
-    "rq" on the grounds that it "always echoes 0" — but that echo was correct and
-    was the API's way of saying it had rejected our rq and served quickplay instead.
-    Ignoring it turned the one available warning into silence, and a whole patch of
-    competitive data was quietly quickplay. If a field looks untrustworthy, the
-    likeliest explanation is that we are sending something wrong.
-    """
     selected = data.get("selected", {})
     wrong = [
         f"{key}: asked {value!r}, got {selected.get(key)!r}"
@@ -515,17 +384,7 @@ def mismatch(data: dict, params: dict) -> str | None:
     return "; ".join(wrong) if wrong else None
 
 
-# ── Parsing ───────────────────────────────────────────────────────────────────
-
 def parse_rows(data: dict, tier: str, region: str, mode: str) -> tuple[list[dict], dict[str, str]]:
-    """
-    Returns (rows, {hero_name: role}).
-
-    Every row carries every column, including rates this mode doesn't have —
-    quickplay has no bans, so ban_rate comes back as None rather than the key
-    being absent. Keeping the columns identical across files is what lets all
-    four load into the same shaped table.
-    """
     rows, roles = [], {}
 
     for entry in data.get("rates", []):
@@ -534,12 +393,11 @@ def parse_rows(data: dict, tier: str, region: str, mode: str) -> tuple[list[dict
         name = cells.get("name") or entry.get("id", "")
 
         row = {"region": region.lower(), "hero": name}
-        for column, api_key in RATE_FIELDS.items():
-            value = cells.get(api_key)
-            # the API uses negatives as a "no data" sentinel
-            row[column] = None if (value is None or value < 0) else value
+        for rate in RATES:
+            value = cells.get(rate)
+            row[rate] = None if (value is None or value < 0) else value
         if mode in MODES_WITHOUT_BANS:
-            row["ban_rate"] = None
+            row["banrate"] = None
         row["tier"] = tier.lower()
 
         rows.append(row)
@@ -549,16 +407,6 @@ def parse_rows(data: dict, tier: str, region: str, mode: str) -> tuple[list[dict
     return rows, roles
 
 
-# ── Audit ─────────────────────────────────────────────────────────────────────
-#
-# The rq bug wrote a complete, well-formed, entirely wrong file over a good one.
-# Nothing about it looked broken — right number of rows, plausible pick and win
-# rates, every tier present. The only tell was a whole column of zeroes.
-#
-# So: before overwriting anything, look at what we actually got and refuse if it
-# fails a check that good data would pass. --force overrides, for when the world
-# really has changed.
-
 def audit(
     rows: list[dict],
     hero_roles: dict[str, str],
@@ -567,7 +415,6 @@ def audit(
     mode: str,
     previous: Path | None,
 ) -> tuple[list[str], list[str]]:
-    """Returns (blocking problems, warnings)."""
     blocking, warnings = [], []
 
     if not rows:
@@ -585,15 +432,14 @@ def audit(
     if len(sizes) > 1:
         blocking.append(f"tier/region cells have different hero counts: {sorted(sizes)}")
 
-    for column in RATE_FIELDS:
-        bad = [r for r in rows if r[column] is not None and not 0 <= r[column] <= 100]
+    for rate in RATES:
+        bad = [r for r in rows if r[rate] is not None and not 0 <= r[rate] <= 100]
         if bad:
-            blocking.append(f"{len(bad)} {column} values outside 0-100 "
-                            f"(e.g. {bad[0]['hero']}={bad[0][column]})")
+            blocking.append(f"{len(bad)} {rate} values outside 0-100 "
+                            f"(e.g. {bad[0]['hero']}={bad[0][rate]})")
 
-    # The fingerprint of the rq bug: competitive data with no bans anywhere.
     if mode not in MODES_WITHOUT_BANS:
-        bans = [r["ban_rate"] for r in rows]
+        bans = [r["banrate"] for r in rows]
         if not any(bans):
             blocking.append(
                 "every ban rate is zero or missing across the whole scrape. This is what "
@@ -601,10 +447,10 @@ def audit(
                 "value the site is now using before trusting this."
             )
 
-    for column in ("pick_rate", "win_rate"):
-        empty = sorted(k for k, v in cells.items() if not any(r[column] is not None for r in v))
+    for rate in ("pickrate", "winrate"):
+        empty = sorted(k for k, v in cells.items() if not any(r[rate] is not None for r in v))
         if empty:
-            warnings.append(f"{column} is empty for {len(empty)} tier/region cells, e.g. {empty[0]}")
+            warnings.append(f"{rate} is empty for {len(empty)} tier/region cells, e.g. {empty[0]}")
 
     roleless = sorted({r["hero"] for r in rows if r["hero"] not in hero_roles})
     if roleless:
@@ -614,7 +460,6 @@ def audit(
     if unknown_roles:
         warnings.append(f"roles not in constants.ROLE_DISPLAY: {unknown_roles}")
 
-    # New heroes are normal and fine; a hero *count* dropping usually is not.
     if previous and previous.exists():
         try:
             old = json.loads(previous.read_text(encoding="utf-8"))
@@ -631,7 +476,6 @@ def audit(
 
 
 def report_audit(blocking: list[str], warnings: list[str], force: bool) -> bool:
-    """Print the audit. Returns whether it is safe to write."""
     for note in warnings:
         print(f"  note: {note}")
     if not blocking:
@@ -646,8 +490,6 @@ def report_audit(blocking: list[str], warnings: list[str], force: bool) -> bool:
     return False
 
 
-# ── Output ────────────────────────────────────────────────────────────────────
-
 def write_output(
     rows: list[dict],
     hero_roles: dict[str, str],
@@ -659,15 +501,13 @@ def write_output(
     output = {
         "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "snapshot": snapshot,
-        "patch_note": patch,
+        "patch": patch,
         "hero_roles": dict(sorted(hero_roles.items())),
     }
     if extra_meta:
         output.update(extra_meta)
     output["rows"] = rows
 
-    # Write beside the target and rename over it, so a crash or a Ctrl-C halfway
-    # through leaves the previous file intact instead of a truncated one.
     out_path.parent.mkdir(parents=True, exist_ok=True)
     tmp = out_path.with_name(out_path.name + ".tmp")
     tmp.write_text(json.dumps(output, indent=2), encoding="utf-8")
@@ -681,13 +521,10 @@ def derive_out_path(date: str, mode: str, input_method: str, map_slug: str | Non
 
 
 def relative_to_snapshot(mode: str, input_method: str, map_slug: str | None) -> Path:
-    """Where this dataset sits inside any snapshot — used to find the previous copy."""
     if map_slug:
         return Path("maps") / f"{mode}_{input_method}" / f"{map_slug}.json"
     return Path(f"{mode}_{input_method}.json")
 
-
-# ── Scrape routines ───────────────────────────────────────────────────────────
 
 def scrape_standard(
     vocab: Vocabulary,
@@ -698,8 +535,6 @@ def scrape_standard(
     out_path: Path,
     force: bool,
 ) -> None:
-    """Scrape all tiers x regions for a standard (non-map) dataset."""
-    # Quickplay has no rank breakdown — asking for one collapses to "All" anyway.
     tiers = list(vocab.tiers) if mode == "comp" else ["All"]
     regions = list(vocab.regions)
     total = len(tiers) * len(regions)
@@ -721,8 +556,6 @@ def scrape_standard(
                 time.sleep(SLEEP_SEC)
 
     print()
-    # Compare against the newest earlier snapshot, not the file we are about to
-    # replace, so "new heroes since last run" still means something on a fresh day.
     previous = previous_version(snapshot, relative_to_snapshot(mode, input_method, None))
     blocking, warnings = audit(all_rows, hero_roles, tiers, regions, mode, previous)
     if not report_audit(blocking, warnings, force):
@@ -743,7 +576,6 @@ def scrape_map(
     out_path: Path,
     force: bool,
 ) -> None:
-    """Scrape all regions for a single map. Maps have no tier breakdown."""
     regions = list(vocab.regions)
     all_rows: list[dict] = []
     hero_roles: dict[str, str] = {}
@@ -768,8 +600,6 @@ def scrape_map(
                  {"map": vocab.maps.get(map_slug, map_slug)})
     print(f"  Wrote {len(all_rows)} rows to {out_path}")
 
-
-# ── Main ──────────────────────────────────────────────────────────────────────
 
 def print_vocabulary(vocab: Vocabulary) -> None:
     print(f"  patch:   {vocab.patch}")
@@ -839,7 +669,6 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    # These only read data/, so don't go near the network for them.
     if args.list_snapshots or args.reindex:
         for line in migrate_loose_files():
             print(f"  moved {line}")
@@ -879,8 +708,6 @@ def main() -> None:
     for line in migrate_loose_files():
         print(f"  moved {line}")
 
-    # Worth saying out loud, but nothing needs archiving any more: earlier snapshots
-    # keep their own patch number and are never overwritten.
     was = previous_patch(date)
     if was and vocab.patch and was != vocab.patch:
         print(f"Patch changed from {was} to {vocab.patch} since the last snapshot.\n")

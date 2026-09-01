@@ -15,11 +15,10 @@ outputs/
 scratch/
 
 # personal reference 
-docs/
 *.md
 
 # system files
 .DS_Store
 
 # exceptions
-- README.md
+! README.md
