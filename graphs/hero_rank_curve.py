@@ -6,15 +6,12 @@ def plot(region: str, hero:str, rate: str):
     data = parse.load_snapshot()
     data = analyse.order_ranks(data)
 
-    data = analyse.trim_data(data, region, hero) 
+    data = analyse.trim(data, region, hero) 
 
     fig, ax = plt.subplots()
     ax.plot(data.tier, data[rate])
 
     return fig
 
-def main():
+def test():
     plot('europe', 'Ana', 'winrate')
-
-if __name__ == "__main__":
-    main()
