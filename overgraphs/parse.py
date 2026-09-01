@@ -42,7 +42,8 @@ def load_snapshot(mode: str | None = None, date: str | None = None) -> pd.DataFr
     with open(DATA_DIR / date / f"{mode}.json") as f:
         snapshot = json.load(f)
 
-    df = pd.DataFrame(snapshot["rows"])
-    df["role"] = df["hero"].map(snapshot["hero_roles"]) # adds in an extra column marking each hero's role
-    df["tier"] = pd.Categorical(df["tier"], categories=constants.RANKS, ordered=True) # orders the roles from bronze to gm
-    return df
+    data = pd.DataFrame(snapshot["rows"])
+    data["role"] = data["hero"].map(snapshot["hero_roles"]) # adds in an extra column marking each hero's role
+    data["tier"] = pd.Categorical(data["tier"], categories=constants.RANKS, ordered=True) # orders the roles from bronze to gm
+    # TODO : add pd.Categorical for the other Series
+    return data
