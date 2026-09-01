@@ -1,12 +1,12 @@
 from overgraphs import parse, analyse, constants
 import matplotlib.pyplot as plt
 
-def plot(hero: str, rate: str, region: str):
+def plot(region: str, hero:str, rate: str):
 
     data = parse.load_snapshot()
     data = analyse.order_ranks(data)
 
-    analyse.trim_data(data, region, ) 
+    data = analyse.trim_data(data, region, hero) 
 
     fig, ax = plt.subplots()
     ax.plot(data.tier, data[rate])
@@ -14,7 +14,7 @@ def plot(hero: str, rate: str, region: str):
     return fig
 
 def main():
-    plot()
+    plot('europe', 'Ana', 'winrate')
 
 if __name__ == "__main__":
     main()
