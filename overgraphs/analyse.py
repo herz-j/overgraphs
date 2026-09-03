@@ -1,5 +1,6 @@
 from overgraphs import constants
 import pandas as pd
+import numpy as np
 
 def trim(
         data: pd.DataFrame,
@@ -25,3 +26,14 @@ def presence(data: pd.DataFrame) -> pd.Series: return data.pickrate + data.banra
 def add_presence(data:pd.DataFrame) -> pd.DataFrame:
     data['presence'] = presence(data)
     return data
+
+def rank_weights(data: pd.DataFrame, region: str):
+    wide = trim(data, region=region).pivot(index='hero', columns='tier', values='pickrate')
+
+    A = wide[list(constants.RANKS)]
+    b = wide['all']
+
+    # solves min |Ax-b|^2 (which is why the vars are named like that)
+    weights, *_ = np.linalg.lstsq(A, b)
+
+    return pd.Series(weights, index=[list(constants.RANKS)])
