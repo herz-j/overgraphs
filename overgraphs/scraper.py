@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 
 # scrapes hero pick/win/ban rates from overwatch.blizzard.com/en-us/rates/
+# vocabulary follows LEXICON.md — queue, input_method, tier, rate, snapshot
 import argparse
 import html as html_lib
 import json
@@ -33,20 +34,24 @@ HEADERS = {
 
 RATES = ("pickrate", "winrate", "banrate")
 
-MODES_WITHOUT_BANS = {"qp"}
+QUEUES = ("comp", "qp")
+INPUT_METHODS = ("mnk", "controller")
+QUEUES_WITHOUT_BANS = {"qp"}
 
 SLEEP_SEC = 1.2
 MAX_RETRIES = 4
 
 DATA_DIR = _ROOT / "data"
 INDEX_FILE = DATA_DIR / "index.json"
+SNAPSHOT_FILE = "scrape.json"
+WEIGHTS_FILE = "weights.json"
 
-SNAPSHOT_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-MODE_LABEL_HINTS = {"comp": ("competitive", "role queue"), "qp": ("quick play", "role queue")}
+QUEUE_LABEL_HINTS = {"comp": ("competitive", "role queue"), "qp": ("quick play", "role queue")}
 INPUT_LABEL_HINTS = {"mnk": ("mouse",), "controller": ("controller",)}
 
-FALLBACK_MODES = {"comp": "1", "qp": "0"}
+FALLBACK_QUEUES = {"comp": "1", "qp": "0"}
 FALLBACK_INPUTS = {"mnk": "PC", "controller": "Console"}
 FALLBACK_TIERS = ("All", "Bronze", "Silver", "Gold", "Platinum", "Emerald", "Diamond",
                   "Master", "Grandmaster")
@@ -58,13 +63,17 @@ _OPTION_RE = re.compile(r"<option\b([^>]*)>(.*?)</option>", re.S | re.I)
 _VALUE_RE = re.compile(r'value="([^"]*)"', re.I)
 _TAG_RE = re.compile(r"<[^>]+>")
 
+# row ordering, so a daily commit produces a readable diff rather than a reshuffle
+_TIER_ORDER = {tier: i for i, tier in enumerate(("all",) + constants.RANKS)}
+_REGION_ORDER = {region: i for i, region in enumerate(constants.REGIONS)}
+
 
 @dataclass(frozen=True)
 class Vocabulary:
     patch: str | None
     tiers: tuple[str, ...]
     regions: tuple[str, ...]
-    modes: dict[str, str]
+    queues: dict[str, str]
     inputs: dict[str, str]
     maps: dict[str, str]
     from_page: bool
@@ -115,19 +124,19 @@ def fetch_vocabulary() -> Vocabulary:
     tiers = tuple(v for v, _ in _options(page, "tier"))
     regions = tuple(v for v, _ in _options(page, "region"))
     maps = {v: label for v, label in _options(page, "map") if v not in MAP_SENTINELS}
-    mode_opts, input_opts = _options(page, "rq"), _options(page, "input")
+    queue_opts, input_opts = _options(page, "rq"), _options(page, "input")
 
-    if not (tiers and regions and mode_opts and input_opts):
+    if not (tiers and regions and queue_opts and input_opts):
         print("  ! could not read the filter dropdowns off the rates page.")
         print("  ! falling back to hardcoded values — check the page layout hasn't changed.")
         return Vocabulary(patch, FALLBACK_TIERS, FALLBACK_REGIONS,
-                          dict(FALLBACK_MODES), dict(FALLBACK_INPUTS), {}, False)
+                          dict(FALLBACK_QUEUES), dict(FALLBACK_INPUTS), {}, False)
 
     return Vocabulary(
         patch=patch,
         tiers=tiers,
         regions=regions,
-        modes=_match_by_label(mode_opts, MODE_LABEL_HINTS, FALLBACK_MODES, "mode"),
+        queues=_match_by_label(queue_opts, QUEUE_LABEL_HINTS, FALLBACK_QUEUES, "queue"),
         inputs=_match_by_label(input_opts, INPUT_LABEL_HINTS, FALLBACK_INPUTS, "input"),
         maps=maps or {},
         from_page=True,
@@ -137,23 +146,39 @@ def fetch_vocabulary() -> Vocabulary:
 def reconcile_with_constants(vocab: Vocabulary) -> list[str]:
     notes = []
     for label, seen, known in (
-        ("rank", {t.lower() for t in vocab.tiers}, set(constants.RANK_DISPLAY)),
+        ("tier", {t.lower() for t in vocab.tiers}, set(constants.RANK_DISPLAY)),
         ("region", {r.lower() for r in vocab.regions}, set(constants.REGION_DISPLAY)),
     ):
         for extra in sorted(seen - known):
             notes.append(f"new {label} {extra!r} on the site but not in constants.py "
-                         f"— add it to {label.upper()}_DISPLAY, in the right position")
+                         f"— add it to the display map, in the right position")
         for gone in sorted(known - seen - {"all"}):
             notes.append(f"{label} {gone!r} is in constants.py but no longer offered by the site")
     return notes
 
 
+# ---------------------------------------------------------------- paths and index
+
 def snapshot_dir(date: str) -> Path:
-    return DATA_DIR / date
+    year, month, day = date.split("-")
+    return DATA_DIR / year / month / day
+
+
+def snapshot_path(date: str) -> Path:
+    return snapshot_dir(date) / SNAPSHOT_FILE
+
+
+def relative(path: Path) -> str:
+    # every path in index.json is relative to data/, so nothing downstream builds one
+    return path.relative_to(DATA_DIR).as_posix()
 
 
 def today_utc() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def now_utc() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _read_json(path: Path) -> dict | None:
@@ -163,137 +188,188 @@ def _read_json(path: Path) -> dict | None:
         return None
 
 
+def _write_json(path: Path, payload: dict) -> None:
+    # .tmp then rename: a rename is atomic, so a crash leaves the old file intact
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def iter_snapshot_dirs():
+    if not DATA_DIR.exists():
+        return
+    for year in sorted(DATA_DIR.glob("[0-9]" * 4)):
+        for month in sorted(year.glob("[0-9][0-9]")):
+            for day in sorted(month.glob("[0-9][0-9]")):
+                if day.is_dir():
+                    yield f"{year.name}-{month.name}-{day.name}", day
+
+
 def scan_snapshots() -> list[dict]:
     entries = []
-    if not DATA_DIR.exists():
-        return entries
+    for date, folder in iter_snapshot_dirs():
+        entry = {"date": date}
 
-    for folder in sorted(DATA_DIR.iterdir(), reverse=True):
-        if not folder.is_dir() or not SNAPSHOT_DATE_RE.match(folder.name):
-            continue
+        meta = _read_json(folder / SNAPSHOT_FILE)
+        if meta and "rows" in meta:
+            entry["path"] = relative(folder / SNAPSHOT_FILE)
+            entry["patch"] = meta.get("patch")
+            entry["fetched_at"] = meta.get("fetched_at")
+            entry["rows"] = len(meta["rows"])
+            entry["heroes"] = len(meta.get("heroes", {}))
+            entry["combinations"] = meta.get("combinations", [])
 
-        datasets = {}
-        for file in sorted(folder.glob("*.json")):
-            meta = _read_json(file)
-            if meta is None or "rows" not in meta:
-                continue
-            datasets[file.stem] = {
-                "patch": meta.get("patch"),
-                "fetched_at": meta.get("fetched_at"),
-                "rows": len(meta["rows"]),
-                "heroes": len({r["hero"] for r in meta["rows"] if "hero" in r}),
-            }
+        if (folder / WEIGHTS_FILE).exists():
+            entry["weights"] = relative(folder / WEIGHTS_FILE)
 
-        maps = {}
         maps_dir = folder / "maps"
         if maps_dir.is_dir():
-            maps = {d.name: len(list(d.glob("*.json")))
+            maps = {d.name: sorted(relative(f) for f in d.glob("*.json"))
                     for d in sorted(maps_dir.iterdir()) if d.is_dir()}
+            if maps:
+                entry["maps"] = maps
 
-        if not datasets and not maps:
-            continue
+        if len(entry) > 1:
+            entries.append(entry)
 
-        patches = sorted({d["patch"] for d in datasets.values() if d["patch"]})
-        entries.append({
-            "date": folder.name,
-            "patch": patches[0] if len(patches) == 1 else patches,
-            "datasets": datasets,
-            "maps": maps,
-        })
+    entries.sort(key=lambda e: e["date"], reverse=True)
     return entries
 
 
 def write_index() -> dict:
     snapshots = scan_snapshots()
+    dated = [s for s in snapshots if "path" in s]
     index = {
-        "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "latest": snapshots[0]["date"] if snapshots else None,
+        "updated_at": now_utc(),
+        "latest": dated[0]["date"] if dated else None,
         "snapshots": snapshots,
     }
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    tmp = INDEX_FILE.with_name(INDEX_FILE.name + ".tmp")
-    tmp.write_text(json.dumps(index, indent=2), encoding="utf-8")
-    os.replace(tmp, INDEX_FILE)
+    _write_json(INDEX_FILE, index)
     return index
 
 
-def previous_version(date: str, relative: Path) -> Path | None:
+def previous_rows(date: str, queue: str, input_method: str) -> list[dict] | None:
+    # the same combination from the newest snapshot strictly older than this one, so
+    # "new heroes since last run" still means something on a re-run of the same day
     for entry in scan_snapshots():
-        if entry["date"] == date:
+        if entry["date"] >= date or "path" not in entry:
             continue
-        candidate = snapshot_dir(entry["date"]) / relative
-        if candidate.exists():
-            return candidate
+        meta = _read_json(DATA_DIR / entry["path"])
+        if not meta:
+            continue
+        rows = [r for r in meta.get("rows", [])
+                if r.get("queue") == queue and r.get("input_method") == input_method]
+        if rows:
+            return rows
     return None
 
 
 def previous_patch(date: str) -> str | None:
     for entry in scan_snapshots():
-        if entry["date"] < date and isinstance(entry["patch"], str):
+        if entry["date"] < date and isinstance(entry.get("patch"), str):
             return entry["patch"]
     return None
 
 
-def stamp_snapshot(path: Path, date: str) -> None:
-    meta = _read_json(path)
-    if meta is None or meta.get("snapshot") == date:
-        return
-    rows = meta.pop("rows", [])
-    meta["snapshot"] = date
-    meta["rows"] = rows
-    tmp = path.with_name(path.name + ".tmp")
-    tmp.write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    os.replace(tmp, path)
+# ---------------------------------------------------------------- migration
 
+def migrate_layout() -> list[str]:
+    """data/YYYY-MM-DD/<queue>_<input>.json  ->  data/YYYY/MM/DD/scrape.json
 
-def migrate_loose_files() -> list[str]:
-    moved = []
+    The old layout gave each queue x input its own file in a flat dated folder. This
+    folds them into one snapshot per day and nests the folders by year and month.
+    Runs on every invocation and does nothing once there is nothing left to move.
+    """
+    notes = []
     if not DATA_DIR.exists():
-        return moved
+        return notes
 
-    for file in sorted(DATA_DIR.glob("*.json")):
-        if file == INDEX_FILE:
+    for folder in sorted(DATA_DIR.iterdir()):
+        if not folder.is_dir() or not DATE_RE.match(folder.name):
             continue
-        meta = _read_json(file)
-        if meta is None or "rows" not in meta or not meta.get("fetched_at"):
-            continue
-        date = meta["fetched_at"][:10]
-        dest = snapshot_dir(date) / file.name
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(file), str(dest))
-        stamp_snapshot(dest, date)
-        moved.append(f"{file.name} -> {dest.parent.name}/{file.name}")
+        date = folder.name
 
-    old_maps = DATA_DIR / "maps"
-    if old_maps.is_dir():
-        for file in sorted(old_maps.rglob("*.json")):
+        fresh: dict[tuple[str, str], dict] = {}
+        patch = None
+        for file in sorted(folder.glob("*.json")):
             meta = _read_json(file)
-            if meta is None or not meta.get("fetched_at"):
+            if meta is None:
                 continue
-            dest = snapshot_dir(meta["fetched_at"][:10]) / "maps" / file.parent.name / file.name
+
+            if file.stem.endswith("_weights"):
+                dest = snapshot_dir(date) / WEIGHTS_FILE
+                if dest.exists():
+                    notes.append(f"{date}: {file.name} not moved, {WEIGHTS_FILE} already exists")
+                    continue
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                shutil.move(str(file), str(dest))
+                notes.append(f"{date}/{file.name} -> {relative(dest)}")
+                continue
+
+            if "rows" not in meta:
+                continue
+
+            queue = meta.get("game_mode")
+            input_method = meta.get("input_method")
+            if not (queue and input_method):
+                # files older than the game_mode/input_method metadata: read the name
+                parts = file.stem.split("_", 1)
+                if len(parts) != 2 or parts[0] not in QUEUES or parts[1] not in INPUT_METHODS:
+                    notes.append(f"{date}: cannot tell what {file.name} is, left in place")
+                    continue
+                queue, input_method = parts
+
+            patch = patch or meta.get("patch")
+            rows = []
+            for row in meta["rows"]:
+                rows.append({"queue": queue, "input_method": input_method,
+                             "region": row.get("region"), "tier": row.get("tier"),
+                             "hero": row.get("hero"),
+                             **{rate: row.get(rate) for rate in RATES}})
+            heroes = {name: {"role": role}
+                      for name, role in (meta.get("hero_roles") or {}).items()}
+            fresh[(queue, input_method)] = {
+                "rows": rows,
+                "heroes": heroes,
+                "fetched_at": meta.get("fetched_at") or f"{date}T00:00:00Z",
+                "patch": meta.get("patch"),
+            }
+            file.unlink()
+            notes.append(f"{date}/{file.name} -> {date[:4]}/{date[5:7]}/{date[8:]}/{SNAPSHOT_FILE}")
+
+        old_maps = folder / "maps"
+        if old_maps.is_dir():
+            dest = snapshot_dir(date) / "maps"
             dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(file), str(dest))
-            stamp_snapshot(dest, meta["fetched_at"][:10])
-            moved.append(f"maps/{file.parent.name}/{file.name} -> {dest.parents[2].name}/")
-        for folder in sorted(old_maps.iterdir(), reverse=True):
-            if folder.is_dir() and not any(folder.iterdir()):
-                folder.rmdir()
-        if not any(old_maps.iterdir()):
-            old_maps.rmdir()
+            if dest.exists():
+                notes.append(f"{date}: maps/ not moved, destination already exists")
+            else:
+                shutil.move(str(old_maps), str(dest))
+                notes.append(f"{date}/maps/ -> {relative(dest)}/")
 
-    return moved
+        if fresh:
+            write_snapshot(date, fresh, patch)
 
+        if folder.exists() and not any(folder.iterdir()):
+            folder.rmdir()
+
+    return notes
+
+
+# ---------------------------------------------------------------- fetching
 
 def cache_path(
     patch: str | None,
-    mode: str,
+    queue: str,
     input_method: str,
     map_slug: str | None,
     tier: str,
     region: str,
 ) -> Path:
     base = _ROOT / "cache" / (patch or "unknown")
-    folder = f"{mode}_{input_method}"
+    folder = f"{queue}_{input_method}"
     if map_slug:
         key = f"{map_slug}_{region}".lower().replace(" ", "_")
         return base / "maps" / folder / f"api_{key}.json"
@@ -316,13 +392,13 @@ def fetch_rates(
     vocab: Vocabulary,
     tier: str,
     region: str,
-    mode: str,
+    queue: str,
     input_method: str,
     map_slug: str | None,
     use_cache: bool = True,
 ) -> tuple[dict, bool]:
     params = {
-        "rq": vocab.modes[mode],
+        "rq": vocab.queues[queue],
         "tier": tier,
         "region": region,
         "input": vocab.inputs[input_method],
@@ -330,7 +406,7 @@ def fetch_rates(
     if map_slug:
         params["map"] = map_slug
 
-    path = cache_path(vocab.patch, mode, input_method, map_slug, tier, region)
+    path = cache_path(vocab.patch, queue, input_method, map_slug, tier, region)
     if use_cache and path.exists():
         cached = json.loads(path.read_text(encoding="utf-8"))
         problem = mismatch(cached, params)
@@ -384,36 +460,52 @@ def mismatch(data: dict, params: dict) -> str | None:
     return "; ".join(wrong) if wrong else None
 
 
-def parse_rows(data: dict, tier: str, region: str, mode: str) -> tuple[list[dict], dict[str, str]]:
-    rows, roles = [], {}
+def parse_rows(
+    data: dict, tier: str, region: str, queue: str, input_method: str
+) -> tuple[list[dict], dict[str, dict]]:
+    rows, heroes = [], {}
 
     for entry in data.get("rates", []):
         cells = entry.get("cells", {})
         hero_obj = entry.get("hero") or {}
         name = cells.get("name") or entry.get("id", "")
 
-        row = {"region": region.lower(), "hero": name}
+        row = {
+            "queue": queue,
+            "input_method": input_method,
+            "region": region.lower(),
+            "tier": tier.lower(),
+            "hero": name,
+        }
         for rate in RATES:
             value = cells.get(rate)
             row[rate] = None if (value is None or value < 0) else value
-        if mode in MODES_WITHOUT_BANS:
+        if queue in QUEUES_WITHOUT_BANS:
             row["banrate"] = None
-        row["tier"] = tier.lower()
 
         rows.append(row)
-        if name and hero_obj.get("role"):
-            roles[name] = hero_obj["role"].lower()
 
-    return rows, roles
+        if name:
+            record = {}
+            if entry.get("id"):
+                record["hero_id"] = entry["id"]
+            if hero_obj.get("role"):
+                record["role"] = hero_obj["role"].lower()
+            if record:
+                heroes.setdefault(name, {}).update(record)
 
+    return rows, heroes
+
+
+# ---------------------------------------------------------------- audit
 
 def audit(
     rows: list[dict],
-    hero_roles: dict[str, str],
+    heroes: dict[str, dict],
     tiers: list[str],
     regions: list[str],
-    mode: str,
-    previous: Path | None,
+    queue: str,
+    previous: list[dict] | None,
 ) -> tuple[list[str], list[str]]:
     blocking, warnings = [], []
 
@@ -438,9 +530,8 @@ def audit(
             blocking.append(f"{len(bad)} {rate} values outside 0-100 "
                             f"(e.g. {bad[0]['hero']}={bad[0][rate]})")
 
-    if mode not in MODES_WITHOUT_BANS:
-        bans = [r["banrate"] for r in rows]
-        if not any(bans):
+    if queue not in QUEUES_WITHOUT_BANS:
+        if not any(r["banrate"] for r in rows):
             blocking.append(
                 "every ban rate is zero or missing across the whole scrape. This is what "
                 "a competitive request answered with quickplay looks like — check the rq "
@@ -452,25 +543,26 @@ def audit(
         if empty:
             warnings.append(f"{rate} is empty for {len(empty)} tier/region cells, e.g. {empty[0]}")
 
-    roleless = sorted({r["hero"] for r in rows if r["hero"] not in hero_roles})
+    roleless = sorted({r["hero"] for r in rows if "role" not in heroes.get(r["hero"], {})})
     if roleless:
         warnings.append(f"{len(roleless)} heroes have no role from the API: {roleless[:5]}")
 
-    unknown_roles = sorted(set(hero_roles.values()) - set(constants.ROLE_DISPLAY))
+    idless = sorted({r["hero"] for r in rows if "hero_id" not in heroes.get(r["hero"], {})})
+    if idless:
+        warnings.append(f"{len(idless)} heroes have no hero_id from the API: {idless[:5]}")
+
+    unknown_roles = sorted({h["role"] for h in heroes.values() if "role" in h}
+                           - set(constants.ROLE_DISPLAY))
     if unknown_roles:
         warnings.append(f"roles not in constants.ROLE_DISPLAY: {unknown_roles}")
 
-    if previous and previous.exists():
-        try:
-            old = json.loads(previous.read_text(encoding="utf-8"))
-            was = {r["hero"] for r in old.get("rows", [])}
-            now = {r["hero"] for r in rows}
-            if was - now:
-                warnings.append(f"heroes present last run and gone now: {sorted(was - now)}")
-            if now - was:
-                warnings.append(f"new heroes since last run: {sorted(now - was)}")
-        except (json.JSONDecodeError, OSError, KeyError):
-            pass
+    if previous:
+        was = {r["hero"] for r in previous}
+        now = {r["hero"] for r in rows}
+        if was - now:
+            warnings.append(f"heroes present last run and gone now: {sorted(was - now)}")
+        if now - was:
+            warnings.append(f"new heroes since last run: {sorted(now - was)}")
 
     return blocking, warnings
 
@@ -490,92 +582,140 @@ def report_audit(blocking: list[str], warnings: list[str], force: bool) -> bool:
     return False
 
 
-def write_output(
-    rows: list[dict],
-    hero_roles: dict[str, str],
+# ---------------------------------------------------------------- writing
+
+def _row_sort_key(row: dict) -> tuple:
+    queue = row.get("queue", "")
+    input_method = row.get("input_method", "")
+    return (
+        QUEUES.index(queue) if queue in QUEUES else len(QUEUES),
+        INPUT_METHODS.index(input_method) if input_method in INPUT_METHODS else len(INPUT_METHODS),
+        _REGION_ORDER.get(row.get("region"), len(_REGION_ORDER)),
+        _TIER_ORDER.get(row.get("tier"), len(_TIER_ORDER)),
+        row.get("hero") or "",
+    )
+
+
+def write_snapshot(
+    date: str,
+    fresh: dict[tuple[str, str], dict],
     patch: str | None,
-    out_path: Path,
-    snapshot: str | None = None,
-    mode: str | None = None,
-    input_method: str | None = None,
-    extra_meta: dict | None = None,
+    out_path: Path | None = None,
+) -> Path:
+    """Merge freshly scraped combinations into the day's scrape.json.
+
+    `fresh` maps (queue, input_method) -> {"rows", "heroes", "fetched_at", "patch"}.
+    Combinations that were already in the file and are not being replaced are kept, so
+    scraping only quickplay does not throw away this morning's competitive scrape.
+    """
+    path = out_path or snapshot_path(date)
+    existing = _read_json(path) or {}
+
+    rows = [r for r in existing.get("rows", [])
+            if (r.get("queue"), r.get("input_method")) not in fresh]
+    heroes = {name: dict(record) for name, record in (existing.get("heroes") or {}).items()}
+    combos = {(c["queue"], c["input_method"]): c
+              for c in existing.get("combinations", [])
+              if "queue" in c and "input_method" in c}
+
+    for (queue, input_method), payload in fresh.items():
+        rows.extend(payload["rows"])
+        for name, record in payload["heroes"].items():
+            heroes.setdefault(name, {}).update(record)
+        combos[(queue, input_method)] = {
+            "queue": queue,
+            "input_method": input_method,
+            "fetched_at": payload["fetched_at"],
+            "patch": payload["patch"],
+            "rows": len(payload["rows"]),
+        }
+
+    rows.sort(key=_row_sort_key)
+    stamps = [c["fetched_at"] for c in combos.values() if c.get("fetched_at")]
+
+    _write_json(path, {
+        "snapshot": date,
+        "fetched_at": max(stamps) if stamps else now_utc(),
+        "patch": patch or existing.get("patch"),
+        "combinations": [combos[key] for key in sorted(combos)],
+        "heroes": {name: heroes[name] for name in sorted(heroes)},
+        "rows": rows,
+    })
+    return path
+
+
+def write_map_file(
+    rows: list[dict], heroes: dict[str, dict], patch: str | None, out_path: Path,
+    date: str, queue: str, input_method: str, map_slug: str,
 ) -> None:
-    output = {
-        "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "snapshot": snapshot,
-        "dataset": f"{mode}_{input_method}" if mode and input_method else None,
-        "game_mode": mode,
-        "input_method": input_method,
+    _write_json(out_path, {
+        "snapshot": date,
+        "fetched_at": now_utc(),
         "patch": patch,
-        "hero_roles": dict(sorted(hero_roles.items())),
-    }
-    if extra_meta:
-        output.update(extra_meta)
-    output["rows"] = rows
-
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = out_path.with_name(out_path.name + ".tmp")
-    tmp.write_text(json.dumps(output, indent=2), encoding="utf-8")
-    os.replace(tmp, out_path)
+        "queue": queue,
+        "input_method": input_method,
+        "map_slug": map_slug,
+        "heroes": {name: heroes[name] for name in sorted(heroes)},
+        "rows": sorted(rows, key=_row_sort_key),
+    })
 
 
-def derive_out_path(date: str, mode: str, input_method: str, map_slug: str | None) -> Path:
-    if map_slug:
-        return snapshot_dir(date) / "maps" / f"{mode}_{input_method}" / f"{map_slug}.json"
-    return snapshot_dir(date) / f"{mode}_{input_method}.json"
+def map_out_path(date: str, queue: str, input_method: str, map_slug: str) -> Path:
+    return snapshot_dir(date) / "maps" / f"{queue}_{input_method}" / f"{map_slug}.json"
 
 
-def relative_to_snapshot(mode: str, input_method: str, map_slug: str | None) -> Path:
-    if map_slug:
-        return Path("maps") / f"{mode}_{input_method}" / f"{map_slug}.json"
-    return Path(f"{mode}_{input_method}.json")
+# ---------------------------------------------------------------- orchestration
 
-
-def scrape_standard(
+def scrape_combination(
     vocab: Vocabulary,
-    snapshot: str,
-    mode: str,
+    date: str,
+    queue: str,
     input_method: str,
     use_cache: bool,
-    out_path: Path,
     force: bool,
-) -> None:
-    tiers = list(vocab.tiers) if mode == "comp" else ["All"]
+) -> dict | None:
+    tiers = list(vocab.tiers) if queue == "comp" else ["All"]
     regions = list(vocab.regions)
     total = len(tiers) * len(regions)
     all_rows: list[dict] = []
-    hero_roles: dict[str, str] = {}
+    heroes: dict[str, dict] = {}
 
+    print(f"{queue} / {input_method}  ({total} requests)")
     done = 0
     for region in regions:
         for tier in tiers:
             done += 1
-            print(f"[{done:2d}/{total}] tier={tier:<12s} region={region}")
+            print(f"  [{done:2d}/{total}] tier={tier:<12s} region={region}")
             data, from_network = fetch_rates(
-                vocab, tier, region, mode, input_method, None, use_cache
+                vocab, tier, region, queue, input_method, None, use_cache
             )
-            rows, roles = parse_rows(data, tier, region, mode)
+            rows, found = parse_rows(data, tier, region, queue, input_method)
             all_rows.extend(rows)
-            hero_roles.update(roles)
+            for name, record in found.items():
+                heroes.setdefault(name, {}).update(record)
             if from_network:
                 time.sleep(SLEEP_SEC)
 
-    print()
-    previous = previous_version(snapshot, relative_to_snapshot(mode, input_method, None))
-    blocking, warnings = audit(all_rows, hero_roles, tiers, regions, mode, previous)
+    previous = previous_rows(date, queue, input_method)
+    blocking, warnings = audit(all_rows, heroes, tiers, regions, queue, previous)
     if not report_audit(blocking, warnings, force):
-        sys.exit(1)
+        return None
 
-    write_output(all_rows, hero_roles, vocab.patch, out_path, snapshot, mode, input_method)
-    print(f"\nWrote {len(all_rows)} rows to {out_path}")
-    print(f"  ({len(tiers)} tiers x {len(regions)} regions x ~{len(all_rows) // total} heroes)")
+    print(f"  {len(all_rows)} rows ({len(tiers)} tiers x {len(regions)} regions "
+          f"x ~{len(all_rows) // total} heroes)\n")
+    return {
+        "rows": all_rows,
+        "heroes": heroes,
+        "fetched_at": now_utc(),
+        "patch": vocab.patch,
+    }
 
 
 def scrape_map(
     vocab: Vocabulary,
-    snapshot: str,
+    date: str,
     map_slug: str,
-    mode: str,
+    queue: str,
     input_method: str,
     use_cache: bool,
     out_path: Path,
@@ -583,33 +723,35 @@ def scrape_map(
 ) -> None:
     regions = list(vocab.regions)
     all_rows: list[dict] = []
-    hero_roles: dict[str, str] = {}
+    heroes: dict[str, dict] = {}
 
+    print(f"{map_slug}  ({len(regions)} requests)")
     for i, region in enumerate(regions, 1):
-        print(f"[{i}/{len(regions)}] map={map_slug:<25s} region={region}")
+        print(f"  [{i}/{len(regions)}] region={region}")
         data, from_network = fetch_rates(
-            vocab, "All", region, mode, input_method, map_slug, use_cache
+            vocab, "All", region, queue, input_method, map_slug, use_cache
         )
-        rows, roles = parse_rows(data, "All", region, mode)
+        rows, found = parse_rows(data, "All", region, queue, input_method)
         all_rows.extend(rows)
-        hero_roles.update(roles)
+        for name, record in found.items():
+            heroes.setdefault(name, {}).update(record)
         if from_network:
             time.sleep(SLEEP_SEC)
 
-    previous = previous_version(snapshot, relative_to_snapshot(mode, input_method, map_slug))
-    blocking, warnings = audit(all_rows, hero_roles, ["All"], regions, mode, previous)
+    blocking, warnings = audit(all_rows, heroes, ["All"], regions, queue, None)
     if not report_audit(blocking, warnings, force):
-        sys.exit(1)
+        return
 
-    write_output(all_rows, hero_roles, vocab.patch, out_path, snapshot, mode, input_method,
-                 {"map": vocab.maps.get(map_slug, map_slug)})
-    print(f"  Wrote {len(all_rows)} rows to {out_path}")
+    write_map_file(all_rows, heroes, vocab.patch, out_path, date, queue, input_method, map_slug)
+    print(f"  {len(all_rows)} rows -> {relative(out_path)}\n")
 
+
+# ---------------------------------------------------------------- display
 
 def print_vocabulary(vocab: Vocabulary) -> None:
     print(f"  patch:   {vocab.patch}")
     print(f"  source:  {'rates page' if vocab.from_page else 'HARDCODED FALLBACK'}")
-    print(f"  modes:   {vocab.modes}")
+    print(f"  queues:  {vocab.queues}")
     print(f"  inputs:  {vocab.inputs}")
     print(f"  tiers:   {', '.join(vocab.tiers)}")
     print(f"  regions: {', '.join(vocab.regions)}")
@@ -621,21 +763,28 @@ def print_snapshots(index: dict) -> None:
         print("  no snapshots in data/ yet")
         return
     for entry in index["snapshots"]:
-        names = ", ".join(sorted(entry["datasets"])) or "(maps only)"
-        maps = f"  +{sum(entry['maps'].values())} map files" if entry["maps"] else ""
+        combos = ", ".join(f"{c['queue']}/{c['input_method']}"
+                           for c in entry.get("combinations", [])) or "(no scrape)"
+        extras = []
+        if "weights" in entry:
+            extras.append("+weights")
+        if "maps" in entry:
+            extras.append(f"+{sum(len(v) for v in entry['maps'].values())} map files")
         marker = " <- latest" if entry["date"] == index["latest"] else ""
-        print(f"  {entry['date']}  patch {entry['patch']}  {names}{maps}{marker}")
+        patch = entry.get("patch") or "?"
+        print(f"  {entry['date']}  patch {patch}  {combos}"
+              f"{'  ' + ' '.join(extras) if extras else ''}{marker}")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Scrape Overwatch hero rates")
     parser.add_argument(
-        "--mode", choices=["comp", "qp"], default="comp",
-        help="Game mode: comp (default) or qp (quickplay)",
+        "--queue", choices=list(QUEUES),
+        help="Queue to scrape: comp or qp. Default: both.",
     )
     parser.add_argument(
-        "--input", choices=["mnk", "controller"], default="mnk", dest="input_method",
-        help="Input method: mnk (default) or controller",
+        "--input", choices=list(INPUT_METHODS), dest="input_method",
+        help="Input method: mnk or controller. Default: both.",
     )
     parser.add_argument(
         "--maps", metavar="MAP",
@@ -644,11 +793,11 @@ def main() -> None:
     parser.add_argument("--list-maps", action="store_true", help="List map slugs and exit")
     parser.add_argument(
         "--vocab", action="store_true",
-        help="Print what the site currently offers (tiers, regions, mode codes) and exit",
+        help="Print what the site currently offers (tiers, regions, queue codes) and exit",
     )
     parser.add_argument(
         "--date", metavar="YYYY-MM-DD",
-        help="Snapshot folder to write into (default: today's date, UTC)",
+        help="Snapshot to write into (default: today's date, UTC)",
     )
     parser.add_argument(
         "--list-snapshots", action="store_true",
@@ -669,22 +818,23 @@ def main() -> None:
     )
     parser.add_argument(
         "--out", metavar="FILE",
-        help="Output file path, outside the snapshot layout "
-             "(auto-derived if omitted; ignored when --maps all)",
+        help="Write the scrape here instead of into data/, and leave the index alone. "
+             "Debugging escape hatch; ignored when --maps all",
     )
     args = parser.parse_args()
 
     if args.list_snapshots or args.reindex:
-        for line in migrate_loose_files():
+        for line in migrate_layout():
             print(f"  moved {line}")
         print_snapshots(write_index())
         return
 
     date = args.date or today_utc()
-    if not SNAPSHOT_DATE_RE.match(date):
+    if not DATE_RE.match(date):
         parser.error(f"--date must look like YYYY-MM-DD, got {date!r}")
 
-    mode, input_method = args.mode, args.input_method
+    queues = [args.queue] if args.queue else list(QUEUES)
+    inputs = [args.input_method] if args.input_method else list(INPUT_METHODS)
     use_cache = args.cache
     if use_cache:
         print("--cache: replaying saved responses, numbers may be out of date\n")
@@ -709,30 +859,50 @@ def main() -> None:
         parser.error(f"unknown map {args.maps!r}. Use --list-maps to see the options.")
     if args.maps == "all" and args.out:
         parser.error("--out cannot be used with --maps all (one file is written per map)")
+    if args.out and args.maps and len(queues) * len(inputs) > 1:
+        parser.error("--out with --maps needs a single --queue and --input, "
+                     "otherwise each combination would overwrite the last")
 
-    for line in migrate_loose_files():
+    for line in migrate_layout():
         print(f"  moved {line}")
 
     was = previous_patch(date)
     if was and vocab.patch and was != vocab.patch:
         print(f"Patch changed from {was} to {vocab.patch} since the last snapshot.\n")
 
-    print(f"Writing snapshot data/{date}/\n")
-
-    if args.maps == "all":
-        for slug in vocab.maps:
-            scrape_map(vocab, date, slug, mode, input_method, use_cache,
-                       derive_out_path(date, mode, input_method, slug), args.force)
-    elif args.maps:
-        scrape_map(vocab, date, args.maps, mode, input_method, use_cache,
-                   Path(args.out) if args.out
-                   else derive_out_path(date, mode, input_method, args.maps),
-                   args.force)
+    if args.maps:
+        slugs = list(vocab.maps) if args.maps == "all" else [args.maps]
+        print(f"Writing maps into {relative(snapshot_dir(date))}/maps/\n")
+        for queue in queues:
+            for input_method in inputs:
+                for slug in slugs:
+                    out = (Path(args.out) if args.out and args.maps != "all"
+                           else map_out_path(date, queue, input_method, slug))
+                    scrape_map(vocab, date, slug, queue, input_method, use_cache, out, args.force)
     else:
-        scrape_standard(vocab, date, mode, input_method, use_cache,
-                        Path(args.out) if args.out
-                        else derive_out_path(date, mode, input_method, None),
-                        args.force)
+        out_path = Path(args.out) if args.out else snapshot_path(date)
+        print(f"Writing snapshot {out_path if args.out else relative(out_path)}\n")
+
+        fresh: dict[tuple[str, str], dict] = {}
+        for queue in queues:
+            for input_method in inputs:
+                payload = scrape_combination(
+                    vocab, date, queue, input_method, use_cache, args.force
+                )
+                if payload is not None:
+                    fresh[(queue, input_method)] = payload
+
+        if not fresh:
+            print("Nothing written — every combination failed its audit.")
+            sys.exit(1)
+
+        path = write_snapshot(date, fresh, vocab.patch, Path(args.out) if args.out else None)
+        total = sum(len(p["rows"]) for p in fresh.values())
+        print(f"Wrote {total} rows in {len(fresh)} combination(s) to "
+              f"{path if args.out else relative(path)}")
+
+    if args.out and not args.maps:
+        return
 
     index = write_index()
     print(f"\ndata/index.json: {len(index['snapshots'])} snapshot(s), latest {index['latest']}")
