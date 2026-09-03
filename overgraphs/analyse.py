@@ -33,7 +33,7 @@ def rank_weights(data: pd.DataFrame, region: str):
     A = wide[list(constants.RANKS)]
     b = wide['all']
 
-    # solves min |Ax-b|^2 (which is why the vars are named like that)
+    # solves for min val of x in |Ax-b|^2 (which is why the vars are named like that)
     weights, *_ = np.linalg.lstsq(A, b)
 
-    return pd.Series(weights, index=[list(constants.RANKS)])
+    return pd.Series(weights, index=list(constants.RANKS))
