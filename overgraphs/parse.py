@@ -7,11 +7,6 @@ import pandas as pd
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 
-# TODO(restructure): stop building paths here. The new index.json carries the path of
-# every file it lists, so this module should look a path up rather than derive one
-# from a date. That is the whole point of the change — when the layout moves again,
-# only the scraper (which writes the index) has to know.
-
 # fetches the path of the most recent snapshot if None is passed. If a specific date is passed, checks to make sure that it exists before returning it.
 def resolve_snapshot(date:str | None) -> Path:
 
@@ -44,8 +39,8 @@ def parse_snapshot(
         tier: str | None = None,
         hero_id: str | None = None,
         role: str | None = None,
-        roles_column: bool = True,
-        order_tiers: bool = True,
+        roles_column: bool = False,
+        order_tiers: bool = False,
         presence: bool = False,
         ) -> pd.DataFrame:
 
@@ -60,10 +55,14 @@ def parse_snapshot(
         roles = {h : snapshot['heroes'][h]['role'] for h in heroes}
         data['role'] = data['hero_id'].map(roles)
 
-    data = analyse.trim(data, queue, input_method, region, tier, hero_id)
+    if queue or input_method or region or tier or hero_id or role:
+        data = analyse.trim(data, queue, input_method, region, tier, hero_id, role)
 
-    if order_tiers: data['tier'] = pd.Categorical(data['tier'], categories=(['all'] + list(constants.RANKS)), ordered=True)
-    if presence: data = analyse.add_presence(data)
+    if order_tiers: 
+        data['tier'] = pd.Categorical(data['tier'], categories=(['all'] + list(constants.RANKS)), ordered=True)
+
+    if presence: 
+        data = analyse.add_presence(data)
 
     return data
 
@@ -104,13 +103,13 @@ def fetch_data(
 # and it is the file you will actually want to read by eye.
 # not to be confused with analyse.rank_weights, which this function calls
 # easier in the end to just not let it take null
-def write_rank_weights(dataset: str, date: str) -> Path:
+def write_rank_weights(date: str) -> Path:
 
-    snapshot = read_snapshot(dataset, date)
-    if snapshot['game_mode'] != 'comp':
+    snapshot = read_snapshot(date)
+    if snapshot['queue'] != 'comp':
         raise ValueError(f"Rank weights need a comp dataset, got {snapshot['dataset']} instead.")
 
-    data = parse_snapshot(snapshot)
+    data = parse_snapshot(snapshot, roles_column=False, order_tiers=False)
 
     regions = {}
     for region in constants.REGIONS:

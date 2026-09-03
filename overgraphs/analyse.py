@@ -27,15 +27,10 @@ def add_presence(data:pd.DataFrame) -> pd.DataFrame:
     data['presence'] = data['pickrate'] + data['banrate']
     return data
 
-# TODO(restructure): this WILL break on the merged table. The pivot below assumes one
-# row per (hero, tier); with comp+qp and mnk+controller stacked there are up to four,
-# and pandas raises "Index contains duplicate entries" rather than guessing. Take
-# queue and input_method as arguments and pass them through to trim().
-# TODO(restructure): pivot on index='hero_id' rather than index='hero'. The error you
-# get otherwise is a KeyError, which is at least loud.
-def rank_weights(data: pd.DataFrame, region: str):
-    wide = trim(data, region=region).pivot(index='hero', columns='tier', values='pickrate')
 
+def rank_weights(data: pd.DataFrame, queue: str, input_method: str, region: str):
+    wide = trim(data, queue, input_method, region).pivot(index='hero_id', columns='tier', values='pickrate')
+    
     # checks for missing data
     holes = wide[wide.isna().any(axis=1)].index.tolist()
     if holes:
