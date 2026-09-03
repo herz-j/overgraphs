@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from overgraphs import constants
+from overgraphs import analyse
 
 import pandas as pd
 
@@ -33,8 +33,8 @@ def resolve_mode(mode: str | None) -> str:
 
     return mode
 
-# loads the json snapshot into a dataframe 
-def load_snapshot(mode: str | None = None, date: str | None = None) -> pd.DataFrame:
+# loads the json snapshot into a dict 
+def read_snapshot(mode: str | None = None, date: str | None = None) -> dict:
 
     mode = resolve_mode(mode)
     date = resolve_date(date)
@@ -42,6 +42,20 @@ def load_snapshot(mode: str | None = None, date: str | None = None) -> pd.DataFr
     with open(DATA_DIR / date / f"{mode}.json") as f:
         snapshot = json.load(f)
 
+    return snapshot
+
+# converts that dict into a pd.DataFrame
+def parse_snapshot(snapshot: dict) -> pd.DataFrame:
     data = pd.DataFrame(snapshot["rows"])
     data["role"] = data["hero"].map(snapshot["hero_roles"]) # adds in an extra column marking each hero's role 
     return data
+
+# the function that the scripts can call
+def load_snapshot(mode: str | None = None, date: str | None = None) -> pd.DataFrame:
+    return parse_snapshot(read_snapshot(mode, date))
+
+# not to be confused with analyse.rank_weights, which this function calls
+def rank_weights(mode: str, date: str) -> None:
+
+    snapshot = read_snapshot(mode, date)
+    data = parse_snapshot(snapshot)
