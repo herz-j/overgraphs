@@ -1,5 +1,6 @@
-import json, datetime, os
+import json, os
 from pathlib import Path
+from datetime import datetime, timezone
 from overgraphs import analyse, constants
 
 import pandas as pd
@@ -57,6 +58,9 @@ def load_snapshot(dataset: str | None = None, date: str | None = None) -> pd.Dat
 def write_rank_weights(dataset: str | None = None, date: str | None = None) -> Path:
 
     snapshot = read_snapshot(dataset, date)
+    if snapshot['game_mode'] != 'comp':
+        raise ValueError(f"Rank weights need a comp dataset, got {snapshot['dataset']} instead.")
+
     data = parse_snapshot(snapshot)
 
     regions = {}
@@ -68,15 +72,16 @@ def write_rank_weights(dataset: str | None = None, date: str | None = None) -> P
         }
 
     output = {
-        'generated-at' : datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        'generated-at' : datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         'snapshot' : snapshot['snapshot'],
+        'dataset' : snapshot['dataset'],
         'patch' : snapshot['patch'],
-        'source' : f"{dataset}.json",
+        'source' : f"{ snapshot['dataset'] }.json",
         'method' : 'least_squares',
         'regions' : regions
     }
 
-    out_path = DATA_DIR / date / f"{dataset}_weights.json"
+    out_path = DATA_DIR / date / f"{ snapshot['dataset'] }_weights.json"
     tmp = out_path.with_name(out_path.name + ".tmp")
     tmp.write_text(json.dumps(output, indent=2), encoding="utf-8")
     os.replace(tmp, out_path)

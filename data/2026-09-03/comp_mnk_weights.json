@@ -1,0 +1,61 @@
+{
+  "generated-at": "2026-09-03T08:53:14Z",
+  "snapshot": "2026-09-03",
+  "dataset": "comp_mnk",
+  "patch": "18.53.0",
+  "source": "comp_mnk.json",
+  "method": "least_squares",
+  "regions": {
+    "americas": {
+      "weights": {
+        "bronze": 0.028114,
+        "silver": 0.171935,
+        "gold": 0.255013,
+        "platinum": 0.307046,
+        "emerald": 0.140375,
+        "diamond": 0.066206,
+        "master": 0.032652,
+        "grandmaster": -0.000845
+      },
+      "fit": {
+        "heroes": 53,
+        "sum": 1.000495,
+        "max_residual": 0.060465
+      }
+    },
+    "europe": {
+      "weights": {
+        "bronze": 0.044457,
+        "silver": 0.089342,
+        "gold": 0.356942,
+        "platinum": 0.213317,
+        "emerald": 0.183129,
+        "diamond": 0.094717,
+        "master": 0.004991,
+        "grandmaster": 0.013442
+      },
+      "fit": {
+        "heroes": 53,
+        "sum": 1.000337,
+        "max_residual": 0.049198
+      }
+    },
+    "asia": {
+      "weights": {
+        "bronze": 0.047749,
+        "silver": 0.180111,
+        "gold": 0.23835,
+        "platinum": 0.302842,
+        "emerald": 0.130819,
+        "diamond": 0.078494,
+        "master": 0.021541,
+        "grandmaster": 0.000607
+      },
+      "fit": {
+        "heroes": 53,
+        "sum": 1.000513,
+        "max_residual": 0.07421
+      }
+    }
+  }
+}
