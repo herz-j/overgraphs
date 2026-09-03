@@ -56,7 +56,7 @@ def parse_snapshot(
 
     # has to come before trim so that trim can deal with roles if it needs to
     if roles_column: 
-        heroes = list(snapshot['heroes'].keys)
+        heroes = list( snapshot['heroes'].keys() )
         roles = {h : snapshot['heroes'][h]['role'] for h in heroes}
         data['role'] = data['hero_id'].map(roles)
 
@@ -67,8 +67,8 @@ def parse_snapshot(
 
     return data
 
-def load_snapshot(
-        date: str | None = None
+def fetch_data(
+        date: str | None = None,
         queue: str | None = None,
         input_method: str | None = None,
         region: str | None = None,
@@ -81,7 +81,7 @@ def load_snapshot(
                   ) -> pd.DataFrame:
 
     snapshot = read_snapshot(date)
-    data = parse_snapshot(snapshot, queue, input_method, region, tier, hero_id, role, roles_column, order_tiers)
+    data = parse_snapshot(snapshot, queue, input_method, region, tier, hero_id, role, roles_column, order_tiers, presence)
     return data
 
 # TODO(restructure): four changes in this function.
