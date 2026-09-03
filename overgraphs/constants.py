@@ -35,3 +35,5 @@ RANK_DISPLAY = {
     "all" : "All Ranks"
 }
 
+DATASETS = {"comp_mnk", "comp_controller", "qp_mnk", "qp_controller"}
+

@@ -496,11 +496,16 @@ def write_output(
     patch: str | None,
     out_path: Path,
     snapshot: str | None = None,
+    mode: str | None = None,
+    input_method: str | None = None,
     extra_meta: dict | None = None,
 ) -> None:
     output = {
         "fetched_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "snapshot": snapshot,
+        "dataset": f"{mode}_{input_method}" if mode and input_method else None,
+        "game_mode": mode,
+        "input_method": input_method,
         "patch": patch,
         "hero_roles": dict(sorted(hero_roles.items())),
     }
@@ -561,7 +566,7 @@ def scrape_standard(
     if not report_audit(blocking, warnings, force):
         sys.exit(1)
 
-    write_output(all_rows, hero_roles, vocab.patch, out_path, snapshot)
+    write_output(all_rows, hero_roles, vocab.patch, out_path, snapshot, mode, input_method)
     print(f"\nWrote {len(all_rows)} rows to {out_path}")
     print(f"  ({len(tiers)} tiers x {len(regions)} regions x ~{len(all_rows) // total} heroes)")
 
@@ -596,7 +601,7 @@ def scrape_map(
     if not report_audit(blocking, warnings, force):
         sys.exit(1)
 
-    write_output(all_rows, hero_roles, vocab.patch, out_path, snapshot,
+    write_output(all_rows, hero_roles, vocab.patch, out_path, snapshot, mode, input_method,
                  {"map": vocab.maps.get(map_slug, map_slug)})
     print(f"  Wrote {len(all_rows)} rows to {out_path}")
 

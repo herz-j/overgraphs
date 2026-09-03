@@ -1,6 +1,6 @@
-import json
+import json, datetime, os
 from pathlib import Path
-from overgraphs import analyse
+from overgraphs import analyse, constants
 
 import pandas as pd
 
@@ -21,25 +21,24 @@ def resolve_date(date:str | None) -> str:
 
     return date
 
-# returns "comp_mnk" if no mode is specified, otherwise checks that the mode is valid
-def resolve_mode(mode: str | None) -> str:
+# returns "comp_mnk" if no dataset is specified, otherwise checks that the dataset is valid
+def resolve_dataset(dataset: str | None) -> str:
 
-    if mode is None:
+    if dataset is None:
         return "comp_mnk"
 
-    modes = {"comp_mnk", "comp_controller", "qp_mnk", "qp_controller"}
-    if mode not in modes:
-        raise ValueError(f"{mode!r} is not a valid mode. Valid modes are: {modes!r}")
+    if dataset not in constants.DATASETS:
+        raise ValueError(f"{dataset!r} is not a valid dataset. Valid datasets are: {constants.DATASETS!r}")
 
-    return mode
+    return dataset
 
 # loads the json snapshot into a dict 
-def read_snapshot(mode: str | None = None, date: str | None = None) -> dict:
+def read_snapshot(dataset: str | None = None, date: str | None = None) -> dict:
 
-    mode = resolve_mode(mode)
+    dataset = resolve_dataset(dataset)
     date = resolve_date(date)
 
-    with open(DATA_DIR / date / f"{mode}.json") as f:
+    with open(DATA_DIR / date / f"{dataset}.json") as f:
         snapshot = json.load(f)
 
     return snapshot
@@ -50,12 +49,35 @@ def parse_snapshot(snapshot: dict) -> pd.DataFrame:
     data["role"] = data["hero"].map(snapshot["hero_roles"]) # adds in an extra column marking each hero's role 
     return data
 
-# the function that the scripts can call
-def load_snapshot(mode: str | None = None, date: str | None = None) -> pd.DataFrame:
-    return parse_snapshot(read_snapshot(mode, date))
+# the function that the scripts can call to just get the pd.DataFrame that they want
+def load_snapshot(dataset: str | None = None, date: str | None = None) -> pd.DataFrame:
+    return parse_snapshot(read_snapshot(dataset, date))
 
 # not to be confused with analyse.rank_weights, which this function calls
-def rank_weights(mode: str, date: str) -> None:
+def write_rank_weights(dataset: str | None = None, date: str | None = None) -> Path:
 
-    snapshot = read_snapshot(mode, date)
+    snapshot = read_snapshot(dataset, date)
     data = parse_snapshot(snapshot)
+
+    regions = {}
+    for region in constants.REGIONS:
+        weights, fit = analyse.rank_weights(data, region)
+        regions[region] = {
+            'weights' : weights.round(6).to_dict(), 
+            'fit' : fit
+        }
+
+    output = {
+        'generated-at' : datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        'snapshot' : snapshot['snapshot'],
+        'patch' : snapshot['patch'],
+        'source' : f"{dataset}.json",
+        'method' : 'least_squares',
+        'regions' : regions
+    }
+
+    out_path = DATA_DIR / date / f"{dataset}_weights.json"
+    tmp = out_path.with_name(out_path.name + ".tmp")
+    tmp.write_text(json.dumps(output, indent=2), encoding="utf-8")
+    os.replace(tmp, out_path)
+    return out_path
