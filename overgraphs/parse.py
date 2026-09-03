@@ -42,9 +42,11 @@ def parse_snapshot(
         input_method: str | None = None,
         region: str | None = None,
         tier: str | None = None,
+        hero_id: str | None = None,
         role: str | None = None,
         roles_column: bool = True,
-        order_tiers: bool = True
+        order_tiers: bool = True,
+        presence: bool = False,
         ) -> pd.DataFrame:
 
     if not roles_column and role:
@@ -52,26 +54,35 @@ def parse_snapshot(
     
     data = pd.DataFrame(snapshot['rows'])
 
-
-
-    if roles: 
+    # has to come before trim so that trim can deal with roles if it needs to
+    if roles_column: 
         heroes = list(snapshot['heroes'].keys)
         roles = {h : snapshot['heroes'][h]['role'] for h in heroes}
         data['role'] = data['hero_id'].map(roles)
 
-    if order_tiers:
-        data['tier'] = pd.Categorical(data['tier'], categories=(['all'] + list(constants.RANKS)), ordered=True)
+    data = analyse.trim(data, queue, input_method, region, tier, hero_id)
+
+    if order_tiers: data['tier'] = pd.Categorical(data['tier'], categories=(['all'] + list(constants.RANKS)), ordered=True)
+    if presence: data = analyse.add_presence(data)
 
     return data
 
-# TODO(restructure): signature changes. `dataset` goes; the question is whether this
-# takes queue/input_method filters or always returns the whole table and lets
-# analyse.trim narrow it. Recommend the latter — one way in, one way to filter — but
-# it means every caller in graphs/ must trim before pivoting or it gets four datasets
-# stacked on top of each other.
-# the function that the scripts can call to just get the pd.DataFrame that they want
-def load_snapshot(date: str | None = None) -> pd.DataFrame:
-    return parse_snapshot(read_snapshot(date))
+def load_snapshot(
+        date: str | None = None
+        queue: str | None = None,
+        input_method: str | None = None,
+        region: str | None = None,
+        tier: str | None = None,
+        hero_id: str | None = None,
+        role: str | None = None,
+        roles_column: bool = True,
+        order_tiers: bool = True,
+        presence: bool = True,        
+                  ) -> pd.DataFrame:
+
+    snapshot = read_snapshot(date)
+    data = parse_snapshot(snapshot, queue, input_method, region, tier, hero_id, role, roles_column, order_tiers)
+    return data
 
 # TODO(restructure): four changes in this function.
 #   1. takes (queue, input_method, date) instead of (dataset, date) — and the comp-only

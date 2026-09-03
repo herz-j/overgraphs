@@ -2,31 +2,29 @@ from overgraphs import constants
 import pandas as pd
 import numpy as np
 
-# TODO(restructure): this now needs `queue` and `input_method` parameters. It is the
-# most important change in the file: with all four combinations in one table, anything
-# that does not trim first is silently working on 4x the rows it thinks it has.
-# Consider making it return a copy (`.copy()`), not a view — see order_ranks below.
-# TODO(restructure): the `hero` parameter becomes `hero_id`, and the filter below is
-# `data.hero_id == hero_id`. Callers pass "soldier-76", not "Soldier: 76" — which is
-# the point, since the display name has a colon and a space in it.
+# maybe this should return a copy? idk
 def trim(
         data: pd.DataFrame,
-        region: str | None = None, 
-        hero: str | None = None, 
-        tier: str | None = None
+        queue: str | None = None,
+        input_method: str | None = None,
+        region: str | None = None,
+        tier: str | None = None,
+        hero_id: str | None = None,
+        role: str | None = None,
         ) -> pd.DataFrame:
 
-    if region is not None: data = data.loc[data.region == region]
-    if hero is not None: data = data[data.hero == hero]
-    if tier is not None: data = data[data.tier == tier]
+
+    if queue is not None: data = data[data['queue'] == queue]
+    if input_method is not None: data = data[data['input_method'] == input_method]
+    if region is not None: data = data[data['region'] == region]
+    if tier is not None: data = data[data['tier'] == tier]
+    if hero_id is not None: data = data[data['hero_id'] == hero_id]
+    if role is not None: data = data[data['role'] == role]
 
     return data
 
-def presence(data: pd.DataFrame) -> pd.Series: 
-    return data.pickrate + data.banrate
-
 def add_presence(data:pd.DataFrame) -> pd.DataFrame:
-    data['presence'] = presence(data)
+    data['presence'] = data['pickrate'] + data['banrate']
     return data
 
 # TODO(restructure): this WILL break on the merged table. The pivot below assumes one
