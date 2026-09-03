@@ -1,7 +1,7 @@
 import json, os
 from pathlib import Path
 from datetime import datetime, timezone
-from overgraphs import analyse, constants
+from overgraphs import analyse, constants, scraper
 
 import pandas as pd
 
@@ -83,54 +83,50 @@ def fetch_data(
     data = parse_snapshot(snapshot, queue, input_method, region, tier, hero_id, role, roles_column, order_tiers, presence)
     return data
 
-# TODO(restructure): four changes in this function.
-#   1. takes (queue, input_method, date) instead of (dataset, date) — and the comp-only
-#      guard becomes `if queue != "comp"`, since game_mode is gone (LEXICON.md)
-#   2. writes to data/YYYY/MM/DD/weights.json, and the new path must be registered in
-#      index.json or nothing will be able to find it
-#   3. 'generated-at' -> 'generated_at'. Snake_case everywhere; this is the only
-#      hyphenated key in the project
-#   4. the 'dataset' and 'source' metadata keys become 'queue' + 'input_method' and
-#      'scrape.json'
-#   5. one weights.json per day now has to hold EVERY comp combination, not just one
-#      — comp_mnk and comp_controller both want weights and there is only one file.
-#      Key them by the two axes rather than by the retired joined name:
-#         {"combinations": [{"queue": "comp", "input_method": "mnk", "regions": {...}},
-#                           {"queue": "comp", "input_method": "controller", ...}]}
-#      The migrated 2026/09/03/weights.json is the OLD single-combination shape and
-#      still says "dataset": "comp_mnk" inside. Rewriting it is part of this change.
-# Leave this one pretty-printed (indent=2) — only scrape.json is minified. It is 4 KB
-# and it is the file you will actually want to read by eye.
-# not to be confused with analyse.rank_weights, which this function calls
-# easier in the end to just not let it take null
+# not to be confused with analyse.rank_weights, which does the maths of figuring out what the rates should be, whereas this function takes in a scraped file and spits out the corresponding rank weights unsing analyse.rank_weights
 def write_rank_weights(date: str) -> Path:
 
     snapshot = read_snapshot(date)
-    if snapshot['queue'] != 'comp':
-        raise ValueError(f"Rank weights need a comp dataset, got {snapshot['dataset']} instead.")
-
     data = parse_snapshot(snapshot, roles_column=False, order_tiers=False)
 
-    regions = {}
-    for region in constants.REGIONS:
-        weights, fit = analyse.rank_weights(data, region)
-        regions[region] = {
-            'weights' : weights.round(6).to_dict(), 
-            'fit' : fit
-        }
+    combinations = []
+    for combination in snapshot['combinations']:
+        queue, input_method = combination['queue'], combination['input_method']
+        if queue != 'comp':
+            continue
+
+        regions = {}
+        for region in constants.REGIONS:
+            weights, fit = analyse.rank_weights(data, queue, input_method, region)
+            regions[region] = {
+                'weights' : weights.round(6).to_dict(),
+                'fit' : fit
+            }
+
+        combinations.append({
+            'queue' : queue,
+            'input_method' : input_method,
+            'regions' : regions
+        })
+
+    if not combinations:
+        raise ValueError(f"{date} has no competitive combinations, so there are no rank weights to solve for.")
 
     output = {
         'generated_at' : datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         'snapshot' : snapshot['snapshot'],
-        'dataset' : snapshot['dataset'],
         'patch' : snapshot['patch'],
-        'source' : f"{ snapshot['dataset'] }.json",
+        'source' : scraper.SNAPSHOT_FILE,
         'method' : 'least_squares',
-        'regions' : regions
+        'combinations' : combinations
     }
 
-    out_path = DATA_DIR / date / f"{ snapshot['dataset'] }_weights.json"
+    # sits next to the scrape.json from which it was derived
+    out_path = resolve_snapshot(date).with_name(scraper.WEIGHTS_FILE)
     tmp = out_path.with_name(out_path.name + ".tmp")
     tmp.write_text(json.dumps(output, indent=2), encoding="utf-8")
     os.replace(tmp, out_path)
+
+    # rebuilds index.json from disk
+    scraper.write_index()
     return out_path
