@@ -32,7 +32,6 @@ def rank_weights(data: pd.DataFrame, region: str):
     wide = trim(data, region=region).pivot(index='hero', columns='tier', values='pickrate')
 
     # checks for missing data
-    # TODO: check this
     holes = wide[wide.isna().any(axis=1)].index.tolist()
     if holes:
         raise ValueError(f"{region}: missing rates for {', '.join(holes)}")
@@ -40,11 +39,10 @@ def rank_weights(data: pd.DataFrame, region: str):
     A = wide[list(constants.RANKS)]
     b = wide['all']
 
-    # solves for min val of x in |Ax-b|^2 (which is why the vars are named like that)
+    # solves for min val of x in ||Ax-b||^2 (which is why the vars are named like that)
     weights, *_ = np.linalg.lstsq(A, b)
     weights = pd.Series(weights, index=list(constants.RANKS))
 
-    # TODO: check this
     fit = {
         'heroes' : int(len(wide)),
         'sum' : round(float(weights.sum()), 6),

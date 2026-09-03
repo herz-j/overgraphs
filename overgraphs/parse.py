@@ -55,7 +55,7 @@ def load_snapshot(dataset: str | None = None, date: str | None = None) -> pd.Dat
     return parse_snapshot(read_snapshot(dataset, date))
 
 # not to be confused with analyse.rank_weights, which this function calls
-def write_rank_weights(dataset: str | None = None, date: str | None = None) -> Path:
+def write_rank_weights(dataset: str, date: str) -> Path:
 
     snapshot = read_snapshot(dataset, date)
     if snapshot['game_mode'] != 'comp':

@@ -12,9 +12,9 @@ wheels/
 # temporary data
 cache/
 outputs/
-scratch/
 
 # personal reference 
+scratch/
 *.md
 
 # system files
