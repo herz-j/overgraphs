@@ -4,5 +4,10 @@ TOKENS = {
     "tank":    "#3987e5",  "damage": "#d95926",  "support": "#199e70",
 }
 
-def use() -> None:  pass     # register the vendored fonts, push tokens into rcParams
-def to_css() -> str: return 'placeholder'   # the same tokens as CSS custom properties
+# register the fonts, push tokens into rcParams
+def use() -> None:  pass
+
+# turns the theme into a css chart
+def to_css() -> str:
+    body = "\n".join(f"  --{k}: {v};" for k, v in TOKENS.items())
+    return f":root {{\n{body}\n}}\n"   

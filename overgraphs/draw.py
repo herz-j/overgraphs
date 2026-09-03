@@ -9,7 +9,7 @@ from overgraphs import parse, analyse
 # input_method are columns — a region-comparison graph would set series="region",
 # and a controller-vs-mouse graph series="input_method". They may just be column names.
 @dataclass(frozen=True)
-class Chart:
+class Graph:
     data: pd.DataFrame
     x: str
     y: str

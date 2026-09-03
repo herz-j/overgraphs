@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 
 # scrapes hero pick/win/ban rates from overwatch.blizzard.com/en-us/rates/
-# vocabulary follows LEXICON.md — queue, input_method, tier, rate, snapshot
 import argparse
 import html as html_lib
 import json
@@ -157,8 +156,6 @@ def reconcile_with_constants(vocab: Vocabulary) -> list[str]:
     return notes
 
 
-# ---------------------------------------------------------------- paths and index
-
 def snapshot_dir(date: str) -> Path:
     year, month, day = date.split("-")
     return DATA_DIR / year / month / day
@@ -189,7 +186,8 @@ def _read_json(path: Path) -> dict | None:
 
 
 def _write_json(path: Path, payload: dict) -> None:
-    # .tmp then rename: a rename is atomic, so a crash leaves the old file intact
+    # .tmp then rename
+    # a rename is atomic, so a crash leaves the old file intact
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_name(path.name + ".tmp")
     tmp.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -251,8 +249,8 @@ def write_index() -> dict:
 
 
 def previous_rows(date: str, queue: str, input_method: str) -> list[dict] | None:
-    # the same combination from the newest snapshot strictly older than this one, so
-    # "new heroes since last run" still means something on a re-run of the same day
+    # the same combination from the newest snapshot strictly older than this one, 
+    # so "new heroes since last run" still means something on a re-run of the same day
     for entry in scan_snapshots():
         if entry["date"] >= date or "path" not in entry:
             continue
@@ -305,7 +303,7 @@ def migrate_layout() -> list[str]:
                     continue
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 shutil.move(str(file), str(dest))
-                notes.append(f"{date}/{file.name} -> {relative(dest)}")
+                notes.append(f"moved {date}/{file.name} -> {relative(dest)}")
                 continue
 
             if "rows" not in meta:
@@ -330,6 +328,7 @@ def migrate_layout() -> list[str]:
                              **{rate: row.get(rate) for rate in RATES}})
             heroes = {name: {"role": role}
                       for name, role in (meta.get("hero_roles") or {}).items()}
+            # still keyed by display name here; migrate_hero_ids rekeys it afterwards
             fresh[(queue, input_method)] = {
                 "rows": rows,
                 "heroes": heroes,
@@ -337,7 +336,7 @@ def migrate_layout() -> list[str]:
                 "patch": meta.get("patch"),
             }
             file.unlink()
-            notes.append(f"{date}/{file.name} -> {date[:4]}/{date[5:7]}/{date[8:]}/{SNAPSHOT_FILE}")
+            notes.append(f"moved {date}/{file.name} -> {date[:4]}/{date[5:7]}/{date[8:]}/{SNAPSHOT_FILE}")
 
         old_maps = folder / "maps"
         if old_maps.is_dir():
@@ -347,7 +346,7 @@ def migrate_layout() -> list[str]:
                 notes.append(f"{date}: maps/ not moved, destination already exists")
             else:
                 shutil.move(str(old_maps), str(dest))
-                notes.append(f"{date}/maps/ -> {relative(dest)}/")
+                notes.append(f"moved {date}/maps/ -> {relative(dest)}/")
 
         if fresh:
             write_snapshot(date, fresh, patch)
@@ -356,6 +355,92 @@ def migrate_layout() -> list[str]:
             folder.rmdir()
 
     return notes
+
+
+def hero_id_map() -> dict[str, str]:
+    """{display name: hero_id}, gathered from anything on disk that already knows both.
+
+    The slug is never derived from the name. Lucio -> lucio and Torbjorn -> torbjorn
+    strip accents, D.Va -> dva drops the dot, but Soldier: 76 -> soldier-76 keeps a
+    hyphen: that is not one rule, and a slugify function would get it wrong.
+    """
+    mapping: dict[str, str] = {}
+
+    for _, folder in iter_snapshot_dirs():
+        meta = _read_json(folder / SNAPSHOT_FILE) or {}
+        for key, record in (meta.get("heroes") or {}).items():
+            if "hero_name" in record:          # new shape: keyed by id, carries the name
+                mapping.setdefault(record["hero_name"], key)
+            elif "hero_id" in record:          # interim shape: keyed by name, carries the id
+                mapping.setdefault(key, record["hero_id"])
+
+    cache = _ROOT / "cache"
+    if cache.is_dir():
+        for file in cache.rglob("api_*.json"):
+            for entry in (_read_json(file) or {}).get("rates", []):
+                name = (entry.get("cells") or {}).get("name")
+                if name and entry.get("id"):
+                    mapping.setdefault(name, entry["id"])
+
+    return mapping
+
+
+def migrate_hero_ids() -> list[str]:
+    """rows keyed by display name -> rows keyed by hero_id.
+
+    hero_id is the key because it is the thing that survives contact with code: ASCII,
+    lowercase, no spaces or colons, usable in a filename or a URL. The display name
+    moves into the heroes lookup as hero_name.
+    """
+    notes = []
+    stale = []
+    for date, folder in iter_snapshot_dirs():
+        path = folder / SNAPSHOT_FILE
+        meta = _read_json(path)
+        if meta and meta.get("rows") and "hero" in meta["rows"][0]:
+            stale.append((date, path, meta))
+
+    if not stale:
+        return notes
+
+    mapping = hero_id_map()
+    for date, path, meta in stale:
+        unknown = sorted({r.get("hero") for r in meta["rows"]} - set(mapping))
+        if unknown:
+            # guessing a slug is how you get lcio, so refuse and say so
+            notes.append(f"{date}: left alone, no hero_id known for {unknown[:5]}")
+            continue
+
+        meta["rows"] = sorted((
+            {
+                "queue": row.get("queue"),
+                "input_method": row.get("input_method"),
+                "region": row.get("region"),
+                "tier": row.get("tier"),
+                "hero_id": mapping[row["hero"]],
+                **{rate: row.get(rate) for rate in RATES},
+            }
+            for row in meta["rows"]
+        ), key=_row_sort_key)
+
+        heroes = {}
+        for name, record in (meta.get("heroes") or {}).items():
+            hero_id = record.get("hero_id") or mapping.get(name)
+            if not hero_id:
+                continue
+            heroes[hero_id] = {"hero_name": name}
+            if "role" in record:
+                heroes[hero_id]["role"] = record["role"]
+        meta["heroes"] = {key: heroes[key] for key in sorted(heroes)}
+
+        _write_json(path, meta)
+        notes.append(f"{date}: {len(meta['rows'])} rows rekeyed to hero_id")
+
+    return notes
+
+
+def migrate() -> list[str]:
+    return migrate_layout() + migrate_hero_ids()
 
 
 # ---------------------------------------------------------------- fetching
@@ -470,12 +555,13 @@ def parse_rows(
         hero_obj = entry.get("hero") or {}
         name = cells.get("name") or entry.get("id", "")
 
+        hero_id = entry.get("id") or ""
         row = {
             "queue": queue,
             "input_method": input_method,
             "region": region.lower(),
             "tier": tier.lower(),
-            "hero": name,
+            "hero_id": hero_id,
         }
         for rate in RATES:
             value = cells.get(rate)
@@ -485,14 +571,14 @@ def parse_rows(
 
         rows.append(row)
 
-        if name:
+        if hero_id:
             record = {}
-            if entry.get("id"):
-                record["hero_id"] = entry["id"]
+            if name:
+                record["hero_name"] = name
             if hero_obj.get("role"):
                 record["role"] = hero_obj["role"].lower()
             if record:
-                heroes.setdefault(name, {}).update(record)
+                heroes.setdefault(hero_id, {}).update(record)
 
     return rows, heroes
 
@@ -528,7 +614,7 @@ def audit(
         bad = [r for r in rows if r[rate] is not None and not 0 <= r[rate] <= 100]
         if bad:
             blocking.append(f"{len(bad)} {rate} values outside 0-100 "
-                            f"(e.g. {bad[0]['hero']}={bad[0][rate]})")
+                            f"(e.g. {bad[0]['hero_id']}={bad[0][rate]})")
 
     if queue not in QUEUES_WITHOUT_BANS:
         if not any(r["banrate"] for r in rows):
@@ -543,13 +629,18 @@ def audit(
         if empty:
             warnings.append(f"{rate} is empty for {len(empty)} tier/region cells, e.g. {empty[0]}")
 
-    roleless = sorted({r["hero"] for r in rows if "role" not in heroes.get(r["hero"], {})})
+    roleless = sorted({r["hero_id"] for r in rows if "role" not in heroes.get(r["hero_id"], {})})
     if roleless:
         warnings.append(f"{len(roleless)} heroes have no role from the API: {roleless[:5]}")
 
-    idless = sorted({r["hero"] for r in rows if "hero_id" not in heroes.get(r["hero"], {})})
-    if idless:
-        warnings.append(f"{len(idless)} heroes have no hero_id from the API: {idless[:5]}")
+    nameless = sorted({r["hero_id"] for r in rows
+                       if "hero_name" not in heroes.get(r["hero_id"], {})})
+    if nameless:
+        warnings.append(f"{len(nameless)} heroes have no display name from the API: {nameless[:5]}")
+
+    if any(not r["hero_id"] for r in rows):
+        blocking.append("some rows have no hero_id — the API stopped sending `id`, which "
+                        "is now the key every row is identified by")
 
     unknown_roles = sorted({h["role"] for h in heroes.values() if "role" in h}
                            - set(constants.ROLE_DISPLAY))
@@ -557,8 +648,8 @@ def audit(
         warnings.append(f"roles not in constants.ROLE_DISPLAY: {unknown_roles}")
 
     if previous:
-        was = {r["hero"] for r in previous}
-        now = {r["hero"] for r in rows}
+        was = {r.get("hero_id") for r in previous}
+        now = {r["hero_id"] for r in rows}
         if was - now:
             warnings.append(f"heroes present last run and gone now: {sorted(was - now)}")
         if now - was:
@@ -592,7 +683,7 @@ def _row_sort_key(row: dict) -> tuple:
         INPUT_METHODS.index(input_method) if input_method in INPUT_METHODS else len(INPUT_METHODS),
         _REGION_ORDER.get(row.get("region"), len(_REGION_ORDER)),
         _TIER_ORDER.get(row.get("tier"), len(_TIER_ORDER)),
-        row.get("hero") or "",
+        row.get("hero_id") or "",
     )
 
 
@@ -824,8 +915,8 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.list_snapshots or args.reindex:
-        for line in migrate_layout():
-            print(f"  moved {line}")
+        for line in migrate():
+            print(f"  {line}")
         print_snapshots(write_index())
         return
 
@@ -863,8 +954,8 @@ def main() -> None:
         parser.error("--out with --maps needs a single --queue and --input, "
                      "otherwise each combination would overwrite the last")
 
-    for line in migrate_layout():
-        print(f"  moved {line}")
+    for line in migrate():
+        print(f"  {line}")
 
     was = previous_patch(date)
     if was and vocab.patch and was != vocab.patch:
