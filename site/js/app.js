@@ -3,12 +3,11 @@
 // table can never be showing different slices.
 
 import { load, shape, rate, RATES, availableRates, hasRanks, tierOrder } from "./data.js";
-import { scatter, curve, bars, clearTip } from "./charts.js";
+import { scatter, curve, clearTip } from "./charts.js";
 
 const VIEWS = {
   scatter: { label: "Scatter", blurb: "Two rates against each other, one mark per hero." },
   curve:   { label: "Rank curve", blurb: "One rate across the eight competitive ranks." },
-  board:   { label: "Leaderboard", blurb: "Heroes ranked by a single rate." },
 };
 
 const DEFAULTS = {
@@ -104,9 +103,16 @@ function renderControls() {
   const { display } = data.vocab;
   const ranked = hasRanks(state.queue);
   const rates = availableRates(state.queue);
+  const isScatter = state.view === "scatter";
 
-  row.appendChild(select("Queue", options(data.vocab.queues, display.queue), state.queue,
-    (v) => update({ queue: v })));
+  // The rank curve leaves three controls out rather than showing them dead:
+  // it is competitive-only (quickplay publishes no rank breakdown), the rank
+  // is its x-axis, and heroes are chosen by name underneath the chart, which
+  // makes filtering by role a slower way to do the same thing.
+  if (isScatter) {
+    row.appendChild(select("Queue", options(data.vocab.queues, display.queue), state.queue,
+      (v) => update({ queue: v })));
+  }
 
   row.appendChild(select("Input", options(data.vocab.inputs, display.input), state.input_method,
     (v) => update({ input_method: v })));
@@ -114,22 +120,22 @@ function renderControls() {
   row.appendChild(select("Region", options([...data.vocab.regions, "all"], display.region),
     state.region, (v) => update({ region: v })));
 
-  // In the rank curve the rank IS the x-axis, so choosing one would be
-  // choosing away the chart.
-  const tierNote = !ranked ? "quickplay has no ranks"
-    : state.view === "curve" ? "the x-axis here" : "";
-  row.appendChild(select("Rank", options(ranked ? tierOrder(data.vocab) : ["all"], display.tier),
-    state.tier, (v) => update({ tier: v }),
-    { disabled: !ranked || state.view === "curve", note: tierNote }));
+  if (isScatter) {
+    row.appendChild(select("Rank", options(ranked ? tierOrder(data.vocab) : ["all"], display.tier),
+      state.tier, (v) => update({ tier: v }),
+      { disabled: !ranked, note: ranked ? "" : "quickplay has no ranks" }));
+  }
 
-  if (state.view === "scatter") {
+  if (isScatter) {
     row.appendChild(select("Horizontal", options(rates, rateLabels()), state.x,
       (v) => update(setAxis("x", v))));
     row.appendChild(swapControl());
   }
-  row.appendChild(select(state.view === "scatter" ? "Vertical" : "Rate",
+  row.appendChild(select(isScatter ? "Vertical" : "Rate",
     options(rates, rateLabels()), state.y,
-    (v) => update(state.view === "scatter" ? setAxis("y", v) : { y: v })));
+    (v) => update(isScatter ? setAxis("y", v) : { y: v })));
+
+  if (!isScatter) return;
 
   const chips = row.appendChild(document.createElement("div"));
   chips.className = "field chips";
@@ -302,12 +308,9 @@ function render() {
   if (state.view === "scatter") {
     scatter(host, { ...shared, x: state.x, y: state.y,
       title: `${RATES[state.x].label} against ${RATES[state.y].label}` });
-  } else if (state.view === "curve") {
+  } else {
     curve(host, { ...shared, y: state.y, tiers: data.vocab.ranks,
       title: `${RATES[state.y].label} by rank` });
-  } else {
-    bars(host, { ...shared, y: state.y, limit: 20,
-      title: `Heroes by ${RATES[state.y].label.toLowerCase()}` });
   }
 
   renderHeroes(rows);
@@ -322,6 +325,9 @@ function reconcile() {
     state.tier = "all";
     if (state.view === "curve") state.view = "scatter";
   }
+  // The curve has no role control, so it must not carry a role filter — a
+  // filter with nothing on screen to reveal or undo it is the worst of both.
+  if (state.view === "curve") state.roles = new Set();
   const rates = availableRates(state.queue);
   if (!rates.includes(state.x)) state.x = "pickrate";
   if (!rates.includes(state.y)) state.y = "winrate";

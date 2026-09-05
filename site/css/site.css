@@ -123,7 +123,7 @@ select {
 select:hover:not(:disabled) { border-color: var(--dim); }
 select:disabled { cursor: not-allowed; }
 
-:where(select, button, svg.chart, .bar, .hchip, .swap):focus-visible {
+:where(select, button, svg.chart, .hchip, .swap):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -210,7 +210,7 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 
 .grid line { stroke: var(--grid); stroke-width: 1; }
 .axis line { stroke: var(--rule); stroke-width: 1; }
-.axis text, .bar-value, .end-labels text, .point-labels text {
+.axis text, .end-labels text, .point-labels text {
   font-family: var(--font-mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -232,13 +232,27 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 .point-labels text, .end-labels text { fill: var(--ink); font-size: 12px; }
 .leader { stroke: var(--line); stroke-width: 1; }
 
+/* Solid where the reference is a fact about the game (50% is an even match);
+   dotted where it is computed from whatever is currently on the chart. */
 .baseline { stroke: var(--line); stroke-width: 1; }
-.baseline-label {
+.average { stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 0.1 5;
+           stroke-linecap: round; }
+.reference-label {
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   fill: var(--muted);
+}
+
+/* Labels sit on top of lines and marks, so they carry a halo in the background
+   colour — the same trick as the ring around a dot, drawn under the glyph so
+   it never thickens the letterforms. */
+.reference-label, .point-labels text, .end-labels text {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 .focus-ring { fill: none; stroke-width: 1.5; opacity: 0.9; }
@@ -248,13 +262,6 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 .series-line { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .empty { fill: var(--muted); font-size: 14px; font-family: var(--font-display); }
-
-.bar { cursor: pointer; }
-.bar-name { fill: var(--dim); font-family: var(--font-display); font-size: 13px; }
-.bar-value { fill: var(--dim); }
-/* a followed hero is picked out by weight, not by dimming its neighbours */
-.bar-on .bar-name, .bar-on .bar-value { fill: var(--ink); font-weight: 600; }
-.bar:hover path { filter: brightness(1.15); }
 
 /* ------------------------------------------------------------ legend */
 

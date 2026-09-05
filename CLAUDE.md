@@ -38,11 +38,39 @@ In practice that means:
   rather than reasoning from what the code looks like. Several conclusions in
   this project have come from checking and being surprised.
 
-### The exception: `overgraphs/scraper.py` is mine
+### The exception: the plumbing is mine
 
-Web scraping isn't something Jonathan wants to learn. I own that file outright —
-edit it directly, no need to explain it line by line. Just say what changed and
-why it matters.
+Scraping and web development aren't things Jonathan wants to learn right now. I
+own these outright — edit them directly, no need to explain line by line. Just
+say what changed and why it matters.
+
+- `overgraphs/scraper.py`
+- `site/` — the static site
+- `.github/workflows/` — the daily scrape and the Pages deploy
+
+### But the balance matters more than the boundary
+
+The point of this project is Jonathan's own work on the data. If the web layer
+keeps growing, the project turns into him prompting for code he doesn't read —
+which isn't fun or engaging, and losing the motivation is what would actually
+kill it. Owning the plumbing is a convenience, not a licence to move the
+interesting parts into it.
+
+So:
+
+- **Analysis, maths and data shaping live in Python**, in `overgraphs/` and
+  `graphs/`, written by Jonathan — even when it would be faster for me to do it
+  in JavaScript.
+- **The site is a thin presentation layer** over that work, never a second
+  implementation of it.
+- When something has to exist in both places, **the Python is the original**
+  and the site is generated from it. `site/build.py` works this way throughout:
+  colours come from `theme.py`, the vocabulary from `constants.py`, and the
+  numbers from `analyse.py` — it calls `shape_data` and `add_presence_column`
+  at build time and ships the result, so the browser only selects rows and
+  never does arithmetic.
+- If I notice the site accumulating logic that belongs in Python, **say so**
+  rather than quietly building it out.
 
 ## Layout
 

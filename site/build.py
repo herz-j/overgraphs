@@ -17,7 +17,9 @@ import shutil
 import socketserver
 from pathlib import Path
 
-from overgraphs import constants, theme
+import pandas as pd
+
+from overgraphs import analyse, constants, parse, theme
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -59,6 +61,40 @@ def vocabulary() -> dict:
     }
 
 
+def rates() -> dict:
+    """The table the page reads, shaped by overgraphs/analyse.py.
+
+    Everything derived is worked out here, in pandas, by the same functions the
+    matplotlib charts use — averaging the regions, and adding presence. The
+    browser only *selects* rows; it does no arithmetic of its own. So there is
+    one implementation of "average the three regions" in this project, not a
+    Python one and a JavaScript one that have to be kept in step.
+    """
+    snapshot = parse.read_snapshot()
+    frame = parse.parse_snapshot(snapshot)
+
+    # shape_data(region="all") with nothing else set returns the region-averaged
+    # rows for every queue/input/rank at once, already labelled region="all".
+    combined = pd.concat(
+        [frame, analyse.shape_data(frame, region="all")], ignore_index=True
+    )
+    combined = analyse.add_presence_column(combined)
+
+    key = ["queue", "input_method", "region", "tier", "hero_id"]
+    if combined.duplicated(key).any():
+        raise ValueError("shaped rows are not unique on (queue, input, region, tier, hero)")
+
+    return {
+        "snapshot": snapshot["snapshot"],
+        "patch": snapshot["patch"],
+        "fetched_at": snapshot["fetched_at"],
+        "heroes": snapshot["heroes"],
+        # to_json rather than to_dict: it turns NaN into null, which is what a
+        # missing rate has to look like to the page.
+        "rows": json.loads(combined.to_json(orient="records")),
+    }
+
+
 def build() -> Path:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -74,9 +110,12 @@ def build() -> Path:
     (OUT / "css" / "tokens.css").write_text(theme.to_css(font_base="../fonts"), "utf-8")
     (OUT / "vocab.json").write_text(json.dumps(vocabulary(), indent=2), "utf-8")
 
-    # the data, exactly as the scraper wrote it — the whole set is small enough
-    # to hand the browser and filter in memory, so there is no per-view export
-    shutil.copytree(ROOT / "data", OUT / "data")
+    # The whole shaped table, small enough to hand the browser in one go, so
+    # changing a dropdown is a re-filter rather than a round trip.
+    table = rates()
+    (OUT / "rates.json").write_text(json.dumps(table, separators=(",", ":")), "utf-8")
+    print(f"  rates.json — {len(table['rows'])} rows, "
+          f"{len(table['heroes'])} heroes, patch {table['patch']}")
 
     (OUT / "fonts").mkdir()
     for rel in FONTS:

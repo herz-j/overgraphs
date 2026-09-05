@@ -211,16 +211,29 @@ function mark(parent, shape, cx, cy, r, colour, extra = {}) {
 
 const fmt = (v) => (v === null || v === undefined ? "—" : `${v.toFixed(1)}%`);
 
-// A bar grows from a baseline, so that end stays square — rounding both ends
-// detaches the bar from the axis it is measured against.
-function barPath(w, y, h, r = 4) {
-  const rr = Math.min(r, w / 2, h / 2);
-  return `M0,${y} H${w - rr} A${rr},${rr} 0 0 1 ${w},${y + rr} `
-       + `V${y + h - rr} A${rr},${rr} 0 0 1 ${w - rr},${y + h} H0 Z`;
+// The mean across the heroes currently on the chart — not across the whole
+// dataset, so it moves with the filters and always describes what is drawn.
+function average(rows, name) {
+  const known = rows.map((r) => rate(r, name)).filter((v) => v !== null);
+  if (!known.length) return null;
+  return known.reduce((a, b) => a + b, 0) / known.length;
 }
 
-function tipRows(row, queue) {
-  const names = ["pickrate", "winrate", "banrate", "presence"];
+// A win rate has a fixed baseline that means something on its own: 50% is an
+// even match. No other rate does — there is no natural "normal" pick rate — so
+// for those the reference is the average of the heroes on show, drawn dotted
+// to say it is computed from this chart rather than given.
+function reference(rows, name) {
+  if (name === "winrate") return { value: 50, label: "even", kind: "baseline" };
+  const value = average(rows, name);
+  if (value === null) return null;
+  return { value, label: `average ${fmt(value)}`, kind: "average" };
+}
+
+
+// Only the rates the chart is actually plotting. A readout of everything makes
+// the reader hunt for the two numbers the marks are positioned by.
+function tipRows(row, names) {
   return names
     .map((name) => ({ name, value: rate(row, name) }))
     .filter((r) => r.value !== null)
@@ -248,13 +261,28 @@ export function scatter(container, {
     xLabel: `${RATES[x].label} (%)`, yLabel: `${RATES[y].label} (%)`,
   });
 
-  // A win rate chart has a meaningful baseline; a pick rate chart does not.
-  if (y === "winrate" && y0 < 50 && y1 > 50) {
-    el("line", { x1: 0, x2: inner.width, y1: yScale(50), y2: yScale(50),
-                 class: "baseline" }, plot);
-    const note = el("text", { x: inner.width - 4, y: yScale(50) - 8,
-                              "text-anchor": "end", class: "baseline-label" }, plot);
-    note.textContent = "even";
+  // Both axes carry a rate, so both get a reference line. Together they cut the
+  // plot into quadrants — above/below average on one measure against the other.
+  const yRef = reference(points, y);
+  if (yRef && yRef.value > y0 && yRef.value < y1) {
+    const at = yScale(yRef.value);
+    el("line", { x1: 0, x2: inner.width, y1: at, y2: at, class: yRef.kind }, plot);
+    const note = el("text", { x: inner.width - 4, y: at - 8, "text-anchor": "end",
+                              class: "reference-label" }, plot);
+    note.textContent = yRef.label;
+  }
+
+  const xRef = reference(points, x);
+  if (xRef && xRef.value > x0 && xRef.value < x1) {
+    const at = xScale(xRef.value);
+    el("line", { x1: at, x2: at, y1: 0, y2: inner.height, class: xRef.kind }, plot);
+    const note = el("text", { x: at + 6, y: 11, class: "reference-label" }, plot);
+    // near the right edge the label would run off, so it flips to the left
+    if (at > inner.width - 90) {
+      note.setAttribute("x", at - 6);
+      note.setAttribute("text-anchor", "end");
+    }
+    note.textContent = xRef.label;
   }
 
   const marks = el("g", { class: "marks" }, plot);
@@ -306,7 +334,7 @@ export function scatter(container, {
     const side = p.cx > inner.width * 0.6 ? "left" : "right";
     showTip(markX, markY,
       { title: p.row.hero_name, note: display.role[p.row.role],
-        rows: tipRows(p.row) }, side);
+        rows: tipRows(p.row, [x, y]) }, side);
   }
 
   function nearest(event) {
@@ -378,6 +406,11 @@ export function curve(container, {
     xFormat: (i) => display.tier[tiers[i]],
   });
 
+  // Worked out here but drawn further down: SVG paints in document order, so a
+  // reference drawn now would end up underneath fifty context lines.
+  const ref = reference(rows, y);
+  const refAt = ref && ref.value > y0 && ref.value < y1 ? yScale(ref.value) : null;
+
   const index = new Map(tiers.map((t, i) => [t, i]));
   function path(hero) {
     const points = byHero.get(hero)
@@ -392,15 +425,20 @@ export function curve(container, {
   // rest as faint context is what makes a curve mean anything — "climbs with
   // rank" is only visible next to heroes that do not.
   const context = el("g", { class: "context" }, plot);
-  const chosen = el("g", { class: "series" }, plot);
-  const heroes = [...byHero.keys()];
 
-  for (const hero of heroes) {
+  for (const hero of byHero.keys()) {
     if (selected.has(hero)) continue;
     const points = path(hero);
     if (points.length < 2) continue;
     el("path", { d: d(points), fill: "none", class: "context-line" }, context);
   }
+
+  if (refAt !== null) {
+    el("line", { x1: 0, x2: inner.width, y1: refAt, y2: refAt, class: ref.kind }, plot);
+  }
+
+  const chosen = el("g", { class: "series" }, plot);
+  const heroes = [...byHero.keys()];
 
   const ends = [];
   for (const hero of heroes) {
@@ -435,10 +473,17 @@ export function curve(container, {
     text.textContent = end.row.hero_name;
   }
 
+  // Last of all, so nothing is drawn across it.
+  if (refAt !== null) {
+    const note = el("text", { x: inner.width - 4, y: refAt - 8, "text-anchor": "end",
+                              class: "reference-label" }, plot);
+    note.textContent = ref.label;
+  }
+
   if (!ends.length) {
     const empty = el("text", { x: inner.width / 2, y: inner.height / 2,
                                "text-anchor": "middle", class: "empty" }, plot);
-    empty.textContent = "Pick a hero to trace it across the ranks";
+    empty.textContent = "Pick a hero to trace them across the ranks";
   }
 
   // The crosshair finds the rank; the readout then lists every chosen hero at
@@ -498,97 +543,4 @@ export function curve(container, {
       label: display.role[role], colour: roleColour(role), shape: ROLE_MARK[role],
     })));
   }
-}
-
-// ---------------------------------------------------------------- bars
-
-export function bars(container, {
-  rows, y, limit, roles, display, title, subtitle, selected, onPick,
-}) {
-  const ranked = rows
-    .filter((r) => rate(r, y) !== null)
-    .sort((a, b) => rate(b, y) - rate(a, y))
-    .slice(0, limit);
-
-  const margin = { top: 8, right: 64, bottom: 46, left: 124 };
-  const width = 900;
-  const band = 26;
-  const inner = { width: width - margin.left - margin.right, height: ranked.length * band };
-  const height = inner.height + margin.top + margin.bottom;
-  const built = frame(container, { width, height, margin, title, subtitle });
-  const plot = built.plot;
-  const svg = built.svg;
-
-  const max = Math.max(...ranked.map((r) => rate(r, y)), 1);
-  const xScale = (v) => (v / max) * inner.width;
-  const ticks = niceTicks(0, max, 4);
-
-  const grid = el("g", { class: "grid" }, plot);
-  for (const t of ticks) {
-    el("line", { x1: xScale(t), x2: xScale(t), y1: 0, y2: inner.height }, grid);
-  }
-  const axis = el("g", { class: "axis" }, plot);
-  for (const t of ticks) {
-    const label = el("text", { x: xScale(t), y: inner.height + 20,
-                               "text-anchor": "middle" }, axis);
-    label.textContent = t;
-  }
-  const xTitle = el("text", { x: inner.width / 2, y: inner.height + 40,
-                              "text-anchor": "middle", class: "axis-title" }, plot);
-  xTitle.textContent = `${RATES[y].label} (%)`;
-
-  const marks = el("g", { class: "marks" }, plot);
-
-  ranked.forEach((row, i) => {
-    const value = rate(row, y);
-    // 2px of background above and below is what separates one bar from the
-    // next — a drawn border would add ink that is not data.
-    const thickness = Math.min(18, band - 8);
-    const top = i * band + (band - thickness) / 2;
-    // Followed heroes are picked out by their label, not by dimming the rest —
-    // a leaderboard with most of its bars washed out has stopped being one.
-    const on = selected.has(row.hero_id);
-
-    const group = el("g", { class: on ? "bar bar-on" : "bar", tabindex: "0",
-                            role: "listitem" }, marks);
-    group.setAttribute("aria-label",
-      `${row.hero_name}, ${display.role[row.role]}, ${RATES[y].label} ${fmt(value)}`);
-
-    // The hit area covers the whole band, not just the painted bar.
-    el("rect", { x: -margin.left, y: i * band, width: width - margin.right,
-                 height: band, fill: "transparent" }, group);
-    el("path", { d: barPath(Math.max(2, xScale(value)), top, thickness),
-                 fill: roleColour(row.role) }, group);
-
-    const name = el("text", { x: -12, y: top + thickness / 2 + 4, "text-anchor": "end",
-                              class: "bar-name" }, group);
-    name.textContent = row.hero_name;
-
-    const label = el("text", { x: xScale(value) + 8, y: top + thickness / 2 + 4,
-                               class: "bar-value" }, group);
-    label.textContent = fmt(value);
-
-    const show = (event) => showTip(
-      event?.clientX ?? group.getBoundingClientRect().right,
-      event?.clientY ?? group.getBoundingClientRect().bottom,
-      { title: row.hero_name, note: display.role[row.role], rows: tipRows(row) },
-    );
-    group.addEventListener("pointermove", show);
-    group.addEventListener("pointerleave", hideTip);
-    group.addEventListener("focus", () => show());
-    group.addEventListener("blur", hideTip);
-    group.addEventListener("click", () => onPick(row.hero_id));
-    group.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault(); onPick(row.hero_id);
-      }
-    });
-  });
-
-  marks.setAttribute("role", "list");
-  svg.removeAttribute("tabindex");
-
-  legend(container, roles.map((role) => ({
-    label: display.role[role], colour: roleColour(role), shape: ROLE_MARK[role],
-  })));
 }
