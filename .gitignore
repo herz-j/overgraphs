@@ -13,12 +13,10 @@ wheels/
 cache/
 outputs/
 
-# personal reference 
+# scratch
 scratch/
-*.md
 
 # system files
 .DS_Store
 
 # exceptions
-! README.md
