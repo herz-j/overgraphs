@@ -23,71 +23,25 @@ def resolve_snapshot(date:str | None) -> Path:
 
 # loads the json snapshot into a dict 
 def read_snapshot(date: str | None = None) -> dict:
+    """Returns a dict corresponding to the snapshot of the given date, or of the most recent scrape if no date is specified."""
 
     with open(resolve_snapshot(date)) as f:
         snapshot = json.load(f)
 
     return snapshot
 
-# converts that dict into a pd.DataFrame
-# we can do all the surgery on the DataFrame here
-def parse_snapshot(
-        snapshot: dict, 
-        queue: str | None = None,
-        input_method: str | None = None,
-        region: str | None = None,
-        tier: str | None = None,
-        hero_id: str | None = None,
-        role: str | None = None,
-        roles_column: bool = False,
-        order_tiers: bool = False,
-        presence: bool = False,
-        ) -> pd.DataFrame:
+def parse_snapshot(snapshot: dict) -> pd.DataFrame:
+    return pd.DataFrame(snapshot['rows'])
 
-    if not roles_column and role:
-        raise ValueError(f"Cannot filter for {role} without roles_column=True.")
-    
-    data = pd.DataFrame(snapshot['rows'])
-
-    # has to come before trim so that trim can deal with roles if it needs to
-    if roles_column: 
-        heroes = list( snapshot['heroes'].keys() )
-        roles = {h : snapshot['heroes'][h]['role'] for h in heroes}
-        data['role'] = data['hero_id'].map(roles)
-
-    if queue or input_method or region or tier or hero_id or role:
-        data = analyse.trim(data, queue, input_method, region, tier, hero_id, role)
-
-    if order_tiers: 
-        data['tier'] = pd.Categorical(data['tier'], categories=(['all'] + list(constants.RANKS)), ordered=True)
-
-    if presence: 
-        data = analyse.add_presence(data)
-
-    return data
-
-def fetch_data(
-        date: str | None = None,
-        queue: str | None = None,
-        input_method: str | None = None,
-        region: str | None = None,
-        tier: str | None = None,
-        hero_id: str | None = None,
-        role: str | None = None,
-        roles_column: bool = True,
-        order_tiers: bool = True,
-        presence: bool = True,        
-                  ) -> pd.DataFrame:
-
-    snapshot = read_snapshot(date)
-    data = parse_snapshot(snapshot, queue, input_method, region, tier, hero_id, role, roles_column, order_tiers, presence)
-    return data
+def fetch_snapshot(date: str | None = None) -> pd.DataFrame:
+    """Returns a DataFrame corresponding to the snapshot of the given date, or of the most recent scrape if no date is specified"""
+    return parse_snapshot(read_snapshot(date))
 
 # not to be confused with analyse.rank_weights, which does the maths of figuring out what the rates should be, whereas this function takes in a scraped file and spits out the corresponding rank weights unsing analyse.rank_weights
 def write_rank_weights(date: str) -> Path:
 
     snapshot = read_snapshot(date)
-    data = parse_snapshot(snapshot, roles_column=False, order_tiers=False)
+    data = fetch_snapshot(date)
 
     combinations = []
     for combination in snapshot['combinations']:

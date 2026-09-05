@@ -1,4 +1,4 @@
-from overgraphs import constants
+from overgraphs import constants, parse
 import pandas as pd
 import numpy as np
 
@@ -23,10 +23,20 @@ def trim(
 
     return data
 
-def add_presence(data:pd.DataFrame) -> pd.DataFrame:
+def add_presence_column(data:pd.DataFrame) -> pd.DataFrame:
     data['presence'] = data['pickrate'] + data['banrate']
     return data
 
+def add_roles_column(data: pd.DataFrame) -> pd.DataFrame:
+    snapshot = parse.read_snapshot()
+    heroes = list( snapshot['heroes'].keys() )
+    roles = {h : snapshot['heroes'][h]['role'] for h in heroes}
+    data['role'] = data['hero_id'].map(roles)
+    return data
+
+def order_tiers(data: pd.DataFrame) -> pd.DataFrame:
+    data['tier'] = pd.Categorical(data['tier'], categories=(['all'] + list(constants.RANKS)), ordered=True)
+    return data
 
 def rank_weights(data: pd.DataFrame, queue: str, input_method: str, region: str):
     wide = trim(data, queue, input_method, region).pivot(index='hero_id', columns='tier', values='pickrate')
