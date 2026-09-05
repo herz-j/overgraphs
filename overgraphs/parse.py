@@ -51,7 +51,7 @@ def write_rank_weights(date: str) -> Path:
 
         regions = {}
         for region in constants.REGIONS:
-            weights, fit = analyse.rank_weights(data, queue, input_method, region)
+            weights, fit = analyse.generate_rank_weights(data, queue, input_method, region)
             regions[region] = {
                 'weights' : weights.round(6).to_dict(),
                 'fit' : fit

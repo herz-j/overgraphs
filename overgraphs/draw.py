@@ -23,7 +23,7 @@ def hero_rank_curve(
 
     data = input.copy()
 
-    data = analyse.trim(data, queue=queue, input_method=input_method, region=region, hero_id=hero_id)
+    data = analyse.shape_data(data, queue=queue, input_method=input_method, region=region, hero_id=hero_id)
     if rate == 'presence': data = analyse.add_presence_column(data)
     data = analyse.add_roles_column(data)
 
@@ -38,7 +38,7 @@ def scatter(
 
     data = input.copy()
 
-    data = analyse.trim(data, queue=queue, input_method=input_method, region=region, tier=tier)
+    data = analyse.shape_data(data, queue=queue, input_method=input_method, region=region, tier=tier)
     if x_rate == 'presence'  or y_rate == 'presence': data = analyse.add_presence_column(data)
 
     fig, ax = plt.subplots()

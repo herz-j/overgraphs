@@ -2,17 +2,19 @@ from overgraphs import constants, parse
 import pandas as pd
 import numpy as np
 
-# maybe this should return a copy? idk
-def trim(
-        data: pd.DataFrame,
+REGION_ALL_KEY = ['queue', 'input_method', 'tier', 'hero_id']
+
+def shape_data(
+        input: pd.DataFrame,
         queue: str | None = None,
         input_method: str | None = None,
         region: str | None = None,
         tier: str | None = None,
         hero_id: str | None = None,
         role: str | None = None,
-        ) -> pd.DataFrame:
+    ) -> pd.DataFrame:
 
+    data = input.copy()
 
     if queue is not None: data = data[data['queue'] == queue]
     if input_method is not None: data = data[data['input_method'] == input_method]
@@ -20,6 +22,9 @@ def trim(
     if tier is not None: data = data[data['tier'] == tier]
     if hero_id is not None: data = data[data['hero_id'] == hero_id]
     if role is not None: data = data[data['role'] == role]
+
+    if region == 'all':
+        data = generate_region_all_data(data)
 
     return data
 
@@ -38,8 +43,8 @@ def order_tiers(data: pd.DataFrame) -> pd.DataFrame:
     data['tier'] = pd.Categorical(data['tier'], categories=(['all'] + list(constants.RANKS)), ordered=True)
     return data
 
-def rank_weights(data: pd.DataFrame, queue: str, input_method: str, region: str):
-    wide = trim(data, queue, input_method, region).pivot(index='hero_id', columns='tier', values='pickrate')
+def generate_rank_weights(data: pd.DataFrame, queue: str, input_method: str, region: str):
+    wide = shape_data(data, queue, input_method, region).pivot(index='hero_id', columns='tier', values='pickrate')
     
     # checks for missing data
     holes = wide[wide.isna().any(axis=1)].index.tolist()
@@ -60,3 +65,8 @@ def rank_weights(data: pd.DataFrame, queue: str, input_method: str, region: str)
     }
 
     return weights, fit
+
+def generate_region_all_data(data: pd.DataFrame):
+    return data.groupby(REGION_ALL_KEY).mean(numeric_only=True).round(1).reset_index()
+
+

@@ -44,6 +44,7 @@ DATA_DIR = _ROOT / "data"
 INDEX_FILE = DATA_DIR / "index.json"
 SNAPSHOT_FILE = "scrape.json"
 WEIGHTS_FILE = "weights.json"
+REGION_ALL_FILE = "region_all.json"
 
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
@@ -220,6 +221,9 @@ def scan_snapshots() -> list[dict]:
 
         if (folder / WEIGHTS_FILE).exists():
             entry["weights"] = relative(folder / WEIGHTS_FILE)
+
+        if (folder / REGION_ALL_FILE).exists():
+            entry["region_all"] = relative(folder / REGION_ALL_FILE)
 
         maps_dir = folder / "maps"
         if maps_dir.is_dir():
