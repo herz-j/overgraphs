@@ -16,15 +16,18 @@ def shape_data(
 
     data = input.copy()
 
+    # trim
     if queue is not None: data = data[data['queue'] == queue]
     if input_method is not None: data = data[data['input_method'] == input_method]
-    if region is not None: data = data[data['region'] == region]
+    if region is not None and region != 'all': data = data[data['region'] == region]
     if tier is not None: data = data[data['tier'] == tier]
     if hero_id is not None: data = data[data['hero_id'] == hero_id]
     if role is not None: data = data[data['role'] == role]
 
+    # add 'all' region
     if region == 'all':
         data = generate_region_all_data(data)
+        data['region'] = 'all'
 
     return data
 
