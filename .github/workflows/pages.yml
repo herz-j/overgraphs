@@ -1,0 +1,64 @@
+name: pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "overgraphs/theme.py"
+      - "overgraphs/constants.py"
+      - "data/**"
+      - "fonts/**"
+      - ".github/workflows/pages.yml"
+  # The scrape commits as GITHUB_TOKEN, and pushes made with that token do not
+  # trigger `push` workflows. Without this the data would update daily and the
+  # site would never redeploy.
+  workflow_run:
+    workflows: [scrape]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# A deploy in flight is never worth finishing if a newer one is queued.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: uv sync --no-dev
+
+      # Fails loudly if the vendored fonts are missing, rather than letting the
+      # site ship in a fallback typeface.
+      - name: Check the theme renders
+        run: uv run python -c "from overgraphs import theme; theme.use(); print('fonts ok')"
+
+      - name: Build
+        run: uv run python site/build.py
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

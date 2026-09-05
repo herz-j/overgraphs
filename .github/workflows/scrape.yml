@@ -1,0 +1,67 @@
+name: scrape
+
+# The rates drift within a patch as the sample grows, so this runs every day
+# rather than only when the patch changes.
+on:
+  schedule:
+    - cron: "40 5 * * *"     # 05:40 UTC, after the daily reset has settled
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "Snapshot date (YYYY-MM-DD). Defaults to today, UTC."
+        required: false
+
+permissions:
+  contents: write
+
+# Never let two scrapes race for the same commit.
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - run: uv sync --no-dev
+
+      - name: Fetch the rates
+        env:
+          SNAPSHOT_DATE: ${{ inputs.date }}
+        run: |
+          if [ -n "$SNAPSHOT_DATE" ]; then
+            uv run python -m overgraphs.scraper --date "$SNAPSHOT_DATE"
+          else
+            uv run python -m overgraphs.scraper
+          fi
+
+      - name: Solve the rank weights
+        env:
+          SNAPSHOT_DATE: ${{ inputs.date }}
+        run: |
+          uv run python -c '
+          import os
+          from overgraphs import parse, scraper
+          date = os.environ.get("SNAPSHOT_DATE") or scraper.today_utc()
+          print(parse.write_rank_weights(date))
+          '
+
+      - name: Commit the snapshot
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          # A scrape that changed nothing is not a failure — the audit may have
+          # rejected a bad fetch, or the run may simply be a re-run.
+          if git diff --cached --quiet; then
+            echo "nothing changed"
+          else
+            git commit -m "data: scrape $(date -u +%Y-%m-%d)"
+            git push
+          fi

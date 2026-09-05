@@ -1,13 +1,284 @@
-TOKENS = {
-    "surface": "#0a0c10",  "rule":   "#1e2531",  "grid":  "#1a1f28",
-    "ink":     "#f4f6f8",  "muted":  "#7c8598",
-    "tank":    "#3987e5",  "damage": "#d95926",  "support": "#199e70",
+"""Presentation: the one place colour and type are decided.
+
+Everything here exists twice — once as a matplotlib PNG for posting, once as a
+web page. If the two read their colours from different files they drift, and the
+drift is invisible until someone puts the image next to the site. So this module
+holds the values, and *renders* them into whichever medium is asking:
+
+    theme.use()      -> pushes the tokens into matplotlib's rcParams
+    theme.to_css()   -> writes the same tokens out as CSS custom properties
+
+Nothing else should contain a hex code.
+"""
+
+from pathlib import Path
+
+import matplotlib as mpl
+from matplotlib import font_manager
+from matplotlib.font_manager import FontProperties
+
+from overgraphs import constants
+
+# --------------------------------------------------------------------------
+# Type
+# --------------------------------------------------------------------------
+# The fonts are committed to the repo rather than installed, because a GitHub
+# Actions runner has neither of them and matplotlib does not complain when a
+# family is missing — it prints "findfont: Font family 'Archivo' not found." to
+# stderr, raises nothing, and silently renders in DejaVu Sans. A build that
+# looks successful and quietly ships the wrong typeface is the failure mode this
+# guards against, which is why register_fonts() raises instead of warning.
+
+FONT_DIR = Path(__file__).parent.parent / "fonts"
+
+DISPLAY = "Archivo"        # headings, hero names, body
+MONO = "IBM Plex Mono"     # numbers, axis labels, eyebrows
+
+# Only the weights actually used, and deliberately not Archivo_Condensed —
+# it registers under the same family name and would make weight lookup ambiguous.
+_FONT_FILES = (
+    [FONT_DIR / "Archivo" / "static" / f"Archivo-{w}.ttf"
+     for w in ("Regular", "Medium", "SemiBold", "Bold")]
+    + [FONT_DIR / "IBM_Plex_Mono" / f"IBMPlexMono-{w}.ttf"
+       for w in ("Regular", "Medium", "SemiBold")]
+)
+
+# Fallbacks, for the web only. matplotlib gets the real files or an exception.
+FALLBACK = {
+    DISPLAY: ("Helvetica Neue", "Arial", "sans-serif"),
+    MONO: ("SFMono-Regular", "Menlo", "Consolas", "monospace"),
 }
 
-# register the fonts, push tokens into rcParams
-def use() -> None:  pass
+# --------------------------------------------------------------------------
+# Colour
+# --------------------------------------------------------------------------
+# "Broadcast" — esports telemetry. Dark is the only theme that ships; `light`
+# exists so the structure can hold a second one, and its role colours are
+# validated, but nothing renders with it today.
+#
+# Every value below has been checked, not eyeballed. The three role colours
+# clear a colourblind separation of 8 (OKLab dE x100, worst of protanopia and
+# deuteranopia) on every pair, which matters more than usual here because the
+# audience skews toward the ~1-in-12 affected. Text tokens clear WCAG 4.5:1 on
+# `surface`; `line` clears 3:1 because control borders are held to that.
 
-# turns the theme into a css chart
-def to_css() -> str:
-    body = "\n".join(f"  --{k}: {v};" for k, v in TOKENS.items())
-    return f":root {{\n{body}\n}}\n"   
+THEMES = {
+    "dark": {
+        # grounds
+        "surface": "#0a0c10",   # the page, and the plot area
+        "raised":  "#171d29",   # tooltips, chips — one visible step up
+        # lines
+        "rule":    "#1e2531",   # decorative hairlines
+        "grid":    "#1a1f28",   # chart gridlines, deliberately recessive
+        "line":    "#5e697d",   # borders of things you can click (3.5:1)
+        # text
+        "ink":     "#f4f6f8",   # primary
+        "dim":     "#b9c1cf",   # secondary
+        "muted":   "#7c8598",   # axis labels, captions (5.3:1)
+        # roles
+        "tank":    "#3987e5",
+        "damage":  "#d95926",
+        "support": "#199e70",
+    },
+    "light": {
+        "surface": "#fbfbfa",
+        "raised":  "#ffffff",
+        "rule":    "#e3e4e8",
+        "grid":    "#ececef",
+        "line":    "#9aa1ae",
+        "ink":     "#12151b",
+        "dim":     "#3f4653",
+        "muted":   "#5f6675",
+        "tank":    "#2a78d6",
+        "damage":  "#eb6834",
+        "support": "#1baf7a",
+    },
+}
+
+ACTIVE = "dark"
+
+
+def tokens(theme: str = ACTIVE) -> dict[str, str]:
+    """The colour table for a theme. Raises on an unknown name."""
+    if theme not in THEMES:
+        raise ValueError(f"No theme {theme!r}. Themes: {', '.join(THEMES)}")
+    return dict(THEMES[theme])
+
+
+def role_colours(theme: str = ACTIVE) -> dict[str, str]:
+    """Role -> hex, in constants.ROLES order so charts stay consistent."""
+    t = tokens(theme)
+    return {role: t[role] for role in constants.ROLES}
+
+
+# --------------------------------------------------------------------------
+# matplotlib
+# --------------------------------------------------------------------------
+
+def register_fonts() -> None:
+    """Make the vendored fonts findable by matplotlib. Safe to call repeatedly."""
+    known = {entry.fname for entry in font_manager.fontManager.ttflist}
+    for path in _FONT_FILES:
+        if not path.exists():
+            raise FileNotFoundError(
+                f"Missing vendored font {path}. The fonts live in the repo on "
+                f"purpose — see the note at the top of this module."
+            )
+        if str(path) not in known:
+            font_manager.fontManager.addfont(str(path))
+
+    # addfont() failing quietly is the exact thing this module exists to
+    # prevent, so confirm both families actually resolve before returning.
+    registered = {entry.name for entry in font_manager.fontManager.ttflist}
+    missing = [family for family in (DISPLAY, MONO) if family not in registered]
+    if missing:
+        raise RuntimeError(
+            f"Registered the font files but matplotlib still cannot see "
+            f"{', '.join(missing)}. Charts would render in DejaVu Sans."
+        )
+
+
+def use(theme: str = ACTIVE) -> None:
+    """Register the fonts and push the theme into matplotlib's defaults."""
+    register_fonts()
+    t = tokens(theme)
+
+    mpl.rcParams.update({
+        # grounds — the figure and the plot area are the same colour, so a
+        # chart reads as one object rather than a panel inside a frame
+        "figure.facecolor": t["surface"],
+        "axes.facecolor": t["surface"],
+        "savefig.facecolor": t["surface"],
+        "savefig.edgecolor": t["surface"],
+
+        # type
+        "font.family": "sans-serif",
+        "font.sans-serif": [DISPLAY, *FALLBACK[DISPLAY]],
+        "font.monospace": [MONO, *FALLBACK[MONO]],
+        "font.size": 11,
+
+        # text colour, by rank of importance
+        "text.color": t["ink"],
+        "axes.titlecolor": t["ink"],
+        "axes.labelcolor": t["dim"],
+        "xtick.labelcolor": t["muted"],
+        "ytick.labelcolor": t["muted"],
+
+        # titles sit left, where the eye starts
+        "axes.titlelocation": "left",
+        "axes.titlesize": 15,
+        "axes.titleweight": "semibold",
+        "axes.titlepad": 14,
+        "axes.labelsize": 10,
+        "axes.labelpad": 8,
+
+        # chrome: hairlines, and only the two spines that carry meaning
+        "axes.edgecolor": t["rule"],
+        "axes.linewidth": 0.8,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "xtick.color": t["rule"],
+        "ytick.color": t["rule"],
+        "xtick.labelsize": 9,
+        "ytick.labelsize": 9,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+        "xtick.major.size": 4,
+        "ytick.major.size": 4,
+
+        # grid: solid, never dashed — a dashed grid reads as a threshold line
+        "axes.grid": True,
+        "axes.axisbelow": True,
+        "grid.color": t["grid"],
+        "grid.linewidth": 0.8,
+        "grid.linestyle": "-",
+
+        # marks
+        "axes.prop_cycle": mpl.cycler(color=list(role_colours(theme).values())),
+        "lines.linewidth": 2.0,
+        "lines.solid_capstyle": "round",
+        "lines.solid_joinstyle": "round",
+        "lines.markersize": 7,
+
+        "legend.frameon": False,
+        "legend.labelcolor": t["dim"],
+        "legend.fontsize": 10,
+
+        "figure.dpi": 110,
+        "savefig.dpi": 200,      # Reddit downscales; give it pixels to work with
+    })
+
+
+def mono(size: float = 9, weight: str = "regular") -> FontProperties:
+    """Font for numbers and axis labels.
+
+    matplotlib has no rcParam for "tick labels in the mono family", so anything
+    that should be mono has to be told so at draw time:
+
+        ax.set_xticklabels(labels, fontproperties=theme.mono())
+    """
+    register_fonts()
+    return FontProperties(family=MONO, size=size, weight=weight)
+
+
+def mono_ticks(ax) -> None:
+    """Put both axes' tick labels into the mono family."""
+    prop = mono(size=mpl.rcParams["xtick.labelsize"])
+    for label in ax.get_xticklabels() + ax.get_yticklabels():
+        label.set_fontproperties(prop)
+
+
+# --------------------------------------------------------------------------
+# CSS
+# --------------------------------------------------------------------------
+
+def _stack(family: str) -> str:
+    parts = [family, *FALLBACK[family]]
+    return ", ".join(f'"{p}"' if " " in p else p for p in parts)
+
+
+def _block(selector: str, theme: str, indent: str = "  ") -> str:
+    body = "\n".join(f"{indent}--{k}: {v};" for k, v in tokens(theme).items())
+    return f"{selector} {{\n{body}\n}}\n"
+
+
+def to_css(font_base: str | None = None) -> str:
+    """The same tokens as a stylesheet.
+
+    `font_base` is the URL path the site serves the vendored fonts from — pass
+    it and the @font-face rules come out too, so the page and the PNGs are
+    guaranteed to be using the same files.
+    """
+    out = ["/* Generated by overgraphs/theme.py — do not edit by hand. */\n"]
+
+    if font_base is not None:
+        base = font_base.rstrip("/")
+        for path in _FONT_FILES:
+            family = DISPLAY if path.parent.name == "static" else MONO
+            weight = {"Regular": 400, "Medium": 500,
+                      "SemiBold": 600, "Bold": 700}[path.stem.split("-")[1]]
+            rel = path.relative_to(FONT_DIR).as_posix()
+            out.append(
+                f"@font-face {{\n"
+                f'  font-family: "{family}";\n'
+                f"  font-weight: {weight};\n"
+                f"  font-style: normal;\n"
+                f"  font-display: swap;\n"
+                f'  src: url("{base}/{rel}") format("truetype");\n'
+                f"}}\n"
+            )
+
+    root = _block(":root", ACTIVE)
+    fonts = (f"  --font-display: {_stack(DISPLAY)};\n"
+             f"  --font-mono: {_stack(MONO)};\n")
+    out.append(root.rstrip("}\n") + "\n" + fonts + "}\n")
+
+    for name in THEMES:
+        if name != ACTIVE:
+            out.append(_block(f'[data-theme="{name}"]', name))
+
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    print(to_css(font_base="fonts"))

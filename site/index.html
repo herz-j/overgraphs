@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>overgraphs — Overwatch hero rates</title>
+<meta name="description" content="Pick, win and ban rates for every Overwatch hero, across ranks, regions and input methods.">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="loading">
+
+<header class="masthead">
+  <div class="masthead-title">
+    <p class="eyebrow">Overwatch hero rates</p>
+    <h1>overgraphs</h1>
+  </div>
+  <dl class="masthead-meta">
+    <div><dt>Patch</dt><dd id="patch">—</dd></div>
+    <div><dt>Snapshot</dt><dd id="snapshot">—</dd></div>
+    <div><dt>Fetched</dt><dd><time id="fetched">—</time></dd></div>
+  </dl>
+</header>
+
+<nav id="views" class="tabs" role="tablist" aria-label="Chart"></nav>
+
+<form id="controls" class="controls" role="group" aria-label="Filters"
+      onsubmit="return false"></form>
+
+<main>
+  <section id="chart" class="chart-card" aria-live="polite"></section>
+  <section id="heroes" class="heroes" aria-label="Heroes"></section>
+</main>
+
+<footer class="notes">
+  <h2>Reading the numbers</h2>
+  <ul>
+    <li><strong>All ranks</strong> is Blizzard's own weighted figure, but <strong>all regions</strong> is an unweighted average of Americas, Asia and Europe. The three probably aren't equally populated, but Blizzard doesn't publish any stats on the populations of the different regions.</li>
+    <li><strong>Presence</strong> is pick rate plus ban rate i.e. how often a hero is part of the game.</li>
+  </ul>
+  <p class="colophon">
+    Data scraped daily from
+    <a href="https://overwatch.blizzard.com/en-us/rates/">Blizzard's rates page</a>.
+    Created by <a href="https://github.com/herz-j/">Jonathan Herz</a>.
+    Not affiliated with Blizzard Entertainment.
+  </p>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

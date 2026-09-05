@@ -1,0 +1,381 @@
+// The page: one filter row, one chart, one table, and the state that ties them
+// together. Every control scopes everything below it, so the chart and the
+// table can never be showing different slices.
+
+import { load, shape, rate, RATES, availableRates, hasRanks, tierOrder } from "./data.js";
+import { scatter, curve, bars, clearTip } from "./charts.js";
+
+const VIEWS = {
+  scatter: { label: "Scatter", blurb: "Two rates against each other, one mark per hero." },
+  curve:   { label: "Rank curve", blurb: "One rate across the eight competitive ranks." },
+  board:   { label: "Leaderboard", blurb: "Heroes ranked by a single rate." },
+};
+
+const DEFAULTS = {
+  view: "scatter",
+  queue: "comp",
+  input_method: "mnk",
+  region: "all",
+  tier: "all",
+  x: "pickrate",
+  y: "winrate",
+};
+
+const state = { ...DEFAULTS, roles: new Set(), selected: new Set() };
+
+let data;
+const $ = (sel) => document.querySelector(sel);
+
+// -------------------------------------------------------------- url sharing
+
+function toHash() {
+  const parts = {
+    v: state.view, q: state.queue, i: state.input_method, r: state.region,
+    t: state.tier, x: state.x, y: state.y,
+  };
+  if (state.roles.size) parts.role = [...state.roles].join(",");
+  if (state.selected.size) parts.h = [...state.selected].join(",");
+  const next = "#" + new URLSearchParams(parts).toString();
+  if (next !== location.hash) history.replaceState(null, "", next);
+}
+
+function fromHash() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (!params.size) return;
+
+  // A hash describes the whole state, not a patch on top of whatever was
+  // showing. Without this, going back to a url that has no `role=` would leave
+  // the previous role filter applied — and then quietly write it back into the
+  // url, so the link no longer means what it said.
+  Object.assign(state, DEFAULTS);
+  state.roles = new Set();
+  state.selected = new Set();
+
+  const set = (key, field, valid) => {
+    const value = params.get(key);
+    if (value && (!valid || valid.includes(value))) state[field] = value;
+  };
+  set("v", "view", Object.keys(VIEWS));
+  set("q", "queue", data.vocab.queues);
+  set("i", "input_method", data.vocab.inputs);
+  set("r", "region", [...data.vocab.regions, "all"]);
+  set("t", "tier", tierOrder(data.vocab));
+  set("x", "x", Object.keys(RATES));
+  set("y", "y", Object.keys(RATES));
+  const roles = params.get("role");
+  if (roles) state.roles = new Set(roles.split(",").filter((r) => data.vocab.roles.includes(r)));
+  const heroes = params.get("h");
+  if (heroes) state.selected = new Set(heroes.split(",").filter((h) => h in data.heroes));
+}
+
+// -------------------------------------------------------------- controls
+
+function select(id, options, value, onChange, { disabled = false, note = "" } = {}) {
+  const wrap = document.createElement("label");
+  wrap.className = "field" + (disabled ? " field-off" : "");
+
+  const caption = wrap.appendChild(document.createElement("span"));
+  caption.className = "field-label";
+  caption.textContent = id;
+  if (note) {
+    const hint = caption.appendChild(document.createElement("em"));
+    hint.textContent = note;
+  }
+
+  const box = wrap.appendChild(document.createElement("select"));
+  box.disabled = disabled;
+  for (const option of options) {
+    const node = box.appendChild(document.createElement("option"));
+    node.value = option.value;
+    node.textContent = option.label;
+    node.selected = option.value === value;
+  }
+  box.addEventListener("change", () => onChange(box.value));
+  return wrap;
+}
+
+function options(values, display) {
+  return values.map((value) => ({ value, label: display?.[value] ?? value }));
+}
+
+function renderControls() {
+  const row = $("#controls");
+  row.replaceChildren();
+  const { display } = data.vocab;
+  const ranked = hasRanks(state.queue);
+  const rates = availableRates(state.queue);
+
+  row.appendChild(select("Queue", options(data.vocab.queues, display.queue), state.queue,
+    (v) => update({ queue: v })));
+
+  row.appendChild(select("Input", options(data.vocab.inputs, display.input), state.input_method,
+    (v) => update({ input_method: v })));
+
+  row.appendChild(select("Region", options([...data.vocab.regions, "all"], display.region),
+    state.region, (v) => update({ region: v })));
+
+  // In the rank curve the rank IS the x-axis, so choosing one would be
+  // choosing away the chart.
+  const tierNote = !ranked ? "quickplay has no ranks"
+    : state.view === "curve" ? "the x-axis here" : "";
+  row.appendChild(select("Rank", options(ranked ? tierOrder(data.vocab) : ["all"], display.tier),
+    state.tier, (v) => update({ tier: v }),
+    { disabled: !ranked || state.view === "curve", note: tierNote }));
+
+  if (state.view === "scatter") {
+    row.appendChild(select("Horizontal", options(rates, rateLabels()), state.x,
+      (v) => update(setAxis("x", v))));
+    row.appendChild(swapControl());
+  }
+  row.appendChild(select(state.view === "scatter" ? "Vertical" : "Rate",
+    options(rates, rateLabels()), state.y,
+    (v) => update(state.view === "scatter" ? setAxis("y", v) : { y: v })));
+
+  const chips = row.appendChild(document.createElement("div"));
+  chips.className = "field chips";
+  const caption = chips.appendChild(document.createElement("span"));
+  caption.className = "field-label";
+  caption.textContent = "Roles";
+  const group = chips.appendChild(document.createElement("div"));
+  group.className = "chip-row";
+  for (const role of data.vocab.roles) {
+    const chip = group.appendChild(document.createElement("button"));
+    chip.type = "button";
+    chip.className = "chip";
+    chip.dataset.role = role;
+    chip.textContent = display.role[role];
+    const on = state.roles.size === 0 || state.roles.has(role);
+    chip.setAttribute("aria-pressed", String(on));
+    chip.addEventListener("click", () => {
+      const roles = new Set(state.roles.size ? state.roles : data.vocab.roles);
+      roles.has(role) ? roles.delete(role) : roles.add(role);
+      if (roles.size === data.vocab.roles.length || roles.size === 0) roles.clear();
+      update({ roles });
+    });
+  }
+}
+
+const rateLabels = () =>
+  Object.fromEntries(Object.entries(RATES).map(([k, v]) => [k, v.label]));
+
+// Choosing the rate that is already on the other axis swaps the two, rather
+// than bumping that axis to some third rate nobody asked for. Going from
+// pick/win to ban/pick then takes two deliberate picks instead of three and a
+// surprise.
+function setAxis(axis, value) {
+  const other = axis === "x" ? "y" : "x";
+  if (value === state[other]) return { [axis]: value, [other]: state[axis] };
+  return { [axis]: value };
+}
+
+function swapControl() {
+  const wrap = document.createElement("div");
+  wrap.className = "field field-swap";
+  const spacer = wrap.appendChild(document.createElement("span"));
+  spacer.className = "field-label";
+  spacer.setAttribute("aria-hidden", "true");
+  spacer.textContent = "\u00a0";
+
+  const button = wrap.appendChild(document.createElement("button"));
+  button.type = "button";
+  button.className = "swap";
+  button.title = "Swap the axes";
+  button.setAttribute("aria-label", "Swap the horizontal and vertical rates");
+  button.textContent = "\u21c4";
+  button.addEventListener("click", () => update({ x: state.y, y: state.x }));
+  return wrap;
+}
+
+function renderTabs() {
+  const tabs = $("#views");
+  tabs.replaceChildren();
+  for (const [key, view] of Object.entries(VIEWS)) {
+    const disabled = key === "curve" && !hasRanks(state.queue);
+    const button = tabs.appendChild(document.createElement("button"));
+    button.type = "button";
+    button.className = "tab";
+    button.role = "tab";
+    button.textContent = view.label;
+    button.disabled = disabled;
+    button.setAttribute("aria-selected", String(state.view === key));
+    if (disabled) button.title = "Quickplay has no rank breakdown";
+    button.addEventListener("click", () => update({ view: key }));
+  }
+}
+
+// -------------------------------------------------------------- heroes
+
+// Following more than a handful stops meaning anything: the curve turns back
+// into a thicket and the scatter's labels start colliding.
+const MAX_FOLLOWED = 8;
+
+// Every hero currently on the chart, as a button. This is the only hero
+// selector — clicking a mark on the chart does the same thing.
+function renderHeroes(rows) {
+  const box = $("#heroes");
+  box.replaceChildren();
+
+  const heroes = [...new Map(rows.map((r) => [r.hero_id, r])).values()]
+    .sort((a, b) => a.hero_name.localeCompare(b.hero_name));
+
+  const caption = box.appendChild(document.createElement("span"));
+  caption.className = "field-label heroes-caption";
+  const full = state.selected.size >= MAX_FOLLOWED;
+  caption.textContent = full
+    ? `${heroes.length} heroes — following ${MAX_FOLLOWED}, the most the chart can carry`
+    : `${heroes.length} heroes — click to follow one`;
+
+  for (const row of heroes) {
+    const on = state.selected.has(row.hero_id);
+    const chip = box.appendChild(document.createElement("button"));
+    chip.type = "button";
+    chip.className = "hchip";
+    chip.setAttribute("aria-pressed", String(on));
+    // The dot always carries the role. The label only takes the role colour
+    // once it is being followed, so the chosen few stand out of the list.
+    chip.style.color = on ? `var(--${row.role})` : "";
+    chip.disabled = !on && full;
+    if (chip.disabled) chip.title = `Following ${MAX_FOLLOWED} already — unfollow one first`;
+
+    const dot = document.createElement("i");
+    dot.style.background = `var(--${row.role})`;
+    chip.append(dot, document.createTextNode(row.hero_name));
+    chip.addEventListener("click", () => toggleHero(row.hero_id));
+  }
+
+  if (state.selected.size) {
+    const clear = box.appendChild(document.createElement("button"));
+    clear.type = "button";
+    clear.className = "hchip hchip-clear";
+    clear.textContent = "Clear";
+    clear.addEventListener("click", () => update({ selected: new Set() }));
+  }
+}
+
+function toggleHero(hero) {
+  const selected = new Set(state.selected);
+  if (selected.has(hero)) selected.delete(hero);
+  else if (selected.size < MAX_FOLLOWED) selected.add(hero);
+  else return;
+  update({ selected });
+}
+
+// -------------------------------------------------------------- render
+
+function currentRows() {
+  const filters = {
+    queue: state.queue,
+    input_method: state.input_method,
+    region: state.region,
+  };
+  if (state.view !== "curve") filters.tier = state.tier;
+  let rows = shape(data.rows, filters);
+  if (state.roles.size) rows = rows.filter((r) => state.roles.has(r.role));
+  if (state.view === "curve") rows = rows.filter((r) => r.tier !== "all");
+  return rows;
+}
+
+function slice() {
+  const { display } = data.vocab;
+  const bits = [display.queue[state.queue], display.input[state.input_method],
+                display.region[state.region]];
+  if (state.view !== "curve") bits.push(display.tier[state.tier]);
+  return bits.join(" · ");
+}
+
+function render() {
+  clearTip();   // whatever it was pointing at is about to be redrawn
+  renderTabs();
+  renderControls();
+
+  const rows = currentRows();
+  const host = $("#chart");
+  const shared = {
+    rows,
+    display: data.vocab.display,
+    roles: data.vocab.roles.filter((r) => !state.roles.size || state.roles.has(r)),
+    selected: state.selected,
+    onPick: toggleHero,
+    subtitle: slice(),
+  };
+
+  if (state.view === "scatter") {
+    scatter(host, { ...shared, x: state.x, y: state.y,
+      title: `${RATES[state.x].label} against ${RATES[state.y].label}` });
+  } else if (state.view === "curve") {
+    curve(host, { ...shared, y: state.y, tiers: data.vocab.ranks,
+      title: `${RATES[state.y].label} by rank` });
+  } else {
+    bars(host, { ...shared, y: state.y, limit: 20,
+      title: `Heroes by ${RATES[state.y].label.toLowerCase()}` });
+  }
+
+  renderHeroes(rows);
+  toHash();
+}
+
+// Keeps the state self-consistent before drawing: quickplay has no ranks and
+// no bans, so a leftover selection of either has to fall back rather than
+// silently produce an empty chart.
+function reconcile() {
+  if (!hasRanks(state.queue)) {
+    state.tier = "all";
+    if (state.view === "curve") state.view = "scatter";
+  }
+  const rates = availableRates(state.queue);
+  if (!rates.includes(state.x)) state.x = "pickrate";
+  if (!rates.includes(state.y)) state.y = "winrate";
+  // Filtering by role unfollows the heroes it excludes, rather than keeping
+  // them followed but invisible. Role is the only control that changes *which*
+  // heroes exist — every queue/input/region/rank combination carries all of
+  // them — so this is the whole of it.
+  if (state.roles.size) {
+    state.selected = new Set([...state.selected]
+      .filter((hero) => state.roles.has(data.heroes[hero]?.role)));
+  }
+  // A url can carry more heroes than the chart can usefully draw.
+  if (state.selected.size > MAX_FOLLOWED) {
+    state.selected = new Set([...state.selected].slice(0, MAX_FOLLOWED));
+  }
+  // Only a hand-written url can still land here — the axis controls swap
+  // instead of colliding.
+  if (state.view === "scatter" && state.x === state.y) {
+    state.x = state.y === "pickrate" ? "winrate" : "pickrate";
+  }
+}
+
+function update(patch) {
+  Object.assign(state, patch);
+  reconcile();
+  render();
+}
+
+// -------------------------------------------------------------- boot
+
+async function main() {
+  try {
+    data = await load(".");
+  } catch (error) {
+    $("#chart").textContent = `Could not load the data: ${error.message}`;
+    return;
+  }
+
+  fromHash();
+  reconcile();
+
+  const { meta } = data;
+  $("#patch").textContent = meta.patch;
+  $("#snapshot").textContent = meta.date;
+  const stamp = $("#fetched");
+  stamp.dateTime = meta.fetchedAt;
+  stamp.textContent = new Date(meta.fetchedAt).toLocaleString(undefined, {
+    dateStyle: "medium", timeStyle: "short",
+  });
+
+  document.body.classList.remove("loading");
+  render();
+
+  window.addEventListener("hashchange", () => { fromHash(); reconcile(); render(); });
+}
+
+main();
