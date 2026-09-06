@@ -19,7 +19,15 @@ body {
 
 body.loading main, body.loading .controls, body.loading .tabs { opacity: 0; }
 
-h1, h2 { margin: 0; font-weight: 600; letter-spacing: -0.015em; }
+h1, h2 { margin: 0; font-weight: 600; }
+
+/* Titles are the third family: Orbitron, always uppercase. It is a wide face
+   with almost no lowercase to speak of visually, so it earns its keep as a
+   sign — a wordmark, a section name — and nowhere a sentence might appear. */
+.masthead h1, .chart-head h2 {
+  font-family: var(--font-title);
+  text-transform: uppercase;
+}
 
 a { color: var(--ink); text-decoration-color: var(--line); text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--ink); }
@@ -47,7 +55,13 @@ a:hover { text-decoration-color: var(--ink); }
 }
 
 .masthead .eyebrow { margin: 0 0 6px; }
-.masthead h1 { font-size: clamp(30px, 5vw, 44px); letter-spacing: -0.03em; }
+.masthead h1 {
+  font-weight: 900;
+  /* Smaller than the Archivo it replaces, because Orbitron is a much wider
+     face — 38px of it occupies the room 44px of Archivo did. */
+  font-size: clamp(24px, 3.5vw, 38px);
+  letter-spacing: -0.005em;
+}
 
 .masthead-meta { display: flex; gap: 32px; margin: 0; }
 .masthead-meta div { display: flex; flex-direction: column; gap: 3px; }
@@ -64,8 +78,18 @@ a:hover { text-decoration-color: var(--ink); }
 
 .tabs { display: flex; gap: 2px; margin: 24px 0 0; }
 
+/* Tabs take the eyebrow styling but not its size: they are the one navigation
+   on the page, so they have to be readable as a control rather than as a
+   caption. Selector matches the eyebrow rule's specificity on purpose —
+   `.tab` alone loses to `.tabs .tab` no matter where it sits in the file.
+   Tracking eases off as the size goes up; 0.14em is for 10px type. */
+.tabs .tab {
+  font-size: 12.5px;
+  letter-spacing: 0.09em;
+}
+
 .tab {
-  padding: 9px 16px;
+  padding: 9px 15px;
   background: none;
   border: 1px solid transparent;
   border-radius: 3px;
@@ -217,7 +241,11 @@ select:disabled { cursor: not-allowed; }
 
 .chart-card { display: block; }
 .chart-head { margin-bottom: 14px; }
-.chart-head h2 { font-size: 19px; }
+.chart-head h2 {
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.01em;
+}
 .chart-head p { margin: 4px 0 0; color: var(--muted); font-size: 13px;
                 font-family: var(--font-mono); letter-spacing: 0.02em; }
 

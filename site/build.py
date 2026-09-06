@@ -25,17 +25,11 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 OUT = ROOT / "_site"
 
-# Only the weights the stylesheet actually declares — no sense shipping 108
-# font files to serve six of them.
-FONTS = [
-    "Archivo/static/Archivo-Regular.ttf",
-    "Archivo/static/Archivo-Medium.ttf",
-    "Archivo/static/Archivo-SemiBold.ttf",
-    "Archivo/static/Archivo-Bold.ttf",
-    "IBM_Plex_Mono/IBMPlexMono-Regular.ttf",
-    "IBM_Plex_Mono/IBMPlexMono-Medium.ttf",
-    "IBM_Plex_Mono/IBMPlexMono-SemiBold.ttf",
-]
+# Which font files to ship. theme.FACES is the list of faces the generated
+# stylesheet declares @font-face rules for, so taking it straight from there is
+# what guarantees every rule has a file behind it and no file is shipped that
+# nothing asks for.
+FONTS = [rel for _, _, rel in theme.FACES]
 
 
 def vocabulary() -> dict:

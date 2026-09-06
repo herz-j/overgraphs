@@ -23,28 +23,67 @@ from overgraphs import constants
 # Type
 # --------------------------------------------------------------------------
 # The fonts are committed to the repo rather than installed, because a GitHub
-# Actions runner has neither of them and matplotlib does not complain when a
-# family is missing — it prints "findfont: Font family 'Archivo' not found." to
+# Actions runner has none of them and matplotlib does not complain when a
+# family is missing — it prints "findfont: Font family 'Iosevka' not found." to
 # stderr, raises nothing, and silently renders in DejaVu Sans. A build that
 # looks successful and quietly ships the wrong typeface is the failure mode this
 # guards against, which is why register_fonts() raises instead of warning.
 
 FONT_DIR = Path(__file__).parent.parent / "fonts"
 
-DISPLAY = "Archivo"        # headings, hero names, body
-MONO = "IBM Plex Mono"     # numbers, axis labels, eyebrows
+# Three roles, and each one is a job rather than a place on the page — ask
+# "is this a number, a sentence, or a sign?" and the answer picks the family.
+TITLE = "Orbitron"          # the wordmark and section headings
+DISPLAY = "Iosevka Aile"    # body, hero names, controls
+MONO = "Iosevka"            # numbers, eyebrows, axis labels
 
-# Only the weights actually used, and deliberately not Archivo_Condensed —
-# it registers under the same family name and would make weight lookup ambiguous.
-_FONT_FILES = (
-    [FONT_DIR / "Archivo" / "static" / f"Archivo-{w}.ttf"
-     for w in ("Regular", "Medium", "SemiBold", "Bold")]
-    + [FONT_DIR / "IBM_Plex_Mono" / f"IBMPlexMono-{w}.ttf"
-       for w in ("Regular", "Medium", "SemiBold")]
+# Which file is which. This is a table rather than something worked out from
+# the filenames, because the two previous attempts at inferring it both had a
+# silent wrong answer waiting in them: the family cannot be read off the
+# directory (Orbitron and Iosevka_Aile have no folder in common to key on), and
+# it cannot be read off the font's own family name either — Iosevka ships
+# "Iosevka Medium" and "Iosevka Semibold" as *family* names, so a weight lookup
+# that trusted them would treat one family as three. Spelling it out is duller
+# and cannot drift into being wrong.
+#
+# Only the weights the stylesheet actually declares. Adding a weight here is
+# the whole change — register_fonts() and to_css() both read this and nothing
+# else, so the CSS and the PNGs cannot end up disagreeing about what exists.
+FACES = (
+    (TITLE,   700, "Orbitron/Orbitron-Bold.ttf"),
+    (TITLE,   900, "Orbitron/Orbitron-Black.ttf"),
+    (DISPLAY, 400, "Iosevka_Aile/IosevkaAile-Regular.ttf"),
+    (DISPLAY, 500, "Iosevka_Aile/IosevkaAile-Medium.ttf"),
+    (DISPLAY, 600, "Iosevka_Aile/IosevkaAile-SemiBold.ttf"),
+    (MONO,    400, "Iosevka/Iosevka-Regular.ttf"),
+    (MONO,    500, "Iosevka/Iosevka-Medium.ttf"),
+    (MONO,    600, "Iosevka/Iosevka-SemiBold.ttf"),
 )
+
+FAMILIES = (TITLE, DISPLAY, MONO)
+
+# There is no 700 anywhere above, because nothing asks for one: the only bold
+# on the page is `.notes strong`, which is deliberately 500. Wanting a real
+# bold later means adding the line here and dropping the file in — until then
+# a <strong> outside .notes gets a synthesised bold, which looks wrong in Aile.
+#
+# The vendored Iosevka files are not the ones the project ships. Two changes
+# were made to the upstream TTFs and both are load-bearing:
+#
+#   Subset to Latin. Iosevka covers most of Unicode at 10 MB a weight; cut to
+#   the glyphs the site and the hero names need (Lúcio and Torbjörn are the
+#   only interesting ones) it is about 65 KB. If a hero ever arrives with a
+#   character outside Latin, this is the thing that broke.
+#
+#   OVERLAP_SIMPLE cleared from the glyph flags. Iosevka sets it; Chromium's
+#   font sanitiser rejects the whole file over it ("Bad glyph flag ... bit 6
+#   must be set to zero"), and a rejected @font-face is not an error the page
+#   reports — it just quietly falls back to Helvetica, which is how this was
+#   nearly missed. The flag only tells a rasteriser that contours may overlap.
 
 # Fallbacks, for the web only. matplotlib gets the real files or an exception.
 FALLBACK = {
+    TITLE: ("Impact", "Haettenschweiler", "sans-serif"),
     DISPLAY: ("Helvetica Neue", "Arial", "sans-serif"),
     MONO: ("SFMono-Regular", "Menlo", "Consolas", "monospace"),
 }
@@ -191,7 +230,8 @@ def region_colours() -> dict[str, str]:
 def register_fonts() -> None:
     """Make the vendored fonts findable by matplotlib. Safe to call repeatedly."""
     known = {entry.fname for entry in font_manager.fontManager.ttflist}
-    for path in _FONT_FILES:
+    for _, _, rel in FACES:
+        path = FONT_DIR / rel
         if not path.exists():
             raise FileNotFoundError(
                 f"Missing vendored font {path}. The fonts live in the repo on "
@@ -201,9 +241,9 @@ def register_fonts() -> None:
             font_manager.fontManager.addfont(str(path))
 
     # addfont() failing quietly is the exact thing this module exists to
-    # prevent, so confirm both families actually resolve before returning.
+    # prevent, so confirm every family actually resolves before returning.
     registered = {entry.name for entry in font_manager.fontManager.ttflist}
-    missing = [family for family in (DISPLAY, MONO) if family not in registered]
+    missing = [family for family in FAMILIES if family not in registered]
     if missing:
         raise RuntimeError(
             f"Registered the font files but matplotlib still cannot see "
@@ -294,6 +334,21 @@ def mono(size: float = 9, weight: str = "regular") -> FontProperties:
     return FontProperties(family=MONO, size=size, weight=weight)
 
 
+def title(size: float = 15, weight: int = 700) -> FontProperties:
+    """Font for chart titles, matching the section headings on the site.
+
+    Same reason as mono(): rcParams has slots for a sans and a mono family and
+    nothing else, so the third family has to be asked for at draw time.
+
+        ax.set_title("Win rate by rank", fontproperties=theme.title())
+
+    Orbitron is all-caps by temperament rather than by construction — it has
+    lowercase, it just looks wrong in it. Uppercase the string yourself.
+    """
+    register_fonts()
+    return FontProperties(family=TITLE, size=size, weight=weight)
+
+
 def mono_ticks(ax) -> None:
     """Put both axes' tick labels into the mono family."""
     prop = mono(size=mpl.rcParams["xtick.labelsize"])
@@ -326,11 +381,7 @@ def to_css(font_base: str | None = None) -> str:
 
     if font_base is not None:
         base = font_base.rstrip("/")
-        for path in _FONT_FILES:
-            family = DISPLAY if path.parent.name == "static" else MONO
-            weight = {"Regular": 400, "Medium": 500,
-                      "SemiBold": 600, "Bold": 700}[path.stem.split("-")[1]]
-            rel = path.relative_to(FONT_DIR).as_posix()
+        for family, weight, rel in FACES:
             out.append(
                 f"@font-face {{\n"
                 f'  font-family: "{family}";\n'
@@ -342,7 +393,8 @@ def to_css(font_base: str | None = None) -> str:
             )
 
     root = _block(":root", ACTIVE)
-    fonts = (f"  --font-display: {_stack(DISPLAY)};\n"
+    fonts = (f"  --font-title: {_stack(TITLE)};\n"
+             f"  --font-display: {_stack(DISPLAY)};\n"
              f"  --font-mono: {_stack(MONO)};\n")
     # Prefixed, so --rank-master and --region-europe cannot collide with each
     # other or with a token name; the site builds these names from the value in
