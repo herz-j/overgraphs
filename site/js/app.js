@@ -140,10 +140,9 @@ function renderControls() {
     return;
   }
 
-  // The rank curve leaves three controls out rather than showing them dead:
-  // it is competitive-only (quickplay publishes no rank breakdown), the rank
-  // is its x-axis, and heroes are chosen by name underneath the chart, which
-  // makes filtering by role a slower way to do the same thing.
+  // The rank curve leaves two controls out rather than showing them dead: it
+  // is competitive-only (quickplay publishes no rank breakdown), and the rank
+  // is its x-axis rather than something to pick.
   if (isScatter) {
     row.appendChild(select("Queue", options(data.vocab.queues, display.queue), state.queue,
       (v) => update({ queue: v })));
@@ -172,8 +171,9 @@ function renderControls() {
       (v) => update({ y: v })));
   }
 
-  if (!isScatter) return;
-
+  // Both charts get the role chips. On the curve nothing but the chosen heroes
+  // is drawn, so the filter is really about the list underneath — narrowing it
+  // to one role is how you find a hero to follow without reading fifty names.
   const chips = row.appendChild(document.createElement("div"));
   chips.className = "field chips";
   const caption = chips.appendChild(document.createElement("span"));
@@ -423,9 +423,6 @@ function reconcile() {
     state.tier = "all";
     if (state.view === "curve") state.view = "scatter";
   }
-  // The curve has no role control, so it must not carry a role filter — a
-  // filter with nothing on screen to reveal or undo it is the worst of both.
-  if (state.view === "curve") state.roles = new Set();
   // View-aware: fear factor is a rank gap rather than a percentage, and the
   // scatter's two axes are the one place it would mislead — plotted against a
   // rate it is built from, it mostly redraws the win/ban scatter rotated. So

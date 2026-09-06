@@ -418,6 +418,10 @@ export function curve(container, {
     byHero.get(row.hero_id).push(row);
   }
 
+  // Every hero on the slice sets the scale, not just the chosen ones — so the
+  // axis holds still as heroes are added and dropped, and a line's height on
+  // the chart means the same thing from one selection to the next. The cost is
+  // empty space above and below when the chosen few sit close together.
   const values = rows.map((r) => rate(r, y)).filter((v) => v !== null);
   const [y0, y1] = extent(values);
   const step = inner.width / Math.max(1, tiers.length - 1);
@@ -444,18 +448,6 @@ export function curve(container, {
   }
 
   const d = (points) => points.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" ");
-
-  // Every hero is drawn, but only the chosen ones are coloured. Showing the
-  // rest as faint context is what makes a curve mean anything — "climbs with
-  // rank" is only visible next to heroes that do not.
-  const context = el("g", { class: "context" }, plot);
-
-  for (const hero of byHero.keys()) {
-    if (selected.has(hero)) continue;
-    const points = path(hero);
-    if (points.length < 2) continue;
-    el("path", { d: d(points), fill: "none", class: "context-line" }, context);
-  }
 
   if (refAt !== null) {
     el("line", { x1: 0, x2: inner.width, y1: refAt, y2: refAt, class: ref.kind }, plot);
@@ -521,10 +513,17 @@ export function curve(container, {
     rule.setAttribute("x1", xScale(i));
     rule.setAttribute("x2", xScale(i));
     rule.setAttribute("visibility", "visible");
+    // Listed in the order the lines are stacked at *this* rank, not the order
+    // the heroes were chosen in — the readout is meant to be read alongside the
+    // crosshair, and a list in some other order makes the reader match up names
+    // by hand. A hero with no value at this rank has no line to be above or
+    // below, so they go last.
+    const height = (row) => rate(row, y) ?? -Infinity;
     const entries = [...selected]
       .filter((hero) => byHero.has(hero))
       .map((hero) => byHero.get(hero).find((r) => r.tier === tiers[i]))
       .filter(Boolean)
+      .sort((a, b) => (height(a) === height(b) ? 0 : height(b) - height(a)))
       .map((row) => ({ label: row.hero_name, value: format(rate(row, y), y),
                        colour: roleColour(row.role) }));
     const box = svg.getBoundingClientRect();

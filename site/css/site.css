@@ -274,7 +274,6 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 .focus-ring { fill: none; stroke-width: 1.5; opacity: 0.9; }
 .crosshair { stroke: var(--line); stroke-width: 1; }
 
-.context-line { stroke: var(--grid); stroke-width: 1; }
 .series-line { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .empty { fill: var(--muted); font-size: 14px; font-family: var(--font-display); }
