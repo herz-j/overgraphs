@@ -4,20 +4,28 @@
 
 import { load, shape, rate, RATES, availableRates, hasRanks, tierOrder } from "./data.js";
 import { scatter, curve, clearTip } from "./charts.js";
+import { ledger } from "./ledger.js";
 
+// Order here is tab order, and the first one is where the site opens.
 const VIEWS = {
-  scatter: { label: "Scatter", blurb: "Two rates against each other, one mark per hero." },
-  curve:   { label: "Rank curve", blurb: "One rate across the eight competitive ranks." },
+  overview: { label: "Overview" },
+  hero:     { label: "Hero Overview" },
+  scatter:  { label: "Scatter", blurb: "Two rates against each other, one mark per hero." },
+  curve:    { label: "Rank curve", blurb: "One rate across the eight competitive ranks." },
 };
 
+// The two ledger tabs read a precomputed answer rather than the row table.
+const isLedger = (view) => view === "overview" || view === "hero";
+
 const DEFAULTS = {
-  view: "scatter",
+  view: "overview",
   queue: "comp",
   input_method: "mnk",
   region: "all",
   tier: "all",
   x: "pickrate",
   y: "winrate",
+  hero: "ana",     // the subject of the Hero Overview tab; boot fixes it up
 };
 
 const state = { ...DEFAULTS, roles: new Set(), selected: new Set() };
@@ -32,6 +40,7 @@ function toHash() {
     v: state.view, q: state.queue, i: state.input_method, r: state.region,
     t: state.tier, x: state.x, y: state.y,
   };
+  if (state.view === "hero") parts.ho = state.hero;
   if (state.roles.size) parts.role = [...state.roles].join(",");
   if (state.selected.size) parts.h = [...state.selected].join(",");
   const next = "#" + new URLSearchParams(parts).toString();
@@ -61,6 +70,7 @@ function fromHash() {
   set("t", "tier", tierOrder(data.vocab));
   set("x", "x", Object.keys(RATES));
   set("y", "y", Object.keys(RATES));
+  set("ho", "hero", Object.keys(data.heroes));
   const roles = params.get("role");
   if (roles) state.roles = new Set(roles.split(",").filter((r) => data.vocab.roles.includes(r)));
   const heroes = params.get("h");
@@ -104,6 +114,31 @@ function renderControls() {
   const ranked = hasRanks(state.queue);
   const rates = availableRates(state.queue);
   const isScatter = state.view === "scatter";
+
+  // Hero Overview scans every slice there is, so the only thing left to choose
+  // is whose numbers to look at.
+  if (state.view === "hero") {
+    const heroes = Object.entries(data.heroes)
+      .map(([value, hero]) => ({ value, label: hero.hero_name }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    row.appendChild(select("Hero", heroes, state.hero, (v) => update({ hero: v })));
+    return;
+  }
+
+  // Overview takes the four slice controls and nothing else: it is about every
+  // hero at once, so there is no rate to pick and no role worth filtering to.
+  if (state.view === "overview") {
+    row.appendChild(select("Queue", options(data.vocab.queues, display.queue), state.queue,
+      (v) => update({ queue: v })));
+    row.appendChild(select("Input", options(data.vocab.inputs, display.input), state.input_method,
+      (v) => update({ input_method: v })));
+    row.appendChild(select("Region", options([...data.vocab.regions, "all"], display.region),
+      state.region, (v) => update({ region: v })));
+    row.appendChild(select("Rank", options(ranked ? tierOrder(data.vocab) : ["all"], display.tier),
+      state.tier, (v) => update({ tier: v }),
+      { disabled: !ranked, note: ranked ? "" : "quickplay has no ranks" }));
+    return;
+  }
 
   // The rank curve leaves three controls out rather than showing them dead:
   // it is competitive-only (quickplay publishes no rank breakdown), the rank
@@ -290,6 +325,32 @@ function toggleHero(hero) {
   update({ selected });
 }
 
+// -------------------------------------------------------------- ledger
+
+// Both tabs are a lookup: build.py has already called draw.overview() and
+// draw.hero_overview() for every slice and every hero.
+function renderLedger(host) {
+  const shared = { heroes: data.heroes, display: data.vocab.display };
+
+  if (state.view === "overview") {
+    const key = [state.queue, state.input_method, state.region, state.tier].join("|");
+    ledger(host, {
+      ...shared,
+      rows: data.overview.slices[key],
+      title: VIEWS.overview.label,
+      subtitle: slice(),
+    });
+    return;
+  }
+
+  ledger(host, {
+    ...shared,
+    rows: data.overview.heroes[state.hero],
+    title: data.heroes[state.hero]?.hero_name ?? state.hero,
+    note: "banrate and presence only exist in ranked queue",
+  });
+}
+
 // -------------------------------------------------------------- render
 
 function currentRows() {
@@ -318,8 +379,18 @@ function render() {
   renderTabs();
   renderControls();
 
-  const rows = currentRows();
   const host = $("#chart");
+
+  // The ledger tabs have no chart, no marks to follow and no hero list under
+  // them — the hero list is a chart control, and there is no chart.
+  $("#heroes").hidden = isLedger(state.view);
+  if (isLedger(state.view)) {
+    renderLedger(host);
+    toHash();
+    return;
+  }
+
+  const rows = currentRows();
   const shared = {
     rows,
     display: data.vocab.display,
@@ -345,6 +416,7 @@ function render() {
 // no bans, so a leftover selection of either has to fall back rather than
 // silently produce an empty chart.
 function reconcile() {
+  if (!data.heroes[state.hero]) [state.hero] = Object.keys(data.heroes).sort();
   if (!hasRanks(state.queue)) {
     state.tier = "all";
     if (state.view === "curve") state.view = "scatter";

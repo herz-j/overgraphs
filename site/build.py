@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from overgraphs import analyse, constants, parse, theme
+from overgraphs import analyse, constants, draw, parse, theme
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
@@ -95,6 +95,73 @@ def rates() -> dict:
     }
 
 
+# The order the ledger reads down its spine. Quickplay has no bans, so
+# draw.overview() simply leaves those two out and the page draws two rows.
+LEDGER_RATES = ("winrate", "pickrate", "banrate", "presence")
+
+SLICE_KEYS = ("queue", "input_method", "region", "tier")
+
+
+def _end(cell: pd.Series, rate: str) -> dict:
+    """One end of one row: what holds the extreme, and the value.
+
+    Only the rate the row is about — a hero's other three rates are not the
+    question the box is answering. Rounded here because presence is a sum of
+    two one-decimal numbers and floats being floats, it arrives as
+    53.400000000000006.
+    """
+    end = {"value": round(float(cell[rate]), 1)}
+    if "hero_id" in cell.index:
+        end["hero_id"] = cell["hero_id"]          # overview: a hero holds it
+    else:
+        end["slice"] = {k: cell[k] for k in SLICE_KEYS}   # hero_overview: a slice does
+    return end
+
+
+def ledger(frame: pd.DataFrame) -> list[dict]:
+    """draw.overview()'s wide frame, as the rows the page draws.
+
+    The frame is one column per extreme; the page wants one row per rate with
+    both ends on it, because that pairing is the whole point of the layout.
+    """
+    rows = []
+    for rate in LEDGER_RATES:
+        low, high = f"min_{rate}", f"max_{rate}"
+        if high not in frame.columns:
+            continue
+        rows.append({
+            "rate": rate,
+            "low": _end(frame[low], rate),
+            "high": _end(frame[high], rate),
+        })
+    return rows
+
+
+def overviews(frame: pd.DataFrame, heroes: dict) -> dict:
+    """Both overview tabs, worked out in pandas at build time.
+
+    Every slice the controls can reach is precomputed — 80 of them, which is
+    small — so the page looks up an answer rather than working one out. The
+    alternative was a JavaScript argmax over the shipped rows, which would be a
+    second implementation of draw.overview() and free to disagree with it.
+    """
+    slices = {}
+    for queue in constants.QUEUES:
+        tiers = ("all", *constants.RANKS) if queue == "comp" else ("all",)
+        for input_method in constants.INPUT_METHODS:
+            for region in (*constants.REGIONS, "all"):
+                for tier in tiers:
+                    key = "|".join((queue, input_method, region, tier))
+                    slices[key] = ledger(
+                        draw.overview(frame, queue, input_method, region, tier)
+                    )
+
+    return {
+        "slices": slices,
+        "heroes": {h: ledger(draw.hero_overview(frame, h)) for h in heroes},
+    }
+
+
 def build() -> Path:
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -116,6 +183,16 @@ def build() -> Path:
     (OUT / "rates.json").write_text(json.dumps(table, separators=(",", ":")), "utf-8")
     print(f"  rates.json — {len(table['rows'])} rows, "
           f"{len(table['heroes'])} heroes, patch {table['patch']}")
+
+    # The two overview tabs. parse_snapshot() rather than the `combined` frame
+    # rates() built, because draw.overview() does its own shaping — including
+    # the region averaging — and handing it rows that already contain
+    # region="all" would average the average back in.
+    frame = parse.parse_snapshot(parse.read_snapshot())
+    boxes = overviews(frame, table["heroes"])
+    (OUT / "overview.json").write_text(json.dumps(boxes, separators=(",", ":")), "utf-8")
+    print(f"  overview.json — {len(boxes['slices'])} slices, "
+          f"{len(boxes['heroes'])} heroes")
 
     (OUT / "fonts").mkdir()
     for rel in FONTS:

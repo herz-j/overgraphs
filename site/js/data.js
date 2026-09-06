@@ -10,10 +10,10 @@
 // so changing a dropdown is a re-filter, not a round trip.
 
 export const RATES = {
-  pickrate: { label: "Pick rate", short: "Pick" },
-  winrate:  { label: "Win rate",  short: "Win" },
-  banrate:  { label: "Ban rate",  short: "Ban" },
-  presence: { label: "Presence",  short: "Presence", derived: true },
+  pickrate: { label: "Pick rate", short: "Pick", solid: "Pickrate" },
+  winrate:  { label: "Win rate",  short: "Win",  solid: "Winrate" },
+  banrate:  { label: "Ban rate",  short: "Ban",  solid: "Banrate" },
+  presence: { label: "Presence",  short: "Presence", solid: "Presence", derived: true },
 };
 
 async function json(url) {
@@ -23,9 +23,10 @@ async function json(url) {
 }
 
 export async function load(base = ".") {
-  const [vocab, table] = await Promise.all([
+  const [vocab, table, overview] = await Promise.all([
     json(`${base}/vocab.json`),
     json(`${base}/rates.json`),
+    json(`${base}/overview.json`),
   ]);
 
   // Role and display name are the one thing joined on this side, because they
@@ -39,6 +40,7 @@ export async function load(base = ".") {
   return {
     vocab,
     rows,
+    overview,
     heroes: table.heroes,
     meta: {
       date: table.snapshot,

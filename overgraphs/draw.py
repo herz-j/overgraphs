@@ -45,7 +45,7 @@ def scatter(
     ax.scatter(data[x_rate], data[y_rate])
     return fig
 
-def breakdown(
+def overview(
         input: pd.DataFrame,
         queue: str,
         input_method: str,
@@ -53,7 +53,7 @@ def breakdown(
         tier: str
     ) -> pd.DataFrame: 
 
-    input = analyse.shape_data(parse.fetch_snapshot(), queue='comp', input_method='mnk', region='all', tier='all')
+    input = analyse.shape_data(input, queue=queue, input_method=input_method, region=region, tier=tier)
     input = input.drop(columns=['queue', 'input_method', 'tier', 'region'])
     input = analyse.add_presence_column(input)    
 
@@ -63,21 +63,25 @@ def breakdown(
     output['min_winrate'] = input.loc[input['winrate'].idxmin()]
     output['max_pickrate'] = input.loc[input['pickrate'].idxmax()]
     output['min_pickrate'] = input.loc[input['pickrate'].idxmin()]
-    output['max_banrate'] = input.loc[input['banrate'].idxmax()]
-    output['min_banrate'] = input.loc[input['banrate'].idxmin()]
-    output['max_presence'] = input.loc[input['presence'].idxmax()]
-    output['min_presence'] = input.loc[input['presence'].idxmin()]
+
+    if queue == 'comp':
+        output['max_banrate'] = input.loc[input['banrate'].idxmax()]
+        output['min_banrate'] = input.loc[input['banrate'].idxmin()]
+        output['max_presence'] = input.loc[input['presence'].idxmax()]
+        output['min_presence'] = input.loc[input['presence'].idxmin()]
 
     return output
 
-def hero_breakdown(
+def hero_overview(
         input: pd.DataFrame,
         hero_id: str
     ) -> pd.DataFrame:
 
-    input = analyse.shape_data(parse.fetch_snapshot(), hero_id='ana')
+    input = analyse.shape_data(input, hero_id=hero_id)
     input = analyse.add_presence_column(input)
     input = input.drop(columns='hero_id')
+
+    comp = analyse.shape_data(input, queue='comp')
 
     output = pd.DataFrame()
 
@@ -85,9 +89,10 @@ def hero_breakdown(
     output['min_winrate'] = input.loc[input['winrate'].idxmin()]
     output['max_pickrate'] = input.loc[input['pickrate'].idxmax()]
     output['min_pickrate'] = input.loc[input['pickrate'].idxmin()]
-    output['max_banrate'] = input.loc[input['banrate'].idxmax()]
-    output['min_banrate'] = input.loc[input['banrate'].idxmin()]
-    output['max_presence'] = input.loc[input['presence'].idxmax()]
-    output['min_presence'] = input.loc[input['presence'].idxmin()]
+    
+    output['max_banrate'] = comp.loc[comp['banrate'].idxmax()]
+    output['min_banrate'] = comp.loc[comp['banrate'].idxmin()]
+    output['max_presence'] = comp.loc[comp['presence'].idxmax()]
+    output['min_presence'] = comp.loc[comp['presence'].idxmin()]
 
     return output
