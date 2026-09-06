@@ -376,6 +376,14 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
   color: var(--dim);
   white-space: nowrap;
 }
+/* Rank and region carry the game's own colours, set as --chip by ledger.js.
+   The fill stays --raised rather than a tint of --chip: tinting the background
+   costs roughly 1.5:1 of contrast, and at 10px uppercase mono the text needs
+   all of it. The ring is what makes the chip read as coloured. */
+.ledger-chip.keyed {
+  color: var(--chip);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--chip) 30%, transparent);
+}
 
 .ledger-note {
   margin: 16px 0 0;

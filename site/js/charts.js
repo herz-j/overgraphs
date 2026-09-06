@@ -356,7 +356,7 @@ export function scatter(container, {
     const side = p.cx > inner.width * 0.6 ? "left" : "right";
     showTip(markX, markY,
       { title: p.row.hero_name, note: display.role[p.row.role],
-        rows: tipRows(p.row, [x, y]) }, side);
+        rows: tipRows(p.row, [y, x]) }, side);
   }
 
   function nearest(event) {

@@ -38,15 +38,31 @@ function heroSubject(hero_id, heroes) {
 
 // hero_overview: a slice of the data holds it instead — four chips, because
 // all four of queue, rank, region and input are part of the answer.
+//
+// Only rank and region are coloured. They are the two the game itself gives a
+// colour to, and colouring all four would leave the colour meaning nothing
+// beyond "this is a chip". The token name is built from the value rather than
+// looked up, so constants.py stays the only place the vocabulary is written
+// down — a rank theme.py has no colour for would fail loudly as a missing
+// custom property, not quietly as a wrong one.
 function sliceSubject(slice, display) {
   const box = el("span", "ledger-chips");
-  const labels = [
-    display.queue[slice.queue],
-    display.tier[slice.tier],
-    display.region[slice.region],
-    display.input[slice.input_method],
+  const chips = [
+    [slice.queue, display.queue[slice.queue], null],
+    [slice.tier, display.tier[slice.tier], "rank"],
+    [slice.region, display.region[slice.region], "region"],
+    [slice.input_method, display.input[slice.input_method], null],
   ];
-  for (const label of labels) box.appendChild(el("span", "ledger-chip", label));
+  for (const [key, label, family] of chips) {
+    const chip = el("span", "ledger-chip", label);
+    // "all" is not a rank — it is Blizzard's own aggregate — so it stays neutral
+    // rather than borrowing the colour of a rank it is not.
+    if (family && key !== "all") {
+      chip.classList.add("keyed");
+      chip.style.setProperty("--chip", `var(--${family}-${key})`);
+    }
+    box.appendChild(chip);
+  }
   return box;
 }
 

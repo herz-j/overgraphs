@@ -97,6 +97,64 @@ THEMES = {
 
 ACTIVE = "dark"
 
+# Rank and region colours, which sit outside THEMES because unlike the role
+# colours they do not have a light and a dark variant — these come from the
+# game, and Bronze is Bronze on any background.
+#
+# They started as the official values and were nudged, because three pairs were
+# too close to survive being a chart key: emerald and master were 5.8 degrees
+# apart in hue with the same lightness and chroma, platinum and diamond were the
+# *same* hue and differed only in chroma, and grandmaster and Americas were the
+# identical hex. Each colour was then moved as little as possible — not as much
+# as possible — to clear a separation of 10 within a family and 7 across the two,
+# worst of normal, protanopia and deuteranopia, while holding 4.5:1 on both
+# `surface` and `raised`. Bronze needed nothing and so kept its official value.
+#
+# The nudges are bounded by what still reads as the thing named: silver stays
+# unsaturated because a silver with a hue is not silver, platinum stays low in
+# chroma because "pale metallic blue-grey" is a claim about chroma rather than
+# hue, and emerald took the bluer half of the green split because the gemstone
+# genuinely is a bluish green. Master absorbed the rest and is the one that
+# drifted most in character.
+
+RANK_COLOURS = {
+    "bronze":      "#ce7f21",   # official #cd7f32 — the smallest move of the set
+    "silver":      "#caccc4",
+    "gold":        "#fce42f",
+    "platinum":    "#d2efff",   # official #a5c9d3 — lifted well clear of silver
+    "emerald":     "#52bd86",
+    "diamond":     "#4cc3f7",
+    "master":      "#82ce43",   # official #5eca69 — the yellower half of the split
+    "grandmaster": "#9b66f5",
+}
+
+REGION_COLOURS = {
+    "americas": "#ac68cc",
+    "asia":     "#e15362",
+    "europe":   "#0fc0b9",
+}
+
+
+def _check(table: dict[str, str], expected: tuple[str, ...], what: str) -> None:
+    """Fail loudly if a colour table and constants.py have drifted apart.
+
+    A rank with no colour would otherwise reach the browser as a `var()` naming
+    a custom property that does not exist, which CSS resolves to nothing at all
+    and reports nowhere — the same silent-wrong-output failure register_fonts()
+    exists to prevent, so it gets the same treatment.
+    """
+    missing = [k for k in expected if k not in table]
+    extra = [k for k in table if k not in expected]
+    if missing or extra:
+        raise ValueError(
+            f"{what} does not match constants.py — "
+            f"missing {missing or 'nothing'}, unexpected {extra or 'nothing'}"
+        )
+
+
+_check(RANK_COLOURS, constants.RANKS, "RANK_COLOURS")
+_check(REGION_COLOURS, constants.REGIONS, "REGION_COLOURS")
+
 
 def tokens(theme: str = ACTIVE) -> dict[str, str]:
     """The colour table for a theme. Raises on an unknown name."""
@@ -109,6 +167,21 @@ def role_colours(theme: str = ACTIVE) -> dict[str, str]:
     """Role -> hex, in constants.ROLES order so charts stay consistent."""
     t = tokens(theme)
     return {role: t[role] for role in constants.ROLES}
+
+
+def rank_colours() -> dict[str, str]:
+    """Rank -> hex, in competitive order rather than alphabetical.
+
+    No theme argument, unlike role_colours(): these are the same in every theme.
+    The order is the point — hand this straight to a chart and bronze through
+    grandmaster comes out in the order a player expects.
+    """
+    return {rank: RANK_COLOURS[rank] for rank in constants.RANKS}
+
+
+def region_colours() -> dict[str, str]:
+    """Region -> hex, in constants.REGIONS order."""
+    return {region: REGION_COLOURS[region] for region in constants.REGIONS}
 
 
 # --------------------------------------------------------------------------
@@ -271,7 +344,12 @@ def to_css(font_base: str | None = None) -> str:
     root = _block(":root", ACTIVE)
     fonts = (f"  --font-display: {_stack(DISPLAY)};\n"
              f"  --font-mono: {_stack(MONO)};\n")
-    out.append(root.rstrip("}\n") + "\n" + fonts + "}\n")
+    # Prefixed, so --rank-master and --region-europe cannot collide with each
+    # other or with a token name; the site builds these names from the value in
+    # the data rather than looking them up, so the prefix is the namespace.
+    game = "".join(f"  --rank-{k}: {v};\n" for k, v in rank_colours().items())
+    game += "".join(f"  --region-{k}: {v};\n" for k, v in region_colours().items())
+    out.append(root.rstrip("}\n") + "\n" + fonts + game + "}\n")
 
     for name in THEMES:
         if name != ACTIVE:

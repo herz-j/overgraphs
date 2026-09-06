@@ -162,13 +162,15 @@ function renderControls() {
   }
 
   if (isScatter) {
+    row.appendChild(select("Vertical", options(rates, rateLabels()), state.y,
+      (v) => update(setAxis("y", v))));
+    row.appendChild(swapControl());
     row.appendChild(select("Horizontal", options(rates, rateLabels()), state.x,
       (v) => update(setAxis("x", v))));
-    row.appendChild(swapControl());
+  } else {
+    row.appendChild(select("Rate", options(rates, rateLabels()), state.y,
+      (v) => update({ y: v })));
   }
-  row.appendChild(select(isScatter ? "Vertical" : "Rate",
-    options(rates, rateLabels()), state.y,
-    (v) => update(isScatter ? setAxis("y", v) : { y: v })));
 
   if (!isScatter) return;
 
@@ -221,7 +223,7 @@ function swapControl() {
   button.type = "button";
   button.className = "swap";
   button.title = "Swap the axes";
-  button.setAttribute("aria-label", "Swap the horizontal and vertical rates");
+  button.setAttribute("aria-label", "Swap the vertical and horizontal rates");
   button.textContent = "\u21c4";
   button.addEventListener("click", () => update({ x: state.y, y: state.x }));
   return wrap;
@@ -402,7 +404,7 @@ function render() {
 
   if (state.view === "scatter") {
     scatter(host, { ...shared, x: state.x, y: state.y,
-      title: `${RATES[state.x].label} against ${RATES[state.y].label}` });
+      title: `${RATES[state.y].label} against ${RATES[state.x].label}` });
   } else {
     curve(host, { ...shared, y: state.y, tiers: data.vocab.ranks,
       title: `${RATES[state.y].label} by rank` });
