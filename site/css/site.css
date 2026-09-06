@@ -325,9 +325,9 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 }
 .ledger-head span {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
 }
@@ -374,9 +374,9 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
    they carry the eye across the row rather than stopping it. */
 .ledger-rate {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.13em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   text-align: center;
   color: var(--dim);
@@ -527,9 +527,9 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 }
 .notes h2 {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-bottom: 12px;
 }
