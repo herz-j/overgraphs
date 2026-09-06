@@ -1,7 +1,83 @@
 {
-  "updated_at": "2026-09-05T12:29:35Z",
-  "latest": "2026-09-03",
+  "updated_at": "2026-09-06T13:27:44Z",
+  "latest": "2026-09-06",
   "snapshots": [
+    {
+      "date": "2026-09-06",
+      "path": "2026/09/06/scrape.json",
+      "patch": "18.53.0",
+      "fetched_at": "2026-09-06T13:27:44Z",
+      "rows": 3180,
+      "heroes": 53,
+      "combinations": [
+        {
+          "queue": "comp",
+          "input_method": "controller",
+          "fetched_at": "2026-09-06T13:27:35Z",
+          "patch": "18.53.0",
+          "rows": 1431
+        },
+        {
+          "queue": "comp",
+          "input_method": "mnk",
+          "fetched_at": "2026-09-06T13:26:46Z",
+          "patch": "18.53.0",
+          "rows": 1431
+        },
+        {
+          "queue": "qp",
+          "input_method": "controller",
+          "fetched_at": "2026-09-06T13:27:44Z",
+          "patch": "18.53.0",
+          "rows": 159
+        },
+        {
+          "queue": "qp",
+          "input_method": "mnk",
+          "fetched_at": "2026-09-06T13:27:40Z",
+          "patch": "18.53.0",
+          "rows": 159
+        }
+      ]
+    },
+    {
+      "date": "2026-09-05",
+      "path": "2026/09/05/scrape.json",
+      "patch": "18.53.0",
+      "fetched_at": "2026-09-05T23:30:11Z",
+      "rows": 3180,
+      "heroes": 53,
+      "combinations": [
+        {
+          "queue": "comp",
+          "input_method": "controller",
+          "fetched_at": "2026-09-05T23:29:59Z",
+          "patch": "18.53.0",
+          "rows": 1431
+        },
+        {
+          "queue": "comp",
+          "input_method": "mnk",
+          "fetched_at": "2026-09-05T23:29:16Z",
+          "patch": "18.53.0",
+          "rows": 1431
+        },
+        {
+          "queue": "qp",
+          "input_method": "controller",
+          "fetched_at": "2026-09-05T23:30:11Z",
+          "patch": "18.53.0",
+          "rows": 159
+        },
+        {
+          "queue": "qp",
+          "input_method": "mnk",
+          "fetched_at": "2026-09-05T23:30:04Z",
+          "patch": "18.53.0",
+          "rows": 159
+        }
+      ]
+    },
     {
       "date": "2026-09-03",
       "path": "2026/09/03/scrape.json",

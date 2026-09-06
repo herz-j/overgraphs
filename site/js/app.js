@@ -211,10 +211,6 @@ function renderTabs() {
 
 // -------------------------------------------------------------- heroes
 
-// Following more than a handful stops meaning anything: the curve turns back
-// into a thicket and the scatter's labels start colliding.
-const MAX_FOLLOWED = 8;
-
 // Every hero currently on the chart, as a button. This is the only hero
 // selector — clicking a mark on the chart does the same thing.
 function renderHeroes(rows) {
@@ -224,45 +220,73 @@ function renderHeroes(rows) {
   const heroes = [...new Map(rows.map((r) => [r.hero_id, r])).values()]
     .sort((a, b) => a.hero_name.localeCompare(b.hero_name));
 
-  const caption = box.appendChild(document.createElement("span"));
-  caption.className = "field-label heroes-caption";
-  const full = state.selected.size >= MAX_FOLLOWED;
-  caption.textContent = full
-    ? `${heroes.length} heroes — following ${MAX_FOLLOWED}, the most the chart can carry`
-    : `${heroes.length} heroes — click to follow one`;
+  // Both bulk actions only ever act on the heroes currently on the chart, so
+  // "select all" under a role filter cannot follow a hero you can't see.
+  const shown = heroes.map((row) => row.hero_id);
+  const following = shown.filter((hero) => state.selected.has(hero)).length;
+  box.appendChild(heroesHead(shown, following));
+
+  const list = box.appendChild(document.createElement("div"));
+  list.className = "hero-list";
 
   for (const row of heroes) {
     const on = state.selected.has(row.hero_id);
-    const chip = box.appendChild(document.createElement("button"));
+    const chip = list.appendChild(document.createElement("button"));
     chip.type = "button";
     chip.className = "hchip";
     chip.setAttribute("aria-pressed", String(on));
     // The dot always carries the role. The label only takes the role colour
     // once it is being followed, so the chosen few stand out of the list.
     chip.style.color = on ? `var(--${row.role})` : "";
-    chip.disabled = !on && full;
-    if (chip.disabled) chip.title = `Following ${MAX_FOLLOWED} already — unfollow one first`;
 
     const dot = document.createElement("i");
     dot.style.background = `var(--${row.role})`;
     chip.append(dot, document.createTextNode(row.hero_name));
     chip.addEventListener("click", () => toggleHero(row.hero_id));
   }
+}
 
-  if (state.selected.size) {
-    const clear = box.appendChild(document.createElement("button"));
-    clear.type = "button";
-    clear.className = "hchip hchip-clear";
-    clear.textContent = "Clear";
-    clear.addEventListener("click", () => update({ selected: new Set() }));
-  }
+// The caption doubles as the feedback for the two buttons: it is the only place
+// that says how many of the heroes on the chart are being followed.
+function heroesHead(shown, following) {
+  const head = document.createElement("div");
+  head.className = "heroes-head";
+
+  const caption = head.appendChild(document.createElement("span"));
+  caption.className = "field-label";
+  caption.textContent = "Heroes";
+  const count = caption.appendChild(document.createElement("em"));
+  count.textContent = following
+    ? `${following} of ${shown.length} followed`
+    : `${shown.length} on the chart`;
+
+  const actions = head.appendChild(document.createElement("div"));
+  actions.className = "heroes-actions";
+
+  const action = (label, disabled, selected) => {
+    const button = actions.appendChild(document.createElement("button"));
+    button.type = "button";
+    button.className = "hero-action";
+    button.textContent = label;
+    button.disabled = disabled;
+    button.addEventListener("click", () => update({ selected: selected() }));
+  };
+
+  // Clearing drops only what is on the chart. Under a role filter the heroes
+  // it hides are already unfollowed by reconcile(), so in practice that is the
+  // whole selection either way — but it keeps the two buttons exact opposites.
+  action("Select all", following === shown.length,
+    () => new Set([...state.selected, ...shown]));
+  action("Clear all", following === 0,
+    () => new Set([...state.selected].filter((hero) => !shown.includes(hero))));
+
+  return head;
 }
 
 function toggleHero(hero) {
   const selected = new Set(state.selected);
   if (selected.has(hero)) selected.delete(hero);
-  else if (selected.size < MAX_FOLLOWED) selected.add(hero);
-  else return;
+  else selected.add(hero);
   update({ selected });
 }
 
@@ -338,10 +362,6 @@ function reconcile() {
   if (state.roles.size) {
     state.selected = new Set([...state.selected]
       .filter((hero) => state.roles.has(data.heroes[hero]?.role)));
-  }
-  // A url can carry more heroes than the chart can usefully draw.
-  if (state.selected.size > MAX_FOLLOWED) {
-    state.selected = new Set([...state.selected].slice(0, MAX_FOLLOWED));
   }
   // Only a hand-written url can still land here — the axis controls swap
   // instead of colliding.

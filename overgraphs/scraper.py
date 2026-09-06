@@ -51,7 +51,7 @@ DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 QUEUE_LABEL_HINTS = {"comp": ("competitive", "role queue"), "qp": ("quick play", "role queue")}
 INPUT_LABEL_HINTS = {"mnk": ("mouse",), "controller": ("controller",)}
 
-FALLBACK_QUEUES = {"comp": "1", "qp": "0"}
+FALLBACK_QUEUES = {"comp": "2", "qp": "0"}
 FALLBACK_INPUTS = {"mnk": "PC", "controller": "Console"}
 FALLBACK_TIERS = ("All", "Bronze", "Silver", "Gold", "Platinum", "Emerald", "Diamond",
                   "Master", "Grandmaster")
@@ -146,7 +146,7 @@ def fetch_vocabulary() -> Vocabulary:
 def reconcile_with_constants(vocab: Vocabulary) -> list[str]:
     notes = []
     for label, seen, known in (
-        ("tier", {t.lower() for t in vocab.tiers}, set(constants.RANK_DISPLAY)),
+        ("tier", {t.lower() for t in vocab.tiers}, set(constants.TIER_DISPLAY)),
         ("region", {r.lower() for r in vocab.regions}, set(constants.REGION_DISPLAY)),
     ):
         for extra in sorted(seen - known):
@@ -167,8 +167,13 @@ def snapshot_path(date: str) -> Path:
 
 
 def relative(path: Path) -> str:
-    # every path in index.json is relative to data/, so nothing downstream builds one
-    return path.relative_to(DATA_DIR).as_posix()
+    # every path in index.json is relative to data/, so nothing downstream builds one.
+    # --out can point anywhere, and that is only ever printed, so fall back to the
+    # path as given rather than taking the whole run down on the success message.
+    try:
+        return path.relative_to(DATA_DIR).as_posix()
+    except ValueError:
+        return str(path)
 
 
 def today_utc() -> str:
@@ -496,12 +501,21 @@ def fetch_rates(
         params["map"] = map_slug
 
     path = cache_path(vocab.patch, queue, input_method, map_slug, tier, region)
-    if use_cache and path.exists():
+    if use_cache and not path.exists():
+        raise RuntimeError(
+            f"--cache given but {relative(path)} does not exist. "
+            f"Re-run without --cache to populate it."
+        )
+    if use_cache:
         cached = json.loads(path.read_text(encoding="utf-8"))
         problem = mismatch(cached, params)
         if problem is None:
             return cached, False
-        print(f"    cached response is for a different query ({problem}); refetching")
+        raise RuntimeError(
+            f"{relative(path)} answers a different query ({problem}).\n"
+            f"The site renumbers these codes, and a stale one can mean quickplay data "
+            f"sitting in a competitive file. Re-run without --cache to refresh it."
+        )
 
     delay = 2.0
     for attempt in range(1, MAX_RETRIES + 1):
@@ -996,7 +1010,9 @@ def main() -> None:
         print(f"Wrote {total} rows in {len(fresh)} combination(s) to "
               f"{path if args.out else relative(path)}")
 
-    if args.out and not args.maps:
+    if args.out:
+        # --out is a debugging escape hatch; the index describes data/, not wherever
+        # this went, so leave it alone for the map path too
         return
 
     index = write_index()

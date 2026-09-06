@@ -302,11 +302,33 @@ export function scatter(container, {
   // hover to find the one they care about.
   if (dimmed) {
     const labels = el("g", { class: "point-labels" }, plot);
-    for (const p of placed.filter((p) => p.on)) {
-      const text = el("text", { x: p.cx + 10, y: p.cy + 4,
-                                "text-anchor": p.cx > inner.width - 90 ? "end" : "start" }, labels);
-      if (p.cx > inner.width - 90) text.setAttribute("x", p.cx - 10);
-      text.textContent = p.row.hero_name;
+    const entries = placed.filter((p) => p.on).map((p) => ({
+      row: p.row, px: p.cx, py: p.cy, ly: p.cy,
+      side: p.cx > inner.width - 90 ? "end" : "start",
+    }));
+
+    // Two labels only fight for space when they land close together, so the
+    // gap check is skipped for labels whose points are far apart in x — two
+    // dots on opposite sides of the chart never need pushing apart.
+    entries.sort((a, b) => a.ly - b.ly);
+    const MIN_GAP = 14;
+    const NEAR_X = 140;
+    for (let i = 1; i < entries.length; i += 1) {
+      const prev = entries[i - 1];
+      const cur = entries[i];
+      if (cur.ly - prev.ly < MIN_GAP && Math.abs(cur.px - prev.px) < NEAR_X) {
+        cur.ly = prev.ly + MIN_GAP;
+      }
+    }
+
+    for (const e of entries) {
+      const lx = e.side === "end" ? e.px - 10 : e.px + 10;
+      // A nudged label still needs to point back at its dot.
+      if (Math.abs(e.ly - e.py) > 0.5) {
+        el("line", { x1: e.px, y1: e.py, x2: lx, y2: e.ly, class: "leader" }, labels);
+      }
+      const text = el("text", { x: lx, y: e.ly + 4, "text-anchor": e.side }, labels);
+      text.textContent = e.row.hero_name;
     }
   }
 

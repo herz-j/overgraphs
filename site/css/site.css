@@ -123,7 +123,7 @@ select {
 select:hover:not(:disabled) { border-color: var(--dim); }
 select:disabled { cursor: not-allowed; }
 
-:where(select, button, svg.chart, .hchip, .swap):focus-visible {
+:where(select, button, svg.chart, .hchip, .hero-action, .swap):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -163,15 +163,33 @@ select:disabled { cursor: not-allowed; }
 /* ------------------------------------------------------ hero selector */
 
 .heroes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
   margin-top: 26px;
   padding-top: 16px;
   border-top: 1px solid var(--rule);
 }
-.heroes-caption { width: 100%; margin-bottom: 4px; }
+.heroes-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+.heroes-actions { display: flex; gap: 6px; }
+.hero-action {
+  padding: 4px 10px;
+  background: none;
+  border: 1px dashed var(--line);
+  border-radius: 20px;
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-size: 12px;
+  cursor: pointer;
+}
+.hero-action:hover:not(:disabled) { color: var(--ink); border-color: var(--dim); }
+.hero-action:disabled { opacity: 0.35; cursor: not-allowed; }
 
+.hero-list { display: flex; flex-wrap: wrap; gap: 6px; }
 /* Fifty-odd outlined pills would read as noise, so an unfollowed hero is a
    quiet filled chip and the outline is what selection adds. */
 .hchip {
@@ -191,11 +209,9 @@ select:disabled { cursor: not-allowed; }
 }
 /* the dot always carries the role; the label only takes it once followed */
 .hchip i { width: 7px; height: 7px; border-radius: 50%; flex: none; opacity: 0.4; }
-.hchip:hover:not(:disabled) { color: var(--dim); border-color: var(--line); }
+.hchip:hover { color: var(--dim); border-color: var(--line); }
 .hchip[aria-pressed="true"] { background: var(--surface); border-color: currentColor; }
 .hchip[aria-pressed="true"] i { opacity: 1; }
-.hchip:disabled { opacity: 0.4; cursor: not-allowed; }
-.hchip-clear { border-style: dashed; border-color: var(--line); }
 
 /* ------------------------------------------------------------ chart */
 
