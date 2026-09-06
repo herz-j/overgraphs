@@ -18,10 +18,15 @@ const el = (tag, className, text) => {
 // A value and the thing that holds it, in the order the side reads: the number
 // sits on the outer edge on both sides, so the two big figures bookend the row
 // and the spine stays clear down the middle.
-function side(end, which, subject) {
+function side(end, which, subject, name) {
+  const measure = RATES[name];
   const box = el("div", `ledger-side ledger-${which}`);
-  const value = el("span", "ledger-value", end.value.toFixed(1));
-  value.appendChild(el("i", null, "%"));
+  // The sign is the whole reading of a fear factor, so it goes on the big
+  // figure; the unit is a separate small mark, and a measure with no unit
+  // simply gets no mark rather than a stray %.
+  const sign = measure.signed && end.value > 0 ? "+" : "";
+  const value = el("span", "ledger-value", `${sign}${end.value.toFixed(1)}`);
+  if (measure.unit) value.appendChild(el("i", null, measure.unit));
   box.append(...(which === "low" ? [value, subject] : [subject, value]));
   return box;
 }
@@ -92,9 +97,9 @@ export function ledger(host, { rows, heroes, display, title, subtitle, note }) {
       : sliceSubject(end.slice, display);
 
     line.append(
-      side(row.low, "low", subject(row.low)),
+      side(row.low, "low", subject(row.low), row.rate),
       el("div", "ledger-rate", RATES[row.rate].solid),
-      side(row.high, "high", subject(row.high)),
+      side(row.high, "high", subject(row.high), row.rate),
     );
   }
 

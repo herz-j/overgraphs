@@ -24,26 +24,33 @@ def hero_rank_curve(
     data = input.copy()
 
     data = analyse.shape_data(data, queue=queue, input_method=input_method, region=region, hero_id=hero_id)
-    if rate == 'presence': data = analyse.add_presence_column(data)
     data = analyse.add_roles_column(data)
 
     fig, ax = plt.subplots()
     ax.plot(data.tier, data[rate])
 
-    return fig
-
 def scatter(
         input:pd.DataFrame, x_rate: str, y_rate:str, queue:str, input_method: str, region: str, tier: str
     ):
 
-    data = input.copy()
-
-    data = analyse.shape_data(data, queue=queue, input_method=input_method, region=region, tier=tier)
-    if x_rate == 'presence' or y_rate == 'presence': data = analyse.add_presence_column(data)
+    data = analyse.shape_data(input, queue=queue, input_method=input_method, region=region, tier=tier)
 
     fig, ax = plt.subplots()
     ax.scatter(data[x_rate], data[y_rate])
-    return fig
+
+def bar(
+        input: pd.DataFrame,
+        rate: str,
+        queue: str,
+        input_method: str,
+        region: str,
+        tier: str
+    ):
+
+    data = analyse.shape_data(input,queue=queue, input_method=input_method, region=region, tier=tier)
+
+    fig, ax = plt.subplots()
+    ax.bar(x=data['hero_id'], height=rate)
 
 def overview(
         input: pd.DataFrame,
@@ -54,8 +61,8 @@ def overview(
     ) -> pd.DataFrame: 
 
     input = analyse.shape_data(input, queue=queue, input_method=input_method, region=region, tier=tier)
+    input = analyse.add_fear_factor_column(input)
     input = input.drop(columns=['queue', 'input_method', 'tier', 'region'])
-    input = analyse.add_presence_column(input)    
 
     output = pd.DataFrame()
 
@@ -67,8 +74,10 @@ def overview(
     if queue == 'comp':
         output['max_banrate'] = input.loc[input['banrate'].idxmax()]
         output['min_banrate'] = input.loc[input['banrate'].idxmin()]
-        output['max_presence'] = input.loc[input['presence'].idxmax()]
-        output['min_presence'] = input.loc[input['presence'].idxmin()]
+        output['max_fear_factor'] = input.loc[input['fear_factor'].idxmax()]
+        output['min_fear_factor'] = input.loc[input['fear_factor'].idxmin()]
+        #output['max_presence'] = input.loc[input['presence'].idxmax()]
+        #output['min_presence'] = input.loc[input['presence'].idxmin()]
 
     return output
 
@@ -78,10 +87,7 @@ def hero_overview(
     ) -> pd.DataFrame:
 
     input = analyse.shape_data(input, hero_id=hero_id)
-    input = analyse.add_presence_column(input)
     input = input.drop(columns='hero_id')
-
-    comp = analyse.shape_data(input, queue='comp')
 
     output = pd.DataFrame()
 
@@ -89,10 +95,14 @@ def hero_overview(
     output['min_winrate'] = input.loc[input['winrate'].idxmin()]
     output['max_pickrate'] = input.loc[input['pickrate'].idxmax()]
     output['min_pickrate'] = input.loc[input['pickrate'].idxmin()]
+
+    data = analyse.shape_data(input, queue='comp')
     
-    output['max_banrate'] = comp.loc[comp['banrate'].idxmax()]
-    output['min_banrate'] = comp.loc[comp['banrate'].idxmin()]
-    output['max_presence'] = comp.loc[comp['presence'].idxmax()]
-    output['min_presence'] = comp.loc[comp['presence'].idxmin()]
+    output['max_banrate'] = data.loc[data['banrate'].idxmax()]
+    output['min_banrate'] = data.loc[data['banrate'].idxmin()]
+    output['max_fear_factor'] = data.loc[data['fear_factor'].idxmax()]
+    output['min_fear_factor'] = data.loc[data['fear_factor'].idxmin()]
+    #output['max_presence'] = comp.loc[comp['presence'].idxmax()]
+    #output['min_presence'] = comp.loc[comp['presence'].idxmin()]
 
     return output

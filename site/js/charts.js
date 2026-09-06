@@ -6,7 +6,7 @@
 // solid hairline one step off the background, and no value is reachable only
 // by hovering (the table below the chart always has it too).
 
-import { RATES, rate } from "./data.js";
+import { RATES, rate, format, axisLabel } from "./data.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const ROLE_MARK = { tank: "circle", damage: "triangle", support: "square" };
@@ -209,8 +209,6 @@ function mark(parent, shape, cx, cy, r, colour, extra = {}) {
   return el("circle", { cx, cy, r, ...attrs }, parent);
 }
 
-const fmt = (v) => (v === null || v === undefined ? "—" : `${v.toFixed(1)}%`);
-
 // The mean across the heroes currently on the chart — not across the whole
 // dataset, so it moves with the filters and always describes what is drawn.
 function average(rows, name) {
@@ -219,15 +217,19 @@ function average(rows, name) {
   return known.reduce((a, b) => a + b, 0) / known.length;
 }
 
-// A win rate has a fixed baseline that means something on its own: 50% is an
-// even match. No other rate does — there is no natural "normal" pick rate — so
-// for those the reference is the average of the heroes on show, drawn dotted
-// to say it is computed from this chart rather than given.
+// Some measures have a baseline that means something on its own: 50% win rate
+// is an even match, and 0 fear factor is a hero banned exactly as much as
+// their winning warrants. Where there is no natural "normal" — there is no
+// normal pick rate — the reference is instead the average of the heroes on
+// show, drawn dotted to say it is computed from this chart rather than given.
 function reference(rows, name) {
-  if (name === "winrate") return { value: 50, label: "even", kind: "baseline" };
+  const measure = RATES[name];
+  if (measure.baseline !== undefined) {
+    return { value: measure.baseline, label: measure.baselineLabel, kind: "baseline" };
+  }
   const value = average(rows, name);
   if (value === null) return null;
-  return { value, label: `average ${fmt(value)}`, kind: "average" };
+  return { value, label: `average ${format(value, name)}`, kind: "average" };
 }
 
 
@@ -237,7 +239,7 @@ function tipRows(row, names) {
   return names
     .map((name) => ({ name, value: rate(row, name) }))
     .filter((r) => r.value !== null)
-    .map((r) => ({ label: RATES[r.name].label, value: fmt(r.value) }));
+    .map((r) => ({ label: RATES[r.name].label, value: format(r.value, r.name) }));
 }
 
 // ---------------------------------------------------------------- scatter
@@ -258,7 +260,7 @@ export function scatter(container, {
 
   gridAndAxes(plot, inner, {
     xTicks: niceTicks(x0, x1), yTicks: niceTicks(y0, y1), xScale, yScale,
-    xLabel: `${RATES[x].label} (%)`, yLabel: `${RATES[y].label} (%)`,
+    xLabel: axisLabel(x), yLabel: axisLabel(y),
   });
 
   // Both axes carry a rate, so both get a reference line. Together they cut the
@@ -405,7 +407,7 @@ export function scatter(container, {
 export function curve(container, {
   rows, y, tiers, display, title, subtitle, selected, onPick,
 }) {
-  const margin = { top: 8, right: 96, bottom: 62, left: 68 };
+  const margin = { top: 8, right: 124, bottom: 62, left: 68 };
   const width = 900;
   const height = 480;
   const { svg, plot, inner } = frame(container, { width, height, margin, title, subtitle });
@@ -424,7 +426,7 @@ export function curve(container, {
 
   gridAndAxes(plot, inner, {
     xTicks: tiers.map((_, i) => i), yTicks: niceTicks(y0, y1), xScale, yScale,
-    xLabel: "Rank", yLabel: `${RATES[y].label} (%)`,
+    xLabel: "Rank", yLabel: axisLabel(y),
     xFormat: (i) => display.tier[tiers[i]],
   });
 
@@ -523,7 +525,7 @@ export function curve(container, {
       .filter((hero) => byHero.has(hero))
       .map((hero) => byHero.get(hero).find((r) => r.tier === tiers[i]))
       .filter(Boolean)
-      .map((row) => ({ label: row.hero_name, value: fmt(rate(row, y)),
+      .map((row) => ({ label: row.hero_name, value: format(rate(row, y), y),
                        colour: roleColour(row.role) }));
     const box = svg.getBoundingClientRect();
     const scale = box.width / width;

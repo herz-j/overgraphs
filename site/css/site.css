@@ -506,13 +506,10 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
   text-transform: uppercase;
   margin-bottom: 12px;
 }
-/* The section runs the full width, but the notes sit in columns rather than in
-   one very long line — measure is what makes prose readable, not width. The
-   columns collapse to one as the page narrows. */
+/* One column, running the full page width. */
 .notes ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-  gap: 14px 44px;
+  gap: 14px;
   margin: 0;
   padding: 0;
   list-style: none;

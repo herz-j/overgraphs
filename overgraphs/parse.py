@@ -7,8 +7,8 @@ import pandas as pd
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 
-# fetches the path of the most recent snapshot if None is passed. If a specific date is passed, checks to make sure that it exists before returning it.
 def resolve_snapshot(date:str | None) -> Path:
+    """Fetches the path of the most recent snapshot if None is passed. If a specific date is passed, checks to make sure that it exists before returning it."""
 
     with open(DATA_DIR / "index.json") as f:
         index = json.load(f)

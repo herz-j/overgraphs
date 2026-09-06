@@ -11,7 +11,7 @@ const VIEWS = {
   overview: { label: "Overview" },
   hero:     { label: "Hero Overview" },
   scatter:  { label: "Scatter", blurb: "Two rates against each other, one mark per hero." },
-  curve:    { label: "Rank curve", blurb: "One rate across the eight competitive ranks." },
+  curve:    { label: "Rank curve", blurb: "One measure across the eight competitive ranks." },
 };
 
 // The two ledger tabs read a precomputed answer rather than the row table.
@@ -112,7 +112,7 @@ function renderControls() {
   row.replaceChildren();
   const { display } = data.vocab;
   const ranked = hasRanks(state.queue);
-  const rates = availableRates(state.queue);
+  const rates = availableRates(state.queue, state.view);
   const isScatter = state.view === "scatter";
 
   // Hero Overview scans every slice there is, so the only thing left to choose
@@ -349,7 +349,7 @@ function renderLedger(host) {
     ...shared,
     rows: data.overview.heroes[state.hero],
     title: data.heroes[state.hero]?.hero_name ?? state.hero,
-    note: "banrate and presence only exist in ranked queue",
+    note: "banrate and fear factor only exist in ranked queue",
   });
 }
 
@@ -426,7 +426,12 @@ function reconcile() {
   // The curve has no role control, so it must not carry a role filter — a
   // filter with nothing on screen to reveal or undo it is the worst of both.
   if (state.view === "curve") state.roles = new Set();
-  const rates = availableRates(state.queue);
+  // View-aware: fear factor is a rank gap rather than a percentage, and the
+  // scatter's two axes are the one place it would mislead — plotted against a
+  // rate it is built from, it mostly redraws the win/ban scatter rotated. So
+  // it lives on the curve only, and a hand-written url asking for it on an
+  // axis lands back on a rate here.
+  const rates = availableRates(state.queue, state.view);
   if (!rates.includes(state.x)) state.x = "pickrate";
   if (!rates.includes(state.y)) state.y = "winrate";
   // Filtering by role unfollows the heroes it excludes, rather than keeping

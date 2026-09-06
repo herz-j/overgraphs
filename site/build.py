@@ -65,10 +65,10 @@ def rates() -> dict:
     """The table the page reads, shaped by overgraphs/analyse.py.
 
     Everything derived is worked out here, in pandas, by the same functions the
-    matplotlib charts use — averaging the regions, and adding presence. The
-    browser only *selects* rows; it does no arithmetic of its own. So there is
-    one implementation of "average the three regions" in this project, not a
-    Python one and a JavaScript one that have to be kept in step.
+    matplotlib charts use — averaging the regions. The browser only *selects*
+    rows; it does no arithmetic of its own. So there is one implementation of
+    "average the three regions" in this project, not a Python one and a
+    JavaScript one that have to be kept in step.
     """
     snapshot = parse.read_snapshot()
     frame = parse.parse_snapshot(snapshot)
@@ -78,7 +78,16 @@ def rates() -> dict:
     combined = pd.concat(
         [frame, analyse.shape_data(frame, region="all")], ignore_index=True
     )
-    combined = analyse.add_presence_column(combined)
+    # presence doesn't currently earn its place on the site — it's almost
+    # always just a repeat of a high pick or ban rate — but it may feed other
+    # calculations later, so this stays commented rather than deleted.
+    # combined = analyse.add_presence_column(combined)
+
+    # Fear factor ranks each slice on its own — the groupby inside
+    # add_fear_factor_column is what makes it safe to hand the whole combined
+    # table rather than one slice at a time. Quickplay comes back null of its
+    # own accord, because it has no ban rates to rank.
+    combined = analyse.add_fear_factor_column(combined)
 
     key = ["queue", "input_method", "region", "tier", "hero_id"]
     if combined.duplicated(key).any():
@@ -97,7 +106,7 @@ def rates() -> dict:
 
 # The order the ledger reads down its spine. Quickplay has no bans, so
 # draw.overview() simply leaves those two out and the page draws two rows.
-LEDGER_RATES = ("winrate", "pickrate", "banrate", "presence")
+LEDGER_RATES = ("winrate", "pickrate", "banrate", "fear_factor")
 
 SLICE_KEYS = ("queue", "input_method", "region", "tier")
 
@@ -105,10 +114,9 @@ SLICE_KEYS = ("queue", "input_method", "region", "tier")
 def _end(cell: pd.Series, rate: str) -> dict:
     """One end of one row: what holds the extreme, and the value.
 
-    Only the rate the row is about — a hero's other three rates are not the
-    question the box is answering. Rounded here because presence is a sum of
-    two one-decimal numbers and floats being floats, it arrives as
-    53.400000000000006.
+    Only the rate the row is about — a hero's other rates are not the question
+    the box is answering. Rounded here because floats being floats, an
+    average-of-regions value can arrive as 53.400000000000006.
     """
     end = {"value": round(float(cell[rate]), 1)}
     if "hero_id" in cell.index:
@@ -189,6 +197,11 @@ def build() -> Path:
     # the region averaging — and handing it rows that already contain
     # region="all" would average the average back in.
     frame = parse.parse_snapshot(parse.read_snapshot())
+    # hero_overview() trims to one hero, and a hero cannot be ranked against
+    # themselves — fear factor only exists relative to the other 52 — so the
+    # column has to be on the frame before it is handed over. draw.overview()
+    # is the other way round: it shapes first, so it adds the column itself.
+    frame = analyse.add_fear_factor_column(frame)
     boxes = overviews(frame, table["heroes"])
     (OUT / "overview.json").write_text(json.dumps(boxes, separators=(",", ":")), "utf-8")
     print(f"  overview.json — {len(boxes['slices'])} slices, "

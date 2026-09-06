@@ -9,12 +9,44 @@
 // The whole shaped table is small enough to fetch once and filter in memory,
 // so changing a dropdown is a re-filter, not a round trip.
 
+// The measures a chart can plot. Three are percentages that speak for
+// themselves; fear factor is a rank gap, so it carries the extra properties
+// that stop the page treating it like the others:
+//
+//   unit      what to put after the number — empty for a measure that is not
+//             a percentage, which is the whole of the "no stray % sign" fix
+//   signed    show a leading + on positives, because the sign is the reading
+//   baseline  a value that means something on its own, so the chart's
+//             reference line is a given rather than an average of what is on
+//             screen. 50% is an even match; 0 fear factor is a hero banned
+//             exactly as much as their winning warrants
+//   needsBans quickplay has no ban phase, so neither of these exist there
+//   curveOnly kept off the scatter axes on purpose — see the note in app.js
 export const RATES = {
-  pickrate: { label: "Pick rate", short: "Pick", solid: "Pickrate" },
-  winrate:  { label: "Win rate",  short: "Win",  solid: "Winrate" },
-  banrate:  { label: "Ban rate",  short: "Ban",  solid: "Banrate" },
-  presence: { label: "Presence",  short: "Presence", solid: "Presence", derived: true },
+  pickrate: { label: "Pick rate", short: "Pick", solid: "Pickrate", unit: "%" },
+  winrate:  { label: "Win rate",  short: "Win",  solid: "Winrate",  unit: "%",
+              baseline: 50, baselineLabel: "even" },
+  banrate:  { label: "Ban rate",  short: "Ban",  solid: "Banrate",  unit: "%",
+              needsBans: true },
+  fear_factor: {
+    label: "Fear factor", short: "Fear", solid: "Fear factor", unit: "",
+    signed: true, needsBans: true, curveOnly: true,
+    baseline: 0, baselineLabel: "",
+  },
 };
+
+// Every number the page prints goes through here, so a measure that is not a
+// percentage cannot pick up a % on its way to the screen.
+export function format(value, name) {
+  if (value === null || value === undefined) return "\u2014";
+  const measure = RATES[name];
+  const sign = measure.signed && value > 0 ? "+" : "";
+  return `${sign}${value.toFixed(1)}${measure.unit}`;
+}
+
+// "Win rate (%)" but plain "Fear factor" — an axis only names a unit it has.
+export const axisLabel = (name) =>
+  RATES[name].unit ? `${RATES[name].label} (${RATES[name].unit})` : RATES[name].label;
 
 async function json(url) {
   const response = await fetch(url);
@@ -78,9 +110,15 @@ export function rate(row, name) {
 export const hasBans = (queue) => queue !== "qp";
 export const hasRanks = (queue) => queue !== "qp";
 
-export function availableRates(queue) {
-  return Object.keys(RATES).filter((r) =>
-    hasBans(queue) || (r !== "banrate" && r !== "presence"));
+// Which measures a given tab can offer. Two independent reasons to leave one
+// out, and both are properties of the measure rather than a list kept here.
+export function availableRates(queue, view = "scatter") {
+  return Object.keys(RATES).filter((name) => {
+    const measure = RATES[name];
+    if (measure.needsBans && !hasBans(queue)) return false;
+    if (measure.curveOnly && view !== "curve") return false;
+    return true;
+  });
 }
 
 // Competitive order, from constants.py. Sorting these as strings would give

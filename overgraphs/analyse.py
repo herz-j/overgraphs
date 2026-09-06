@@ -35,6 +35,16 @@ def add_presence_column(data:pd.DataFrame) -> pd.DataFrame:
     data['presence'] = data['pickrate'] + data['banrate']
     return data
 
+def add_availability_adjusted_pickrate_column(data: pd.DataFrame) -> pd.DataFrame:
+    data['AAPR'] = ( (data['pickrate'] / (100 - data['banrate'])) * 100 ).round(1)
+    return data
+
+def add_fear_factor_column(data: pd.DataFrame) -> pd.DataFrame:
+    keys = ['queue', 'input_method', 'region', 'tier']
+    ranks = data.groupby(keys)[['winrate', 'banrate']].rank(ascending=True)
+    data['fear_factor'] = ranks['banrate'] - ranks['winrate']
+    return data
+
 def add_roles_column(data: pd.DataFrame) -> pd.DataFrame:
     snapshot = parse.read_snapshot()
     heroes = list( snapshot['heroes'].keys() )
