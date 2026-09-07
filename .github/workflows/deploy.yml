@@ -58,5 +58,11 @@ jobs:
       - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v3
         with:
+          # The action still defaults to wrangler 3, which predates
+          # assets-only Workers and rejects wrangler.jsonc for having no
+          # `main` script. Latest 4.x rather than an exact pin: majors are
+          # where the breaking changes are, and nothing here should need a
+          # manual version bump to keep working.
+          wranglerVersion: "4"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
