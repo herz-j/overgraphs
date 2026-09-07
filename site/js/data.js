@@ -22,7 +22,11 @@
 //             screen. 50% is an even match; 0 fear factor is a hero banned
 //             exactly as much as their winning warrants
 //   needsBans quickplay has no ban phase, so neither of these exist there
-//   curveOnly kept off the scatter axes on purpose — see the note in app.js
+//   offScatterAxes  kept off the scatter's two axes on purpose — see the note
+//             in app.js. It is a fact about plotting a measure against another
+//             rate, not about the measure itself, so it names the scatter
+//             rather than listing the tabs that survive it: a new tab that is
+//             not the scatter gets fear factor without editing this line.
 export const RATES = {
   pickrate: { label: "Pick rate", short: "Pick", solid: "Pickrate", unit: "%" },
   winrate:  { label: "Win rate",  short: "Win",  solid: "Winrate",  unit: "%",
@@ -31,7 +35,7 @@ export const RATES = {
               needsBans: true },
   fear_factor: {
     label: "Fear factor", short: "Fear", solid: "Fear factor", unit: "%",
-    signed: true, needsBans: true, curveOnly: true,
+    signed: true, needsBans: true, offScatterAxes: true,
     baseline: 0, baselineLabel: "",
   },
 };
@@ -118,7 +122,7 @@ export function availableRates(queue, view = "scatter") {
   return Object.keys(RATES).filter((name) => {
     const measure = RATES[name];
     if (measure.needsBans && !hasBans(queue)) return false;
-    if (measure.curveOnly && view !== "curve") return false;
+    if (measure.offScatterAxes && view === "scatter") return false;
     return true;
   });
 }

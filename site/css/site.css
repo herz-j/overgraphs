@@ -76,7 +76,10 @@ a:hover { text-decoration-color: var(--ink); }
 
 /* ------------------------------------------------------------ tabs */
 
-.tabs { display: flex; gap: 2px; margin: 24px 0 0; }
+/* Wraps, because five tabs is one more than a narrow phone fits on a line —
+   and the row is the only navigation on the page, so a tab that runs off the
+   edge is a view nobody can reach. */
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; margin: 24px 0 0; }
 
 /* Tabs take the eyebrow styling but not its size: they are the one navigation
    on the page, so they have to be readable as a control rather than as a
@@ -415,6 +418,39 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 
 .empty { fill: var(--muted); font-size: 14px; font-family: var(--font-display); }
 
+/* ------------------------------------------------------------ bars */
+
+/* One row per hero: name, bar, figure. The row is the unit — the three parts
+   are one answer — so hover and click take the whole band rather than the bar
+   in the middle of it. */
+
+.bar-hit { fill: transparent; cursor: pointer; }
+.row-band { fill: var(--raised); opacity: 0; }
+.bar-row:hover .row-band { opacity: 1; }
+
+.bar-name {
+  font-family: var(--font-display);
+  font-size: 12.5px;
+  font-weight: 500;
+  fill: var(--dim);
+}
+.bar-row:hover .bar-name { fill: var(--ink); }
+
+.bar-value {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--muted);
+}
+.bar-row:hover .bar-value { fill: var(--ink); }
+
+/* Unlike a scatter mark, a bar never overlaps another one, so it needs no ring
+   in the background colour to stay readable — and it stays out of the pointer's
+   way for the same reason the marks do: the band above it is the hit target. */
+.bar { pointer-events: none; }
+
+.row-focus { fill: none; stroke: var(--ink); stroke-width: 1.5; pointer-events: none; }
+
 /* ------------------------------------------------------------ ledger */
 
 /* Lowest left, highest right, the rate down the spine. The two figures sit on
@@ -562,21 +598,6 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
   .ledger-high .ledger-value { order: -1; }
 }
 
-/* ------------------------------------------------------------ legend */
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  margin: 16px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13px;
-  color: var(--dim);
-}
-.legend li { display: flex; align-items: center; gap: 7px; }
-.swatch { width: 12px; height: 12px; flex: none; }
-
 .count {
   margin: 20px 0 0;
   font-family: var(--font-mono);
@@ -683,6 +704,85 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
   .masthead-meta { gap: 20px; }
   select { min-width: 0; width: 100%; }
   .field { flex: 1 1 140px; }
+}
+
+/* ------------------------------------------------------------ export */
+
+/* The button sits in the graph-controls panel with the two switches, so it
+   borrows the hero-list action button rather than inventing a third kind. The
+   only difference is that it is an action with a consequence outside the page,
+   which the solid border says and a dashed one would not. */
+.export-action {
+  /* The row is a column, so without this the button stretches the width of the
+     panel — the two switches above it get the same effect from `width:
+     fit-content` on the label they sit in. */
+  align-self: flex-start;
+  border-style: solid;
+  padding: 7px 14px;
+}
+.export-action:disabled { opacity: 0.5; cursor: progress; }
+
+/* Everything below here is never seen on the page. It styles the copy of the
+   card that export.js puts inside an <svg>, which is then drawn as a PNG — so
+   these rules are the layout of the image, and the reason they live in this
+   file rather than in the JavaScript is that the image and the page have to
+   keep reading their colours and type from the same place.
+
+   No `body` around it: the export is a fragment, so the handful of rules the
+   page gets from `body` have to be restated on the frame itself. */
+.export-frame {
+  box-sizing: border-box;
+  padding: 56px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+/* The title block on the left, the wordmark opposite it — opposite the title
+   itself, which is what `baseline` buys over `flex-start` or `flex-end`. A
+   flex item's baseline is its first line's, so the wordmark lands on the same
+   line as the title however many lines the subtitle underneath runs to. */
+.export-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 28px;
+}
+.export-head .chart-head { margin-bottom: 0; }
+
+/* The same wordmark as the masthead, at the size a corner mark wants. It is
+   the only thing in the image that is not about the data, so it is set in the
+   dim ink rather than the full one — present, not shouting. */
+.export-mark {
+  margin: 0;
+  flex: 0 0 auto;
+  font-family: var(--font-title);
+  font-weight: 900;
+  font-size: 20px;
+  letter-spacing: -0.005em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+/* The chart scrolls sideways on a narrow screen. An image cannot be scrolled,
+   so in the export the box is simply the size of what is in it. */
+.export-body .chart-scroll { overflow: visible; }
+
+.export-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 32px;
+  margin-top: 28px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

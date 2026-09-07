@@ -3,16 +3,20 @@
 // table can never be showing different slices.
 
 import { load, shape, rate, RATES, availableRates, hasRanks, tierOrder } from "./data.js";
-import { scatter, curve, clearTip, roleGlyph } from "./charts.js";
+import { bars, scatter, curve, clearTip, roleGlyph } from "./charts.js";
 import { ledger } from "./ledger.js";
+import { exportImage, COPY as EXPORT } from "./export.js";
 
 // Order here is tab order, and the first one is where the site opens.
 const VIEWS = {
   overview: { label: "Overview" },
   hero:     { label: "Hero Overview" },
+  bars:     { label: "Bar" },  
   scatter:  { label: "Scatter", blurb: "Two rates against each other, one mark per hero." },
   curve:    { label: "Rank curve", blurb: "One measure across the eight competitive ranks." },
 };
+
+const barTitle = (label) => `${label}`;
 
 // The two ledger tabs read a precomputed answer rather than the row table.
 const isLedger = (view) => view === "overview" || view === "hero";
@@ -123,6 +127,10 @@ function renderControls() {
   const ranked = hasRanks(state.queue);
   const rates = availableRates(state.queue, state.view);
   const isScatter = state.view === "scatter";
+  // The rank curve is the one view that leaves these two out rather than
+  // showing them dead: it is competitive-only (quickplay publishes no rank
+  // breakdown), and the rank is its x-axis rather than something to pick.
+  const scoped = state.view !== "curve";
 
   // Hero Overview scans every slice there is, so the only thing left to choose
   // is whose numbers to look at.
@@ -150,10 +158,7 @@ function renderControls() {
     return;
   }
 
-  // The rank curve leaves two controls out rather than showing them dead: it
-  // is competitive-only (quickplay publishes no rank breakdown), and the rank
-  // is its x-axis rather than something to pick.
-  if (isScatter) {
+  if (scoped) {
     row.appendChild(select("Queue", options(data.vocab.queues, display.queue), state.queue,
       (v) => update({ queue: v })));
   }
@@ -164,7 +169,7 @@ function renderControls() {
   row.appendChild(select("Region", options([...data.vocab.regions, "all"], display.region),
     state.region, (v) => update({ region: v })));
 
-  if (isScatter) {
+  if (scoped) {
     row.appendChild(select("Rank", options(ranked ? tierOrder(data.vocab) : ["all"], display.tier),
       state.tier, (v) => update({ tier: v }),
       { disabled: !ranked, note: ranked ? "" : "quickplay has no ranks" }));
@@ -181,7 +186,7 @@ function renderControls() {
       (v) => update({ y: v })));
   }
 
-  // Both charts get the same control. On the curve nothing but the chosen
+  // Every chart gets the same control. On the curve nothing but the chosen
   // heroes is drawn, so the filter is really about the list underneath —
   // narrowing it to one role is how you find a hero to follow without reading
   // fifty names.
@@ -385,17 +390,37 @@ function renderOptions() {
   const body = panel.appendChild(document.createElement("div"));
   body.className = "options-body";
 
-  // Both switches only bite while a role filter is on: with all roles showing,
-  // the filtered set and the whole slice are the same heroes. Rather than go
-  // dead without saying why, they dim and give the reason, the way the Rank
-  // select does under quickplay.
+  // The two ledger tabs have no axes to hold still and no average to hold with
+  // them, so on those the panel is the export row and nothing else. It still
+  // appears, because the export is the one control every tab has.
+  if (!isLedger(state.view)) normaliseToggles(body);
+  body.appendChild(exportRow());
+}
+
+function normaliseToggles(body) {
+  // A switch that cannot change the picture dims and gives the reason, the way
+  // the Rank select does under quickplay. What makes each one inert is
+  // different, though, so they are two questions rather than one.
+  //
+  // The average is never taken over the heroes you are following — on every
+  // chart it is the slice's average, so that "average" keeps meaning the field
+  // rather than your own picks. A role filter is the only thing that narrows
+  // it.
   const filtered = state.role !== "all";
+
+  // The axis is a different matter: the bar chart is scaled to the bars it
+  // draws, and following heroes is what decides those. So there the switch has
+  // something to hold still even with all roles showing. The scatter draws
+  // every hero whatever is followed, and the curve already scales from the
+  // whole slice, so on those two the role filter is still the whole story.
+  const narrowed = filtered
+    || (state.view === "bars" && state.selected.size > 0);
 
   toggle(body, {
     on: state.normalise,
     label: "Normalise axes",
-    note: filtered ? "" : "all roles selected",
-    description: "Keeps the 'all roles' axis values when other role filters are applied",
+    note: narrowed ? "" : "",
+    description: "Keeps the axes constant when filters are applied",
     onChange: (v) => update({ normalise: v }),
   });
 
@@ -410,11 +435,65 @@ function renderOptions() {
     on: state.normaliseAverage,
     label: "Normalise averages",
     note: averaged
-      ? (filtered ? "" : "all roles selected")
+      ? (filtered ? "" : "")
       : "no average on this graph",
-    description: "Keeps the 'all roles' average lines when other role filters are applied",
+    description: "Keeps the average lines constant when filters are applied",
     onChange: (v) => update({ normaliseAverage: v }),
   });
+}
+
+// -------------------------------------------------------------- export
+
+// The chart, as a PNG to post. It reads the card rather than the state, so
+// whatever is on screen is what comes out — including the heroes being
+// followed and the labels that come with them.
+//
+// The button is the only thing here that knows anything: export.js is handed
+// the card and told what to call the file, and nothing about the shape of the
+// image is decided in this file.
+function exportRow() {
+  const row = document.createElement("div");
+  row.className = "toggle-row";
+
+  const button = row.appendChild(document.createElement("button"));
+  button.type = "button";
+  button.className = "hero-action export-action";
+  button.textContent = EXPORT.button;
+
+  const blurb = row.appendChild(document.createElement("p"));
+  blurb.className = "options-note";
+  blurb.textContent = EXPORT.note;
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = EXPORT.working;
+    try {
+      await exportImage($("#chart"), { meta: data.meta, name: exportName() });
+      button.textContent = EXPORT.button;
+    } catch (error) {
+      // Left saying so rather than reverting: a click that produced no file and
+      // no explanation reads as a broken button.
+      console.error(error);
+      button.textContent = EXPORT.failed;
+    } finally {
+      button.disabled = false;
+    }
+  });
+
+  return row;
+}
+
+const slug = (text) =>
+  text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// Named after what it is a picture of, so a folder of these is readable. The
+// snapshot date rather than today: rates drift within a patch, so the date the
+// numbers were fetched is the one that identifies them.
+function exportName() {
+  const what = state.view === "hero"
+    ? `${state.view} ${data.heroes[state.hero]?.hero_name ?? state.hero}`
+    : `${state.view} ${slice()}`;
+  return `overgraphs-${slug(what)}-${data.meta.date}.png`;
 }
 
 // A checkbox, its name, and the paragraph saying why you would want it. The
@@ -516,18 +595,25 @@ function render() {
   // The ledger tabs have no chart, no marks to follow and no hero list under
   // them — the hero list is a chart control, and there is no chart.
   $("#heroes").hidden = isLedger(state.view);
-  $("#options").hidden = isLedger(state.view);
   if (isLedger(state.view)) {
     renderLedger(host);
+    renderOptions();
     toHash();
     return;
   }
 
   const rows = currentRows();
-  // The two switches want the same wider set, so it is worked out once. Only
-  // worth working out at all when it would differ: with no role filter on, the
-  // whole slice *is* what is drawn.
-  const whole = (state.normalise || state.normaliseAverage) && state.role !== "all"
+  // The two switches want the same wider set, so it is worked out once.
+  //
+  // This used to skip the work whenever no role filter was on, because back
+  // then the role filter was the only thing that could narrow a chart — with
+  // all roles showing, the whole slice *was* what was drawn. The bar chart
+  // broke that: following heroes trims it to them, so the drawn set can be
+  // narrower than the slice with every role showing. The guard is gone rather
+  // than extended, because the wider set is what the switch means in every
+  // case, and handing a chart a `scaleRows` identical to its `rows` costs one
+  // filter and changes nothing.
+  const whole = state.normalise || state.normaliseAverage
     ? currentRows({ withRole: false })
     : null;
   const shared = {
@@ -535,13 +621,14 @@ function render() {
     scaleRows: state.normalise ? whole : null,
     refRows: state.normaliseAverage ? whole : null,
     display: data.vocab.display,
-    roles: data.vocab.roles.filter((r) => state.role === "all" || r === state.role),
     selected: state.selected,
     onPick: toggleHero,
     subtitle: slice(),
   };
 
-  if (state.view === "scatter") {
+  if (state.view === "bars") {
+    bars(host, { ...shared, y: state.y, title: barTitle(RATES[state.y].label) });
+  } else if (state.view === "scatter") {
     scatter(host, { ...shared, x: state.x, y: state.y,
       title: `${RATES[state.y].label} against ${RATES[state.x].label}` });
   } else {
@@ -565,8 +652,9 @@ function reconcile() {
   }
   // View-aware: the scatter's two axes are the one place fear factor would
   // mislead — plotted against a rate it is built from, it mostly redraws the
-  // win/ban scatter rotated. So it lives on the curve only, and a hand-written
-  // url asking for it on an axis lands back on a rate here.
+  // win/ban scatter rotated. Everywhere it is the only measure on the chart it
+  // is fine, so it is the scatter that leaves it out, and a hand-written url
+  // asking for it on an axis lands back on a rate here.
   const rates = availableRates(state.queue, state.view);
   if (!rates.includes(state.x)) state.x = "pickrate";
   if (!rates.includes(state.y)) state.y = "winrate";

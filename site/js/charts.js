@@ -14,6 +14,17 @@ const ROLE_MARK = { tank: "circle", damage: "triangle", support: "square" };
 // Role is carried by colour AND shape. Blue and green separate well for the
 // two common kinds of colourblindness but not for tritanopia, so shape is the
 // channel that covers the case colour does not.
+//
+// No chart draws its own key. The role filter above every chart is already
+// one — four buttons, each with the mark it filters to, in the colour it
+// filters to, next to the name — and it is on screen whichever chart is
+// showing. A legend underneath would be that same key printed twice.
+//
+// The bar chart is the exception, and for a reason that does not generalise:
+// there, every row is already labelled with the hero's name, so a glyph beside
+// it would be a second reading of a row that identifies itself. On the scatter
+// and the curve a mark is anonymous until you hover it, which is what makes
+// shape carry information there rather than repeat it.
 function el(tag, attrs = {}, parent = null) {
   const node = document.createElementNS(NS, tag);
   for (const [k, v] of Object.entries(attrs)) {
@@ -181,18 +192,6 @@ function gridAndAxes(plot, inner, { xTicks, yTicks, xScale, yScale, xLabel, yLab
   }
 }
 
-function legend(container, entries) {
-  const box = container.appendChild(document.createElement("ul"));
-  box.className = "legend";
-  for (const entry of entries) {
-    const item = box.appendChild(document.createElement("li"));
-    const swatch = el("svg", { viewBox: "0 0 14 14", class: "swatch",
-                               "aria-hidden": "true" }, item);
-    mark(swatch, entry.shape ?? "circle", 7, 7, 5, entry.colour);
-    item.appendChild(document.createTextNode(entry.label));
-  }
-}
-
 // The same three shapes, as a standalone glyph for the parts of the page that
 // are HTML rather than SVG: the role buttons and the overview's hero dots.
 // Drawn here rather than as CSS clip-paths so there is one definition of what a
@@ -258,7 +257,7 @@ function tipRows(row, names) {
 // ---------------------------------------------------------------- scatter
 
 export function scatter(container, {
-  rows, scaleRows, refRows, x, y, roles, display, title, subtitle, selected, onPick,
+  rows, scaleRows, refRows, x, y, display, title, subtitle, selected, onPick,
 }) {
   const margin = { top: 8, right: 20, bottom: 62, left: 68 };
   const width = 900;
@@ -428,10 +427,6 @@ export function scatter(container, {
     highlight(ordered[cursor]);
   });
   svg.addEventListener("blur", () => highlight(null));
-
-  legend(container, roles.map((role) => ({
-    label: display.role[role], colour: roleColour(role), shape: ROLE_MARK[role],
-  })));
 }
 
 // ---------------------------------------------------------------- rank curve
@@ -628,10 +623,209 @@ export function curve(container, {
   svg.addEventListener("blur", () => {
     rule.setAttribute("visibility", "hidden"); hideTip();
   });
+}
 
-  if (ends.length) {
-    legend(container, [...new Set(ends.map((e) => e.row.role))].map((role) => ({
-      label: display.role[role], colour: roleColour(role), shape: ROLE_MARK[role],
-    })));
+// ---------------------------------------------------------------- bars
+
+// One bar per hero, ranked. The other two charts answer "how do the heroes
+// relate"; this one answers "who is highest", which is the question the
+// overview asks about one rate at a time and this asks about all fifty-three.
+//
+// Where a bar starts is the whole design. A share of games — pick rate, ban
+// rate — grows from zero, so zero is the left edge and a bar's length is the
+// number. Win rate and fear factor are read against a value that means
+// something on its own (50% is an even match, 0 fear factor is a hero banned
+// exactly as much as their winning warrants), so those grow out of that line
+// in whichever direction the hero sits: length is the *distance from normal*,
+// and the side is the sign. RATES already records which measures have such a
+// value, so nothing here has to name them.
+//
+// No tooltip, unlike the other two. Every number is printed in its own column
+// down the right, so there is nothing a hover could reveal — the pointer is
+// only there to follow a hero.
+//
+// Following heroes trims the chart to them, the way the curve does, rather
+// than dimming the rest the way the scatter does. The scatter has to keep the
+// unchosen marks: a point is read by its position against the cloud, and
+// deleting the cloud deletes the reading. A bar is read by its length, which
+// means the same thing with one bar on the chart or fifty — so the rest are
+// only in the way, and fifty-three rows is a lot to be in the way of five.
+
+// A bar has to grow from somewhere the reader can see, so the range always
+// contains that origin. Growing from zero it starts *exactly* at zero rather
+// than a padded step below: a gap under the shortest bar puts the whole set on
+// a pedestal and makes small differences look like large ones.
+function barRange(values, base, diverging) {
+  const lo = Math.min(base, ...values);
+  const hi = Math.max(base, ...values);
+  const pad = (hi - lo) * 0.06 || 1;
+  return [diverging ? lo - pad : lo, hi + pad];
+}
+
+export function bars(container, {
+  rows, scaleRows, refRows, y, title, subtitle, selected, onPick,
+}) {
+  const measure = RATES[y];
+  const diverging = measure.baseline !== undefined;
+  const base = measure.baseline ?? 0;
+
+  const ROW = 24;          // one hero's band
+  const BAR = 13;          // the bar inside it
+  const width = 900;
+  // left holds the names, right holds the value column, top and bottom each
+  // hold a row of ticks — see the note on the axis below.
+  const margin = { top: 42, right: 66, bottom: 52, left: 120 };
+
+  // Following nobody is following everybody: with an empty selection the whole
+  // slice is the chart. The fallback to `rows` cannot normally fire — app.js
+  // unfollows heroes a role filter excludes, so a selection always has someone
+  // in the slice — but a chart of nothing is a worse answer than a chart of
+  // everything if that ever stops being true.
+  const picked = selected.size
+    ? rows.filter((r) => selected.has(r.hero_id))
+    : rows;
+  const shown = picked.length ? picked : rows;
+
+  // Ranked, because that is what the chart is for. A hero with no value has no
+  // rank to hold, so they fall to the bottom rather than to either extreme —
+  // and they are still listed, so a missing rate reads as missing rather than
+  // as a hero who quietly vanished.
+  const ordered = [...shown].sort((a, b) => {
+    const left = rate(a, y);
+    const right = rate(b, y);
+    if (left === null || right === null) {
+      if (left === right) return a.hero_name.localeCompare(b.hero_name);
+      return left === null ? 1 : -1;
+    }
+    return right - left;
+  });
+
+  const height = margin.top + ordered.length * ROW + margin.bottom;
+  const { svg, plot, inner } = frame(container, { width, height, margin, title, subtitle });
+
+  // The reference comes first because the axis has to reach it — see below.
+  // It is taken over the whole slice, never over the heroes on the chart: the
+  // average of five heroes somebody hand-picked is a number about the picking,
+  // not about the game. Following five heroes to see where they sit against
+  // the field only works while "the field" keeps meaning the field.
+  const ref = reference(refRows ?? rows, y);
+
+  // What the axis has to fit. Only the bars actually drawn, so five followed
+  // heroes fill the chart instead of huddling under an axis that reaches a
+  // hero who is not on it — a bar means its length whatever else is beside it,
+  // so nothing is misread by the axis closing in. `scaleRows` is app.js
+  // overriding that: the same slice before the role filter, held still on
+  // purpose. Either way the reference is folded in, so the line the bars are
+  // measured against can never fall off the end of the chart.
+  const span = (scaleRows ?? ordered).map((r) => rate(r, y)).filter((v) => v !== null);
+  const [x0, x1] = barRange(ref ? [...span, ref.value] : span, base, diverging);
+  const xScale = (v) => ((v - x0) / (x1 - x0)) * inner.width;
+
+  const ticks = niceTicks(x0, x1);
+  const grid = el("g", { class: "grid" }, plot);
+  for (const t of ticks) {
+    el("line", { x1: xScale(t), x2: xScale(t), y1: 0, y2: inner.height }, grid);
   }
+
+  // The scale is named at both ends. This chart is as tall as the roster, so
+  // by the time the reader is at Zenyatta a single row of ticks at the top is
+  // a screen and a half away, and one at the bottom was never read at all.
+  const axes = el("g", { class: "axis" }, plot);
+  for (const t of ticks) {
+    for (const at of [-14, inner.height + 20]) {
+      const label = el("text", { x: xScale(t), y: at, "text-anchor": "middle" }, axes);
+      label.textContent = t;
+    }
+  }
+  const unit = el("text", { x: inner.width / 2, y: inner.height + 44,
+                            "text-anchor": "middle", class: "axis-title" }, plot);
+  unit.textContent = axisLabel(y);
+
+  // Same rule as the other two charts: a given value where there is one, an
+  // average of the slice where there is not. On a diverging chart this lands
+  // exactly where the bars grow from, which is the point — the line the reader
+  // measures against is drawn, not implied.
+  if (ref && ref.value > x0 && ref.value < x1) {
+    const at = xScale(ref.value);
+    el("line", { x1: at, x2: at, y1: -6, y2: inner.height + 6, class: ref.kind }, plot);
+    if (ref.label) {
+      const note = el("text", { x: at + 6, y: -28, class: "reference-label" }, plot);
+      if (at > inner.width - 90) {
+        note.setAttribute("x", at - 6);
+        note.setAttribute("text-anchor", "end");
+      }
+      note.textContent = ref.label;
+    }
+  }
+
+  const zero = xScale(base);
+  const field = el("g", { class: "bars" }, plot);
+  const placed = [];
+
+  ordered.forEach((row, i) => {
+    const value = rate(row, y);
+    const top = i * ROW;
+    const middle = top + ROW / 2;
+
+    const band = el("g", { class: "bar-row" }, field);
+    // Drawn first, so the bar and the two labels sit on top of it. It reaches
+    // across both margins because the row is the thing being pointed at —
+    // name, bar and figure are one answer, and highlighting only the middle of
+    // it would break them apart.
+    el("rect", { class: "row-band", x: -margin.left, y: top,
+                 width, height: ROW }, band);
+
+    if (value !== null) {
+      const at = xScale(value);
+      el("rect", { class: "bar", x: Math.min(zero, at), y: middle - BAR / 2,
+                   width: Math.abs(at - zero), height: BAR, rx: 1,
+                   fill: roleColour(row.role) }, band);
+    }
+
+    const name = el("text", { class: "bar-name", x: -margin.left, y: middle,
+                              "dominant-baseline": "middle" }, band);
+    name.textContent = row.hero_name;
+
+    // A column of its own rather than a label at the end of each bar: on a
+    // diverging chart the ends are on both sides and at both lengths, so
+    // labels chase the data around and stop lining up. Down a column they are
+    // a table the eye can read straight, and the bars keep their edge clean.
+    //
+    // Right-aligned, which with tabular figures and a fixed decimal place puts
+    // every digit in its own column: 1.2% and 30.5% line up on the point, and
+    // a fear factor's + and - line up too.
+    const figure = el("text", { class: "bar-value", x: inner.width + margin.right - 8,
+                                y: middle, "text-anchor": "end",
+                                "dominant-baseline": "middle" }, band);
+    figure.textContent = format(value, y);
+
+    // The bar is 13px inside a 24px row, so aiming at it would be the awkward
+    // way to follow a hero. The whole band takes the click instead.
+    const hit = el("rect", { class: "bar-hit", x: -margin.left, y: top,
+                             width, height: ROW }, band);
+    hit.addEventListener("click", () => onPick(row.hero_id));
+
+    placed.push({ row, top, band });
+  });
+
+  // Keyboard reaches the rows in the order they are drawn, which is the order
+  // they are ranked.
+  const cue = el("rect", { class: "row-focus", x: -margin.left + 2, y: 0,
+                           width: width - 4, height: ROW, rx: 2,
+                           visibility: "hidden" }, plot);
+  let cursor = -1;
+  svg.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") cursor += 1;
+    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") cursor -= 1;
+    else if ((event.key === "Enter" || event.key === " ") && placed[cursor]) {
+      onPick(placed[cursor].row.hero_id); event.preventDefault(); return;
+    } else return;
+    event.preventDefault();
+    if (!placed.length) return;
+    cursor = (cursor + placed.length) % placed.length;
+    cue.setAttribute("y", placed[cursor].top);
+    cue.setAttribute("visibility", "visible");
+    placed[cursor].band.scrollIntoView({ block: "nearest" });
+  });
+  svg.addEventListener("blur", () => cue.setAttribute("visibility", "hidden"));
 }

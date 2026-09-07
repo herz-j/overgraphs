@@ -49,7 +49,7 @@ def bar(
     data = analyse.shape_data(input,queue=queue, input_method=input_method, region=region, tier=tier)
 
     fig, ax = plt.subplots()
-    ax.bar(x=data['hero_id'], height=rate)
+    ax.bar(x=data['hero_id'], height=data[rate])
 
 def overview(
         input: pd.DataFrame,
