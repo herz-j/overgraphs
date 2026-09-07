@@ -31,7 +31,9 @@ def read_snapshot(date: str | None = None) -> dict:
     return snapshot
 
 def parse_snapshot(snapshot: dict) -> pd.DataFrame:
-    return pd.DataFrame(snapshot['rows'])
+    data = pd.DataFrame(snapshot['rows'])
+    data = analyse.add_roles_column(data, snapshot['heroes'])
+    return data
 
 def fetch_snapshot(date: str | None = None) -> pd.DataFrame:
     """Returns a DataFrame corresponding to the snapshot of the given date, or of the most recent scrape if no date is specified"""

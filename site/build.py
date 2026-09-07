@@ -142,10 +142,14 @@ def ledger(frame: pd.DataFrame) -> list[dict]:
 def overviews(frame: pd.DataFrame, heroes: dict) -> dict:
     """Both overview tabs, worked out in pandas at build time.
 
-    Every slice the controls can reach is precomputed — 80 of them, which is
-    small — so the page looks up an answer rather than working one out. The
-    alternative was a JavaScript argmax over the shipped rows, which would be a
-    second implementation of draw.overview() and free to disagree with it.
+    Every slice the controls can reach is precomputed — so the page looks up an
+    answer rather than working one out. The alternative was a JavaScript argmax
+    over the shipped rows, which would be a second implementation of
+    draw.overview() and free to disagree with it.
+
+    Role is the fifth thing that scopes a slice, and "all" here means no role
+    filter rather than a fourth role — draw.overview() takes None for that, the
+    same way every other shape_data filter does.
     """
     slices = {}
     for queue in constants.QUEUES:
@@ -153,10 +157,12 @@ def overviews(frame: pd.DataFrame, heroes: dict) -> dict:
         for input_method in constants.INPUT_METHODS:
             for region in (*constants.REGIONS, "all"):
                 for tier in tiers:
-                    key = "|".join((queue, input_method, region, tier))
-                    slices[key] = ledger(
-                        draw.overview(frame, queue, input_method, region, tier)
-                    )
+                    for role in ("all", *constants.ROLES):
+                        key = "|".join((queue, input_method, region, tier, role))
+                        slices[key] = ledger(draw.overview(
+                            frame, queue, input_method, region, tier,
+                            None if role == "all" else role,
+                        ))
 
     return {
         "slices": slices,

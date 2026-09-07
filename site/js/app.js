@@ -125,8 +125,8 @@ function renderControls() {
     return;
   }
 
-  // Overview takes the four slice controls and nothing else: it is about every
-  // hero at once, so there is no rate to pick and no role worth filtering to.
+  // Overview takes the four slice controls plus the role, and no rate: it names
+  // every rate down its spine at once, so there is nothing to pick there.
   if (state.view === "overview") {
     row.appendChild(select("Queue", options(data.vocab.queues, display.queue), state.queue,
       (v) => update({ queue: v })));
@@ -137,6 +137,7 @@ function renderControls() {
     row.appendChild(select("Rank", options(ranked ? tierOrder(data.vocab) : ["all"], display.tier),
       state.tier, (v) => update({ tier: v }),
       { disabled: !ranked, note: ranked ? "" : "quickplay has no ranks" }));
+    row.appendChild(roleChips(true));
     return;
   }
 
@@ -174,11 +175,24 @@ function renderControls() {
   // Both charts get the role chips. On the curve nothing but the chosen heroes
   // is drawn, so the filter is really about the list underneath — narrowing it
   // to one role is how you find a hero to follow without reading fifty names.
-  const chips = row.appendChild(document.createElement("div"));
+  row.appendChild(roleChips(false));
+}
+
+// The chips look the same everywhere, but they mean two different things.
+//
+// On the charts they narrow what is drawn, so any combination is a sensible
+// picture and they toggle independently. Overview is single-select: it asks who
+// holds each extreme, and build.py has one precomputed answer per role. "Tanks
+// and supports but not damage" is not a slice that exists — and merging two
+// ledgers in the browser would be a second implementation of draw.overview().
+function roleChips(single) {
+  const { display } = data.vocab;
+  const chips = document.createElement("div");
   chips.className = "field chips";
   const caption = chips.appendChild(document.createElement("span"));
   caption.className = "field-label";
   caption.textContent = "Roles";
+
   const group = chips.appendChild(document.createElement("div"));
   group.className = "chip-row";
   for (const role of data.vocab.roles) {
@@ -187,15 +201,25 @@ function renderControls() {
     chip.className = "chip";
     chip.dataset.role = role;
     chip.textContent = display.role[role];
+    // An empty set means every role, so every chip lights — same reading in
+    // both modes, and the "all" state needs no chip of its own.
     const on = state.roles.size === 0 || state.roles.has(role);
     chip.setAttribute("aria-pressed", String(on));
-    chip.addEventListener("click", () => {
-      const roles = new Set(state.roles.size ? state.roles : data.vocab.roles);
-      roles.has(role) ? roles.delete(role) : roles.add(role);
-      if (roles.size === data.vocab.roles.length || roles.size === 0) roles.clear();
-      update({ roles });
-    });
+    chip.addEventListener("click", () => update({ roles: pickRole(role, single) }));
   }
+  return chips;
+}
+
+// Clicking the only lit role clears back to all, in both modes — a chip is its
+// own undo, and you can never turn everything off and be left with nothing.
+function pickRole(role, single) {
+  if (single) {
+    return state.roles.size === 1 && state.roles.has(role) ? new Set() : new Set([role]);
+  }
+  const roles = new Set(state.roles.size ? state.roles : data.vocab.roles);
+  roles.has(role) ? roles.delete(role) : roles.add(role);
+  if (roles.size === data.vocab.roles.length || roles.size === 0) roles.clear();
+  return roles;
 }
 
 const rateLabels = () =>
@@ -335,7 +359,10 @@ function renderLedger(host) {
   const shared = { heroes: data.heroes, display: data.vocab.display };
 
   if (state.view === "overview") {
-    const key = [state.queue, state.input_method, state.region, state.tier].join("|");
+    // Five parts, in build.py's order. Overview is single-select, so the set
+    // holds either one role or nothing, and nothing is the "all" key.
+    const [role = "all"] = state.roles;
+    const key = [state.queue, state.input_method, state.region, state.tier, role].join("|");
     ledger(host, {
       ...shared,
       rows: data.overview.slices[key],
@@ -373,6 +400,13 @@ function slice() {
   const bits = [display.queue[state.queue], display.input[state.input_method],
                 display.region[state.region]];
   if (state.view !== "curve") bits.push(display.tier[state.tier]);
+  // Only when it is actually narrowing something. The chips say so too, but the
+  // subtitle is what survives a screenshot, and on the overview a role filter
+  // changes which hero holds the extreme — that has to be on the picture.
+  if (state.roles.size) {
+    bits.push(data.vocab.roles.filter((r) => state.roles.has(r))
+      .map((r) => display.role[r]).join(" + "));
+  }
   return bits.join(" · ");
 }
 
@@ -423,14 +457,17 @@ function reconcile() {
     state.tier = "all";
     if (state.view === "curve") state.view = "scatter";
   }
-  // View-aware: fear factor is a rank gap rather than a percentage, and the
-  // scatter's two axes are the one place it would mislead — plotted against a
-  // rate it is built from, it mostly redraws the win/ban scatter rotated. So
-  // it lives on the curve only, and a hand-written url asking for it on an
-  // axis lands back on a rate here.
+  // View-aware: the scatter's two axes are the one place fear factor would
+  // mislead — plotted against a rate it is built from, it mostly redraws the
+  // win/ban scatter rotated. So it lives on the curve only, and a hand-written
+  // url asking for it on an axis lands back on a rate here.
   const rates = availableRates(state.queue, state.view);
   if (!rates.includes(state.x)) state.x = "pickrate";
   if (!rates.includes(state.y)) state.y = "winrate";
+  // Overview holds at most one role, so a two-role filter carried over from the
+  // curve has to land somewhere. Clearing to "all" is the honest answer —
+  // keeping whichever role came first would silently drop the other one.
+  if (state.view === "overview" && state.roles.size > 1) state.roles = new Set();
   // Filtering by role unfollows the heroes it excludes, rather than keeping
   // them followed but invisible. Role is the only control that changes *which*
   // heroes exist — every queue/input/region/rank combination carries all of

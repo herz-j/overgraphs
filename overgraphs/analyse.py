@@ -2,7 +2,7 @@ from overgraphs import constants, parse
 import pandas as pd
 import numpy as np
 
-REGION_ALL_KEY = ['queue', 'input_method', 'tier', 'hero_id']
+REGION_ALL_KEY = ['queue', 'input_method', 'tier', 'hero_id', 'role']
 
 def shape_data(
         input: pd.DataFrame,
@@ -42,13 +42,12 @@ def add_availability_adjusted_pickrate_column(data: pd.DataFrame) -> pd.DataFram
 def add_fear_factor_column(data: pd.DataFrame) -> pd.DataFrame:
     keys = ['queue', 'input_method', 'region', 'tier']
     ranks = data.groupby(keys)[['winrate', 'banrate']].rank(ascending=True)
-    data['fear_factor'] = ranks['banrate'] - ranks['winrate']
+    data['fear_factor'] = (((ranks['banrate'] - ranks['winrate']) / data['hero_id'].nunique()) * 100).round(1)
     return data
 
-def add_roles_column(data: pd.DataFrame) -> pd.DataFrame:
-    snapshot = parse.read_snapshot()
-    heroes = list( snapshot['heroes'].keys() )
-    roles = {h : snapshot['heroes'][h]['role'] for h in heroes}
+def add_roles_column(data: pd.DataFrame, hero_dict: dict) -> pd.DataFrame:
+    heroes = list( hero_dict.keys() )
+    roles = {h : hero_dict[h]['role'] for h in heroes}
     data['role'] = data['hero_id'].map(roles)
     return data
 

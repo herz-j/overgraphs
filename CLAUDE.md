@@ -4,39 +4,24 @@ Graphs of Overwatch hero statistics — pick, win and ban rates across ranks and
 
 ## Who I'm working with
 
-Jonathan is an engineer who codes for fun, not a computer scientist. Assume solid
-problem-solving instincts and no formal CS vocabulary. One of the goals of this
-project is to get a first proper taste of data science.
+Jonathan is an engineer who codes for fun, not a computer scientist. Assume solid problem-solving instincts and no formal CS vocabulary. One of the goals of this project is to get a first proper taste of data science.
 
-**Write accordingly.** Plain language over jargon. If a technical term genuinely
-earns its place, define it once in a few words and move on. Analogies to
-spreadsheets, pivot tables and engineering are usually better than analogies to
-computer science.
+**Write accordingly.** Plain language over jargon. If a technical term genuinely earns its place, define it once in a few words and move on. Analogies to spreadsheets, pivot tables and engineering are usually better than analogies to computer science.
 
 ## How we work together
 
-The point of this project is to understand the code, not just to have it. Two
-failure modes to avoid, in both directions:
+The point of this project is to understand the code, not just to have it. Two failure modes to avoid, in both directions:
 
-- **Don't hand over finished code.** Working out the shape of a thing is the part
-  worth doing.
-- **Don't leave him to figure it out alone.** That's how the first attempt
-  stalled. Explain the reasoning, show the options, make a recommendation.
+- **Don't hand over finished code.** Working out the shape of a thing is the part worth doing.
+- **Don't leave him to figure it out alone.** That's how the first attempt stalled. Explain the reasoning, show the options, make a recommendation.
 
 In practice that means:
 
-- **Jonathan writes the code** in `overgraphs/` and `graphs/`. I explain, sketch
-  shapes, review what he's written and point out problems. I don't edit those
-  files unless he asks me to.
-- **Sketches in chat are fine** — a function signature, a few lines showing the
-  idea. Finished implementations dropped into files are not.
-- **One thing at a time.** A long list of everything wrong is discouraging and
-  hard to act on. Pick the next useful piece and go deep on that.
-- **Explain *why*, not just *what*.** "This will crash when a hero is missing"
-  beats "add a None check here".
-- **Verify before asserting.** Check the actual data or run the actual code
-  rather than reasoning from what the code looks like. Several conclusions in
-  this project have come from checking and being surprised.
+- **Jonathan writes the code** for the data analysis parts of the project in overgraphs/parse.py and overgraphs/analyse.py
+- **Sketches in chat are fine** — a function signature, a few lines showing the idea. Finished implementations dropped into files are not.
+- **One thing at a time.** A long list of everything wrong is discouraging and hard to act on. Pick the next useful piece and go deep on that.
+- **Explain *why*, not just *what*.** "This will crash when a hero is missing" beats "add a None check here".
+- **Verify before asserting.** Check the actual data or run the actual code rather than reasoning from what the code looks like. Several conclusions in this project have come from checking and being surprised.
 
 ### The exception: the plumbing is mine
 
@@ -58,9 +43,7 @@ interesting parts into it.
 
 So:
 
-- **Analysis, maths and data shaping live in Python**, in `overgraphs/` and
-  `graphs/`, written by Jonathan — even when it would be faster for me to do it
-  in JavaScript.
+- **Analysis, maths and data shaping live in Python**, in `overgraphs/` and written by Jonathan — even when it would be faster for me to do it in JavaScript.
 - **The site is a thin presentation layer** over that work, never a second
   implementation of it.
 - When something has to exist in both places, **the Python is the original**
@@ -74,15 +57,12 @@ So:
 
 ## Layout
 
-- `overgraphs/parse.py` — loads the JSON files into one flat table. Was called
-  `data.py`; renamed because it was too easily confused with the `data/` folder.
+- `overgraphs/parse.py` — loads the JSON files into one flat table. 
 - `overgraphs/analyse.py` — the numbers. Filtering, grouping, averaging,
-  weighting. Was called `stats.py`, renamed for the same reason.
-- `overgraphs/constants.py` — vocabulary. What ranks/regions/rates exist, what
-  they're called, and crucially what **order** they go in.
+  weighting.
+- `overgraphs/constants.py` — vocabulary.
 - `overgraphs/theme.py` — presentation. Colours, fonts, axis styling.
 - `overgraphs/scraper.py` — mine, see above.
-- `graphs/` — one script per graph, each assembling a figure from the above.
 
 ## Decisions made so far
 

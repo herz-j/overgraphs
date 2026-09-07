@@ -336,7 +336,12 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 
 .ledger-row { padding: 20px 0; border-bottom: 1px solid var(--rule); }
 
-.ledger-side { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
+/* Centred, not baselined. A shared baseline is the right call for two runs of
+   text at similar sizes, but here a 34px figure sits next to a 14px name or a
+   10px chip: sharing a baseline leaves the small thing hanging off the bottom
+   of the big one, so the figure reads as riding high. Centring the two puts
+   them on the same optical line. */
+.ledger-side { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ledger-high { justify-content: flex-end; text-align: right; }
 
 .ledger-value {
@@ -359,9 +364,13 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 /* the low end is the answer to a quieter question, so it reads back a step */
 .ledger-low .ledger-value { color: var(--dim); }
 
+/* The dot rests on the name's baseline rather than floating at the middle of
+   the line. An empty flex item has no baseline of its own, so the browser
+   takes its bottom edge as one — which is exactly the alignment wanted here:
+   the dot sits on the line the letters sit on, like a full stop. */
 .ledger-who {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   gap: 7px;
   min-width: 0;
   font-size: 14px;

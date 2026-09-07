@@ -1,6 +1,14 @@
 - [x] refactor the data somehow, it doesn't feel logical to have each dataset be a seperate file while the regions are together, and add a better structure to data/ so that it's easier to search through once the number of saved files gets big
 - [x] add in the scripts to create the region=all dataset
 - [x] have the hover popups reflect the order of the rates / heroes
+- [ ] retrain claude
+- [ ] fix the misaligned text
+- [ ] make it so that the popup on scatter only shows up if your mouse is actually over the thing
+- [ ] make it so that if you hover over a specific node in the rank curve it only shows you that node rather than the all the values at that rank
+- [ ] add in an option to normalise the axis so for the different role selections
+- [ ] role option for overview
+- [ ] maybe the option to physically drag the labels around to make the charts look better for export
+- [ ] make fear factor available to scatter for those sickos who might want that
 - [ ] queue trends
 - [ ] input trends
 - [ ] region trends
@@ -8,4 +16,5 @@
 - [ ] reorganise repo around the fact that it is now a web development project, oops
 - [ ] github actions
 - [ ] hosting, cloudflare, gzip etc
+- [ ] make a ko-fi
 - [ ] reddit promotions

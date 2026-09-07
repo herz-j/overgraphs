@@ -9,12 +9,13 @@
 // The whole shaped table is small enough to fetch once and filter in memory,
 // so changing a dropdown is a re-filter, not a round trip.
 
-// The measures a chart can plot. Three are percentages that speak for
-// themselves; fear factor is a rank gap, so it carries the extra properties
-// that stop the page treating it like the others:
+// The measures a chart can plot. All four are percentages, but not of the same
+// thing: three are a share of games, while fear factor is a share of the
+// roster — how far a hero moves between the ban ranking and the win ranking,
+// as a percentage of the hero pool. Same sign, different denominator, which is
+// why it still carries properties that stop the page treating it like a rate:
 //
-//   unit      what to put after the number — empty for a measure that is not
-//             a percentage, which is the whole of the "no stray % sign" fix
+//   unit      what to put after the number
 //   signed    show a leading + on positives, because the sign is the reading
 //   baseline  a value that means something on its own, so the chart's
 //             reference line is a given rather than an average of what is on
@@ -29,14 +30,14 @@ export const RATES = {
   banrate:  { label: "Ban rate",  short: "Ban",  solid: "Banrate",  unit: "%",
               needsBans: true },
   fear_factor: {
-    label: "Fear factor", short: "Fear", solid: "Fear factor", unit: "",
+    label: "Fear factor", short: "Fear", solid: "Fear factor", unit: "%",
     signed: true, needsBans: true, curveOnly: true,
     baseline: 0, baselineLabel: "",
   },
 };
 
-// Every number the page prints goes through here, so a measure that is not a
-// percentage cannot pick up a % on its way to the screen.
+// Every number the page prints goes through here, so the unit and the sign are
+// decided once in RATES rather than at each call site.
 export function format(value, name) {
   if (value === null || value === undefined) return "\u2014";
   const measure = RATES[name];
@@ -44,7 +45,8 @@ export function format(value, name) {
   return `${sign}${value.toFixed(1)}${measure.unit}`;
 }
 
-// "Win rate (%)" but plain "Fear factor" — an axis only names a unit it has.
+// "Win rate (%)". Every measure carries a unit now, but the conditional stays:
+// it is what keeps a future unitless measure from getting an empty "()".
 export const axisLabel = (name) =>
   RATES[name].unit ? `${RATES[name].label} (${RATES[name].unit})` : RATES[name].label;
 

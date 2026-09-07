@@ -24,7 +24,6 @@ def hero_rank_curve(
     data = input.copy()
 
     data = analyse.shape_data(data, queue=queue, input_method=input_method, region=region, hero_id=hero_id)
-    data = analyse.add_roles_column(data)
 
     fig, ax = plt.subplots()
     ax.plot(data.tier, data[rate])
@@ -57,12 +56,14 @@ def overview(
         queue: str,
         input_method: str,
         region: str,
-        tier: str
+        tier: str,
+        role: str
     ) -> pd.DataFrame: 
 
     input = analyse.shape_data(input, queue=queue, input_method=input_method, region=region, tier=tier)
     input = analyse.add_fear_factor_column(input)
-    input = input.drop(columns=['queue', 'input_method', 'tier', 'region'])
+    input = analyse.shape_data(input, role=role)
+    input = input.drop(columns=['queue', 'input_method', 'tier', 'region', 'role'])
 
     output = pd.DataFrame()
 

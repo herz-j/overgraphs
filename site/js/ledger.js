@@ -22,8 +22,8 @@ function side(end, which, subject, name) {
   const measure = RATES[name];
   const box = el("div", `ledger-side ledger-${which}`);
   // The sign is the whole reading of a fear factor, so it goes on the big
-  // figure; the unit is a separate small mark, and a measure with no unit
-  // simply gets no mark rather than a stray %.
+  // figure; the unit is a separate small mark, kept out of the figure so the
+  // numbers stay aligned down the column.
   const sign = measure.signed && end.value > 0 ? "+" : "";
   const value = el("span", "ledger-value", `${sign}${end.value.toFixed(1)}`);
   if (measure.unit) value.appendChild(el("i", null, measure.unit));
