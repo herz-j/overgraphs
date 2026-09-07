@@ -270,7 +270,11 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 
 /* A 2px ring in the background colour is what keeps overlapping marks
    readable — a drawn border would add ink that is not data. */
-.dot { stroke: var(--surface); stroke-width: 2; transition: opacity 120ms; }
+/* Marks are decoration: every chart does its own hit-testing against one
+   transparent surface, and a mark that catches the pointer itself puts a hole
+   in that surface — at the left and right edges, where the mark hangs over the
+   surface's boundary, it swallowed the event entirely. */
+.dot { stroke: var(--surface); stroke-width: 2; transition: opacity 120ms; pointer-events: none; }
 .dot-off { opacity: 0.28; }
 
 .point-labels text, .end-labels text { fill: var(--ink); font-size: 12px; }
@@ -299,7 +303,7 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
   stroke-linejoin: round;
 }
 
-.focus-ring { fill: none; stroke-width: 1.5; opacity: 0.9; }
+.focus-ring { fill: none; stroke-width: 1.5; opacity: 0.9; pointer-events: none; }
 .crosshair { stroke: var(--line); stroke-width: 1; }
 
 .series-line { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -336,12 +340,11 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 
 .ledger-row { padding: 20px 0; border-bottom: 1px solid var(--rule); }
 
-/* Centred, not baselined. A shared baseline is the right call for two runs of
-   text at similar sizes, but here a 34px figure sits next to a 14px name or a
-   10px chip: sharing a baseline leaves the small thing hanging off the bottom
-   of the big one, so the figure reads as riding high. Centring the two puts
-   them on the same optical line. */
-.ledger-side { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* One line runs through the whole side: the figure, the dot and the name all
+   sit on the same baseline. This only reads right because of what .ledger-who
+   does below — a label that hands back the wrong baseline drags itself off the
+   line without looking broken enough to notice. */
+.ledger-side { display: flex; align-items: baseline; gap: 12px; min-width: 0; }
 .ledger-high { justify-content: flex-end; text-align: right; }
 
 .ledger-value {
@@ -364,20 +367,28 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 /* the low end is the answer to a quieter question, so it reads back a step */
 .ledger-low .ledger-value { color: var(--dim); }
 
-/* The dot rests on the name's baseline rather than floating at the middle of
-   the line. An empty flex item has no baseline of its own, so the browser
-   takes its bottom edge as one — which is exactly the alignment wanted here:
-   the dot sits on the line the letters sit on, like a full stop. */
+/* Deliberately not a flex row. A flex container reports its first item's
+   baseline as its own, and the first item here is the dot — an empty box with
+   no text in it, so the engine invents a baseline from its bottom edge. That
+   invented baseline is what .ledger-side would then line up against the
+   figure, leaving the name itself a couple of pixels off the line. Left as
+   ordinary inline text, the name's real baseline is the one that gets used.
+   The dot rides that same line: CSS gives an empty inline-block the bottom of
+   its box as a baseline, so it rests on the line like a full stop. */
 .ledger-who {
-  display: flex;
-  align-items: baseline;
-  gap: 7px;
   min-width: 0;
   font-size: 14px;
   font-weight: 600;
   color: var(--dim);
 }
-.ledger-who i { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.ledger-who i {
+  display: inline-block;
+  vertical-align: baseline;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+}
 
 /* The rate is a divider as much as a label, hence the rules above and below:
    they carry the eye across the row rather than stopping it. */

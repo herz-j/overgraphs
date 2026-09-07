@@ -334,9 +334,15 @@ export function scatter(container, {
     }
   }
 
-  // A 10px dot is not something anyone can reliably hit, so the pointer only
-  // has to be *nearest* — the whole plot is one hit area.
-  const surface = el("rect", { x: 0, y: 0, width: inner.width, height: inner.height,
+  // A 10px dot is not something anyone can reliably hit, so the pointer gets a
+  // generous margin around each one — but only that margin. Empty plot is empty:
+  // the tooltip stays away rather than latching onto whatever dot is closest.
+  const HIT_RADIUS = 12;
+  // The surface reaches a hit radius past the plot on every side, so a point
+  // sitting on the axis line is as reachable as one in the middle.
+  const surface = el("rect", { x: -HIT_RADIUS, y: -HIT_RADIUS,
+                               width: inner.width + HIT_RADIUS * 2,
+                               height: inner.height + HIT_RADIUS * 2,
                                fill: "transparent" }, plot);
 
   let active = null;
@@ -361,13 +367,13 @@ export function scatter(container, {
         rows: tipRows(p.row, [y, x]) }, side);
   }
 
-  function nearest(event) {
+  function hit(event) {
     const box = svg.getBoundingClientRect();
     const scale = width / box.width;
     const px = (event.clientX - box.left) * scale - margin.left;
     const py = (event.clientY - box.top) * scale - margin.top;
     let best = null;
-    let bestDistance = Infinity;
+    let bestDistance = HIT_RADIUS ** 2;
     for (const p of placed) {
       const d = (p.cx - px) ** 2 + (p.cy - py) ** 2;
       if (d < bestDistance) { bestDistance = d; best = p; }
@@ -375,10 +381,10 @@ export function scatter(container, {
     return best;
   }
 
-  surface.addEventListener("pointermove", (e) => highlight(nearest(e)));
+  surface.addEventListener("pointermove", (e) => highlight(hit(e)));
   surface.addEventListener("pointerleave", () => highlight(null));
   surface.addEventListener("click", (e) => {
-    const p = nearest(e);
+    const p = hit(e);
     if (p) onPick(p.row.hero_id);
   });
 
@@ -456,7 +462,9 @@ export function curve(container, {
   const chosen = el("g", { class: "series" }, plot);
   const heroes = [...byHero.keys()];
 
+  const MARK_R = 4.5;
   const ends = [];
+  const nodes = [];
   for (const hero of heroes) {
     if (!selected.has(hero)) continue;
     const points = path(hero);
@@ -466,8 +474,9 @@ export function curve(container, {
     if (points.length > 1) {
       el("path", { d: d(points), fill: "none", stroke: colour, class: "series-line" }, chosen);
     }
-    for (const [px, py] of points) {
-      mark(chosen, ROLE_MARK[row.role] ?? "circle", px, py, 4.5, colour, { class: "dot" });
+    for (const [px, py, at] of points) {
+      mark(chosen, ROLE_MARK[row.role] ?? "circle", px, py, MARK_R, colour, { class: "dot" });
+      nodes.push({ row: at, px, py });
     }
     const last = points.at(-1);
     ends.push({ hero, row, x: last[0], y: last[1], colour });
@@ -503,13 +512,19 @@ export function curve(container, {
   }
 
   // The crosshair finds the rank; the readout then lists every chosen hero at
-  // it, so the pointer never has to land on a line.
+  // it, so the pointer never has to land on a line. Landing on one anyway is
+  // the more specific question, and `only` is how that answer gets asked for.
   const rule = el("line", { y1: 0, y2: inner.height, class: "crosshair",
                             visibility: "hidden" }, plot);
-  const surface = el("rect", { x: 0, y: 0, width: inner.width, height: inner.height,
+  const HIT_RADIUS = 10;
+  // Bronze and the top rank sit on the plot's edges, so the surface reaches a
+  // hit radius past it — otherwise half of each end mark is unreachable.
+  const surface = el("rect", { x: -HIT_RADIUS, y: -HIT_RADIUS,
+                               width: inner.width + HIT_RADIUS * 2,
+                               height: inner.height + HIT_RADIUS * 2,
                                fill: "transparent" }, plot);
 
-  function readAt(i, clientX, clientY) {
+  function readAt(i, clientX, clientY, only = null) {
     rule.setAttribute("x1", xScale(i));
     rule.setAttribute("x2", xScale(i));
     rule.setAttribute("visibility", "visible");
@@ -519,10 +534,12 @@ export function curve(container, {
     // by hand. A hero with no value at this rank has no line to be above or
     // below, so they go last.
     const height = (row) => rate(row, y) ?? -Infinity;
-    const entries = [...selected]
+    const picked = only ?? [...selected]
       .filter((hero) => byHero.has(hero))
       .map((hero) => byHero.get(hero).find((r) => r.tier === tiers[i]))
-      .filter(Boolean)
+      .filter(Boolean);
+    const entries = picked
+      .slice()
       .sort((a, b) => (height(a) === height(b) ? 0 : height(b) - height(a)))
       .map((row) => ({ label: row.hero_name, value: format(rate(row, y), y),
                        colour: roleColour(row.role) }));
@@ -543,7 +560,30 @@ export function curve(container, {
     return Math.max(0, Math.min(tiers.length - 1, Math.round(px / step)));
   }
 
-  surface.addEventListener("pointermove", (e) => readAt(tierAt(e), e.clientX, e.clientY));
+  // Pointing at a mark is a narrower question than pointing at a rank, so it
+  // gets a narrower answer. Anything within a mark's own radius of the nearest
+  // one is drawn on top of it and cannot be pointed at separately, so ties —
+  // two heroes on the same rate at the same rank — are all reported together.
+  function nodesAt(event) {
+    const box = svg.getBoundingClientRect();
+    const scale = width / box.width;
+    const px = (event.clientX - box.left) * scale - margin.left;
+    const py = (event.clientY - box.top) * scale - margin.top;
+    let best = null;
+    let bestDistance = HIT_RADIUS ** 2;
+    for (const n of nodes) {
+      const dist = (n.px - px) ** 2 + (n.py - py) ** 2;
+      if (dist < bestDistance) { bestDistance = dist; best = n; }
+    }
+    if (!best) return null;
+    return nodes.filter((n) => n.px === best.px && Math.abs(n.py - best.py) <= MARK_R);
+  }
+
+  surface.addEventListener("pointermove", (e) => {
+    const hits = nodesAt(e);
+    if (hits) readAt(index.get(hits[0].row.tier), e.clientX, e.clientY, hits.map((n) => n.row));
+    else readAt(tierAt(e), e.clientX, e.clientY);
+  });
   surface.addEventListener("pointerleave", () => {
     rule.setAttribute("visibility", "hidden"); hideTip();
   });

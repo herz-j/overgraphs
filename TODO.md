@@ -2,17 +2,18 @@
 - [x] add in the scripts to create the region=all dataset
 - [x] have the hover popups reflect the order of the rates / heroes
 - [ ] retrain claude
-- [ ] fix the misaligned text
-- [ ] make it so that the popup on scatter only shows up if your mouse is actually over the thing
-- [ ] make it so that if you hover over a specific node in the rank curve it only shows you that node rather than the all the values at that rank
+- [x] fix the misaligned text
+- [x] make it so that the popup on scatter only shows up if your mouse is actually over the thing
+- [x] make it so that if you hover over a specific node in the rank curve it only shows you that node rather than the all the values at that rank
 - [ ] add in an option to normalise the axis so for the different role selections
-- [ ] role option for overview
+- [x] role option for overview
+- [ ] add all roles to the overview selection to make it a little easier to grasp, make it so that you can only select one at a time so that because how often are people really going to want to compare tank and dps but not support
 - [ ] maybe the option to physically drag the labels around to make the charts look better for export
 - [ ] make fear factor available to scatter for those sickos who might want that
 - [ ] queue trends
 - [ ] input trends
 - [ ] region trends
-- [ ] export graph to image
+- [ ] export to jpg
 - [ ] reorganise repo around the fact that it is now a web development project, oops
 - [ ] github actions
 - [ ] hosting, cloudflare, gzip etc
