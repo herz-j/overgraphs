@@ -753,18 +753,20 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 }
 .export-head .chart-head { margin-bottom: 0; }
 
-/* The same wordmark as the masthead, at the size a corner mark wants. It is
-   the only thing in the image that is not about the data, so it is set in the
-   dim ink rather than the full one — present, not shouting. */
+/* The same wordmark as the masthead, but a watermark rather than a heading —
+   it is the only thing in the image that is not about the data. So it takes
+   the caption ink the subtitle and the footer already use, which puts every
+   mark in the picture that is not a number at the same weight, and it is set
+   well under the title beside it. Present, not competing. */
 .export-mark {
   margin: 0;
   flex: 0 0 auto;
   font-family: var(--font-title);
   font-weight: 900;
-  font-size: 20px;
+  font-size: 15px;
   letter-spacing: -0.005em;
   text-transform: uppercase;
-  color: var(--dim);
+  color: var(--muted);
 }
 
 /* The chart scrolls sideways on a narrow screen. An image cannot be scrolled,

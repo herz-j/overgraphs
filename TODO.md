@@ -7,7 +7,7 @@
 - [d] add in an option to normalise the axis so for the different role selections
 - [x] role option for overview
 - [x] add all roles to the overview selection to make it a little easier to grasp, make it so that you can only select one at a time so that because how often are people really going to want to compare tank and dps but not support
-- [ ] export to jpg
+- [x] export to jpg
 - [ ] github actions
 - [ ] hosting, cloudflare, gzip etc
 - [ ] reddit promotions
