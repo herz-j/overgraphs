@@ -220,8 +220,9 @@ function mark(parent, shape, cx, cy, r, colour, extra = {}) {
   return el("circle", { cx, cy, r, ...attrs }, parent);
 }
 
-// The mean across the heroes currently on the chart — not across the whole
-// dataset, so it moves with the filters and always describes what is drawn.
+// The mean across whatever set it is handed. Normally that is the heroes
+// currently on the chart, so it moves with the filters and describes what is
+// drawn; the normalise-average switch hands it the wider slice instead.
 function average(rows, name) {
   const known = rows.map((r) => rate(r, name)).filter((v) => v !== null);
   if (!known.length) return null;
@@ -231,8 +232,9 @@ function average(rows, name) {
 // Some measures have a baseline that means something on its own: 50% win rate
 // is an even match, and 0 fear factor is a hero banned exactly as much as
 // their winning warrants. Where there is no natural "normal" — there is no
-// normal pick rate — the reference is instead the average of the heroes on
-// show, drawn dotted to say it is computed from this chart rather than given.
+// normal pick rate — the reference is instead an average, drawn dotted to say
+// it is computed from the data rather than given. Which heroes it averages is
+// the caller's choice: see `refSet` in scatter().
 function reference(rows, name) {
   const measure = RATES[name];
   if (measure.baseline !== undefined) {
@@ -256,16 +258,21 @@ function tipRows(row, names) {
 // ---------------------------------------------------------------- scatter
 
 export function scatter(container, {
-  rows, x, y, roles, display, title, subtitle, selected, onPick,
+  rows, scaleRows, refRows, x, y, roles, display, title, subtitle, selected, onPick,
 }) {
   const margin = { top: 8, right: 20, bottom: 62, left: 68 };
   const width = 900;
   const height = 520;
   const { svg, plot, inner } = frame(container, { width, height, margin, title, subtitle });
 
-  const points = rows.filter((r) => rate(r, x) !== null && rate(r, y) !== null);
-  const [x0, x1] = extent(points.map((r) => rate(r, x)));
-  const [y0, y1] = extent(points.map((r) => rate(r, y)));
+  const plotted = (set) => set.filter((r) => rate(r, x) !== null && rate(r, y) !== null);
+  const points = plotted(rows);
+  // Normally the marks set the range. `scaleRows` is app.js handing over a
+  // wider set — the same slice before the role filter — so the axis reads the
+  // same whichever role is showing. The marks are still only `points`.
+  const span = scaleRows ? plotted(scaleRows) : points;
+  const [x0, x1] = extent(span.map((r) => rate(r, x)));
+  const [y0, y1] = extent(span.map((r) => rate(r, y)));
   const xScale = (v) => ((v - x0) / (x1 - x0)) * inner.width;
   const yScale = (v) => inner.height - ((v - y0) / (y1 - y0)) * inner.height;
 
@@ -276,7 +283,15 @@ export function scatter(container, {
 
   // Both axes carry a rate, so both get a reference line. Together they cut the
   // plot into quadrants — above/below average on one measure against the other.
-  const yRef = reference(points, y);
+  //
+  // `refRows` is the second normalise switch: the average is taken over the
+  // whole slice rather than the filtered roles, so "average" names the same
+  // number whichever role is showing. It is independent of `scaleRows`, and
+  // with the axes left alone the wider average can fall outside them — the
+  // range checks below already drop a line that would sit off the plot.
+  const refSet = refRows ? plotted(refRows) : points;
+
+  const yRef = reference(refSet, y);
   if (yRef && yRef.value > y0 && yRef.value < y1) {
     const at = yScale(yRef.value);
     el("line", { x1: 0, x2: inner.width, y1: at, y2: at, class: yRef.kind }, plot);
@@ -285,7 +300,7 @@ export function scatter(container, {
     note.textContent = yRef.label;
   }
 
-  const xRef = reference(points, x);
+  const xRef = reference(refSet, x);
   if (xRef && xRef.value > x0 && xRef.value < x1) {
     const at = xScale(xRef.value);
     el("line", { x1: at, x2: at, y1: 0, y2: inner.height, class: xRef.kind }, plot);
@@ -422,7 +437,7 @@ export function scatter(container, {
 // ---------------------------------------------------------------- rank curve
 
 export function curve(container, {
-  rows, y, tiers, display, title, subtitle, selected, onPick,
+  rows, scaleRows, refRows, y, tiers, display, title, subtitle, selected, onPick,
 }) {
   const margin = { top: 8, right: 124, bottom: 62, left: 68 };
   const width = 900;
@@ -439,7 +454,9 @@ export function curve(container, {
   // axis holds still as heroes are added and dropped, and a line's height on
   // the chart means the same thing from one selection to the next. The cost is
   // empty space above and below when the chosen few sit close together.
-  const values = rows.map((r) => rate(r, y)).filter((v) => v !== null);
+  // ...and when the normalise option is on, every hero in the slice, filtered
+  // role included, so the axis survives a change of role too.
+  const values = (scaleRows ?? rows).map((r) => rate(r, y)).filter((v) => v !== null);
   const [y0, y1] = extent(values);
   const step = inner.width / Math.max(1, tiers.length - 1);
   const xScale = (i) => i * step;
@@ -453,7 +470,7 @@ export function curve(container, {
 
   // Worked out here but drawn further down: SVG paints in document order, so a
   // reference drawn now would end up underneath fifty context lines.
-  const ref = reference(rows, y);
+  const ref = reference(refRows ?? rows, y);
   const refAt = ref && ref.value > y0 && ref.value < y1 ? yScale(ref.value) : null;
 
   const index = new Map(tiers.map((t, i) => [t, i]));

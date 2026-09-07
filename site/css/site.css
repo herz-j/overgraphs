@@ -147,7 +147,7 @@ select {
 select:hover:not(:disabled) { border-color: var(--dim); }
 select:disabled { cursor: not-allowed; }
 
-:where(select, button, svg.chart, .hchip, .hero-action, .swap):focus-visible {
+:where(select, button, summary, input, svg.chart, .hchip, .hero-action, .swap):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -249,6 +249,98 @@ select:disabled { cursor: not-allowed; }
 .hchip:hover { color: var(--dim); border-color: var(--line); }
 .hchip[aria-pressed="true"] { background: var(--surface); border-color: currentColor; }
 .hchip[aria-pressed="true"] .role-glyph { opacity: 1; }
+
+/* ------------------------------------------------- graph controls */
+
+/* Deliberately the quietest thing on the page. It sits below the hero list
+   because almost nobody needs it, and it is shut until clicked because an open
+   panel is another row of controls to read past on the way to the chart. */
+
+.options { margin-top: 18px; }
+
+.options-panel > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 12px;
+  border: 1px dashed var(--line);
+  border-radius: 20px;
+  cursor: pointer;
+  /* both spellings, because the native marker is a list marker in Firefox and
+     a pseudo-element in Safari, and neither browser knows the other's name */
+  list-style: none;
+}
+.options-panel > summary::-webkit-details-marker { display: none; }
+.options-panel > summary:hover { color: var(--dim); border-color: var(--dim); }
+
+/* The disclosure arrow, drawn rather than typed: a glyph would sit on the text
+   baseline and change size with the font stack. */
+.options-panel > summary::before {
+  content: "";
+  width: 0;
+  height: 0;
+  border-left: 4px solid currentColor;
+  border-top: 3.5px solid transparent;
+  border-bottom: 3.5px solid transparent;
+  transition: transform 120ms;
+}
+.options-panel[open] > summary::before { transform: rotate(90deg); }
+
+.options-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 14px;
+  padding-left: 13px;
+  border-left: 1px solid var(--rule);
+}
+
+/* One switch: the name on a line, the reason underneath it. The paragraph
+   hangs under the checkbox rather than beside it — a two-column row would put
+   the second switch's name a long way from the first's. */
+.toggle-row { display: flex; flex-direction: column; gap: 4px; }
+/* Dimmed when the switch has nothing to act on. Still clickable: the setting
+   is worth keeping for when the role filter comes back, and a shared url can
+   carry it either way. */
+.toggle-row.field-off { opacity: 0.45; }
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  color: var(--dim);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.toggle input {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.toggle:hover { color: var(--ink); }
+/* The reason a dimmed switch is dimmed — same treatment as the note beside a
+   disabled select's caption. */
+.toggle em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+/* Why you would want it, not what it does — the label says what it does. */
+.options-note {
+  margin: 0;
+  max-width: 62ch;
+  padding-left: 24px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
 
 /* ------------------------------------------------------------ chart */
 

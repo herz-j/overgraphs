@@ -5,11 +5,9 @@
 - [x] fix the misaligned text
 - [x] make it so that the popup on scatter only shows up if your mouse is actually over the thing
 - [x] make it so that if you hover over a specific node in the rank curve it only shows you that node rather than the all the values at that rank
-- [ ] add in an option to normalise the axis so for the different role selections
+- [d] add in an option to normalise the axis so for the different role selections
 - [x] role option for overview
 - [x] add all roles to the overview selection to make it a little easier to grasp, make it so that you can only select one at a time so that because how often are people really going to want to compare tank and dps but not support
-- [ ] maybe the option to physically drag the labels around to make the charts look better for export
-- [ ] make fear factor available to scatter for those sickos who might want that
 - [ ] queue trends
 - [ ] input trends
 - [ ] region trends

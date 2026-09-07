@@ -27,9 +27,15 @@ const DEFAULTS = {
   y: "winrate",
   role: "all",     // "all" or one of the three roles — never a combination
   hero: "ana",     // the subject of the Hero Overview tab; boot fixes it up
+  normalise: false,         // hold the axes still across role filters
+  normaliseAverage: false,  // ...and the average line with them — see renderOptions
 };
 
-const state = { ...DEFAULTS, selected: new Set() };
+// `optionsOpen` is not in DEFAULTS and not in the url: it says whether a panel
+// is folded open, which is a fact about this browser window rather than about
+// the chart. A shared link should arrive showing the same picture, not the same
+// furniture.
+const state = { ...DEFAULTS, selected: new Set(), optionsOpen: false };
 
 let data;
 const $ = (sel) => document.querySelector(sel);
@@ -43,6 +49,8 @@ function toHash() {
   };
   if (state.view === "hero") parts.ho = state.hero;
   if (state.role !== "all") parts.role = state.role;
+  if (state.normalise) parts.n = "1";
+  if (state.normaliseAverage) parts.na = "1";
   if (state.selected.size) parts.h = [...state.selected].join(",");
   const next = "#" + new URLSearchParams(parts).toString();
   if (next !== location.hash) history.replaceState(null, "", next);
@@ -72,6 +80,8 @@ function fromHash() {
   set("y", "y", Object.keys(RATES));
   set("ho", "hero", Object.keys(data.heroes));
   set("role", "role", ["all", ...data.vocab.roles]);
+  state.normalise = params.get("n") === "1";
+  state.normaliseAverage = params.get("na") === "1";
   const heroes = params.get("h");
   if (heroes) state.selected = new Set(heroes.split(",").filter((h) => h in data.heroes));
 }
@@ -344,6 +354,98 @@ function toggleHero(hero) {
   update({ selected });
 }
 
+// -------------------------------------------------------------- options
+
+// A folded panel under the hero list, for the settings that are genuinely
+// specialised. It is shut by default and costs a click to open, which is the
+// whole point: the filter row above is what everyone uses, and two more
+// controls up there would be six things to read instead of four.
+//
+// Both settings answer the same complaint — that a role filter quietly changes
+// what the chart is measured against — but they change different parts of it,
+// so they are two switches rather than one. Normalising the axes is about
+// where a mark sits; normalising the average is about what "average" names.
+// Wanting either without the other is reasonable, and pairing them into one
+// switch would make the chart do two things on one click.
+function renderOptions() {
+  const box = $("#options");
+  box.replaceChildren();
+
+  const panel = box.appendChild(document.createElement("details"));
+  panel.className = "options-panel";
+  panel.open = state.optionsOpen;
+  // Folding is not part of the chart, so it records itself and stops there —
+  // a re-render here would rebuild the panel mid-animation.
+  panel.addEventListener("toggle", () => { state.optionsOpen = panel.open; });
+
+  const head = panel.appendChild(document.createElement("summary"));
+  head.className = "field-label";
+  head.textContent = "GRAPH CONTROLS";
+
+  const body = panel.appendChild(document.createElement("div"));
+  body.className = "options-body";
+
+  // Both switches only bite while a role filter is on: with all roles showing,
+  // the filtered set and the whole slice are the same heroes. Rather than go
+  // dead without saying why, they dim and give the reason, the way the Rank
+  // select does under quickplay.
+  const filtered = state.role !== "all";
+
+  toggle(body, {
+    on: state.normalise,
+    label: "Normalise axes",
+    note: filtered ? "" : "all roles selected",
+    description: "Keeps the 'all roles' axis values when other role filters are applied",
+    onChange: (v) => update({ normalise: v }),
+  });
+
+  // The average line is only drawn for rates that have no natural baseline —
+  // there is no "normal" pick rate, but 50% win rate is an even match and no
+  // amount of filtering moves it. So on a chart showing only baselined rates
+  // this switch has nothing to act on, and says so instead of pretending.
+  const drawn = state.view === "scatter" ? [state.y, state.x] : [state.y];
+  const averaged = drawn.some((name) => RATES[name].baseline === undefined);
+
+  toggle(body, {
+    on: state.normaliseAverage,
+    label: "Normalise averages",
+    note: averaged
+      ? (filtered ? "" : "all roles selected")
+      : "no average on this graph",
+    description: "Keeps the 'all roles' average lines when other role filters are applied",
+    onChange: (v) => update({ normaliseAverage: v }),
+  });
+}
+
+// A checkbox, its name, and the paragraph saying why you would want it. The
+// note beside the name is for when the switch is inert — it stays clickable
+// rather than disabled, because the state is still worth setting for the
+// moment the filter comes back on, and a url can carry it either way.
+function toggle(parent, { on, label, note, description, onChange }) {
+  const row = parent.appendChild(document.createElement("div"));
+  row.className = "toggle-row" + (note ? " field-off" : "");
+
+  const control = row.appendChild(document.createElement("label"));
+  control.className = "toggle";
+
+  const check = control.appendChild(document.createElement("input"));
+  check.type = "checkbox";
+  check.checked = on;
+  check.addEventListener("change", () => onChange(check.checked));
+
+  const name = control.appendChild(document.createElement("span"));
+  name.textContent = label;
+
+  if (note) {
+    const why = control.appendChild(document.createElement("em"));
+    why.textContent = note;
+  }
+
+  const blurb = row.appendChild(document.createElement("p"));
+  blurb.className = "options-note";
+  blurb.textContent = description;
+}
+
 // -------------------------------------------------------------- ledger
 
 // Both tabs are a lookup: build.py has already called draw.overview() and
@@ -375,7 +477,11 @@ function renderLedger(host) {
 
 // -------------------------------------------------------------- render
 
-function currentRows() {
+// The same slice twice over, with and without the role filter. `withRole:
+// false` is what the normalise option draws its axis range from — the heroes
+// the filter hides are not plotted, but they still get a say in how far the
+// axis reaches.
+function currentRows({ withRole = true } = {}) {
   const filters = {
     queue: state.queue,
     input_method: state.input_method,
@@ -383,7 +489,7 @@ function currentRows() {
   };
   if (state.view !== "curve") filters.tier = state.tier;
   let rows = shape(data.rows, filters);
-  if (state.role !== "all") rows = rows.filter((r) => r.role === state.role);
+  if (withRole && state.role !== "all") rows = rows.filter((r) => r.role === state.role);
   if (state.view === "curve") rows = rows.filter((r) => r.tier !== "all");
   return rows;
 }
@@ -410,6 +516,7 @@ function render() {
   // The ledger tabs have no chart, no marks to follow and no hero list under
   // them — the hero list is a chart control, and there is no chart.
   $("#heroes").hidden = isLedger(state.view);
+  $("#options").hidden = isLedger(state.view);
   if (isLedger(state.view)) {
     renderLedger(host);
     toHash();
@@ -417,8 +524,16 @@ function render() {
   }
 
   const rows = currentRows();
+  // The two switches want the same wider set, so it is worked out once. Only
+  // worth working out at all when it would differ: with no role filter on, the
+  // whole slice *is* what is drawn.
+  const whole = (state.normalise || state.normaliseAverage) && state.role !== "all"
+    ? currentRows({ withRole: false })
+    : null;
   const shared = {
     rows,
+    scaleRows: state.normalise ? whole : null,
+    refRows: state.normaliseAverage ? whole : null,
     display: data.vocab.display,
     roles: data.vocab.roles.filter((r) => state.role === "all" || r === state.role),
     selected: state.selected,
@@ -435,6 +550,7 @@ function render() {
   }
 
   renderHeroes(rows);
+  renderOptions();
   toHash();
 }
 
