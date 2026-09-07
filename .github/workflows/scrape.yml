@@ -22,6 +22,11 @@ concurrency:
 jobs:
   scrape:
     runs-on: ubuntu-latest
+    env:
+      # `uv run` re-syncs before it runs, and without this it would reinstate
+      # the dev group that `uv sync --no-dev` just left out — 45 MB of
+      # Playwright downloaded and thrown away on every job.
+      UV_NO_DEV: "1"
     steps:
       - uses: actions/checkout@v4
 

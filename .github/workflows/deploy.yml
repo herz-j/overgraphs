@@ -1,4 +1,4 @@
-name: pages
+name: deploy
 
 on:
   push:
@@ -9,7 +9,7 @@ on:
       - "overgraphs/constants.py"
       - "data/**"
       - "fonts/**"
-      - ".github/workflows/pages.yml"
+      - ".github/workflows/deploy.yml"
   # The scrape commits as GITHUB_TOKEN, and pushes made with that token do not
   # trigger `push` workflows. Without this the data would update daily and the
   # site would never redeploy.
@@ -20,17 +20,20 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # A deploy in flight is never worth finishing if a newer one is queued.
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # `uv run` re-syncs before it runs, and without this it would reinstate
+      # the dev group that `uv sync --no-dev` just left out — 45 MB of
+      # Playwright downloaded and thrown away on every job.
+      UV_NO_DEV: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -48,17 +51,12 @@ jobs:
       - name: Build
         run: uv run python site/build.py
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      # We upload a finished build rather than letting Cloudflare build from
+      # the repo: the build needs Python 3.14, uv and the vendored fonts, and
+      # it already works here. wrangler.jsonc says what to upload and where it
+      # is served.
+      - name: Deploy to Cloudflare
+        uses: cloudflare/wrangler-action@v3
         with:
-          path: _site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v4
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

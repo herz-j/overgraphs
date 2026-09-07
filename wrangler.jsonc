@@ -1,0 +1,18 @@
+// Cloudflare serves _site/ and nothing else — there is no Worker script, and
+// that is deliberate. The site is built by site/build.py in GitHub Actions and
+// uploaded from there, so Cloudflare never needs Python, uv or the fonts.
+//
+// Static asset requests are free and unlimited on Workers; only requests that
+// run a Worker script are metered, and there is no script here to run.
+{
+  "name": "overgraphs",
+  "compatibility_date": "2026-09-07",
+  "assets": {
+    "directory": "./_site"
+  }
+  // Served at https://overgraphs.dzheay.net — attached to this Worker in the
+  // Cloudflare dashboard, deliberately not declared here. Declaring it would
+  // mean the deploy token needed DNS edit on the whole dzheay.net zone, and
+  // that zone also carries vault.dzheay.net. The domain is set once and does
+  // not change; the token stays limited to Workers scripts.
+}

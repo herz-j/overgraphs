@@ -175,8 +175,9 @@ def build() -> Path:
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
 
-    # the hand-written half: markup, styles, scripts
-    for name in ("index.html", "css", "js"):
+    # the hand-written half: markup, styles, scripts, and the cache rules
+    # Cloudflare reads off the root of the deploy
+    for name in ("index.html", "_headers", "css", "js"):
         source = SITE / name
         target = OUT / name
         shutil.copytree(source, target) if source.is_dir() else shutil.copy2(source, target)
