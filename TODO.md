@@ -8,8 +8,8 @@
 - [x] role option for overview
 - [x] add all roles to the overview selection to make it a little easier to grasp, make it so that you can only select one at a time so that because how often are people really going to want to compare tank and dps but not support
 - [x] export to jpg
-- [ ] github actions
-- [ ] hosting, cloudflare, gzip etc
+- [x] github actions
+- [x] hosting, cloudflare, gzip etc
 - [ ] reddit promotions
 - [ ] retrain claude
 - [ ] reorganise repo around the fact that it is now a web development project, oops
