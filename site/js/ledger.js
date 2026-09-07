@@ -7,6 +7,7 @@
 // is wrong in overgraphs/draw.py, not in here.
 
 import { RATES } from "./data.js";
+import { roleGlyph } from "./charts.js";
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -31,13 +32,13 @@ function side(end, which, subject, name) {
   return box;
 }
 
-// overview: a hero holds the extreme, so the dot carries their role.
+// overview: a hero holds the extreme, so the glyph carries their role — the
+// same circle/triangle/square the charts use, so a shape means one thing
+// wherever it appears.
 function heroSubject(hero_id, heroes) {
   const hero = heroes[hero_id];
   const who = el("span", "ledger-who", hero?.hero_name ?? hero_id);
-  const dot = el("i");
-  dot.style.background = `var(--${hero?.role})`;
-  who.prepend(dot);
+  if (hero) who.prepend(roleGlyph(hero.role));
   return who;
 }
 

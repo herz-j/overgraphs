@@ -172,6 +172,9 @@ select:disabled { cursor: not-allowed; }
 .swap:hover { color: var(--ink); border-color: var(--line); }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 7px 13px;
   background: none;
   border: 1px solid var(--line);
@@ -182,7 +185,17 @@ select:disabled { cursor: not-allowed; }
   cursor: pointer;
 }
 .chip:hover { color: var(--ink); border-color: var(--dim); }
-.chip[aria-pressed="true"] { color: var(--ink); background: var(--raised); border-color: var(--dim); }
+/* Exactly one is lit, and clicking it does nothing — going back is the "all
+   roles" button — so it stops offering a pointer. */
+.chip[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--raised);
+  border-color: var(--dim);
+  cursor: default;
+}
+/* The role glyph is the chart's own mark, so it keeps its colour whether or not
+   the button is lit; the label is what dims. */
+.chip .role-glyph { flex: none; }
 
 /* ------------------------------------------------------ hero selector */
 
@@ -231,11 +244,11 @@ select:disabled { cursor: not-allowed; }
   white-space: nowrap;
   cursor: pointer;
 }
-/* the dot always carries the role; the label only takes it once followed */
-.hchip i { width: 7px; height: 7px; border-radius: 50%; flex: none; opacity: 0.4; }
+/* the glyph always carries the role; the label only takes it once followed */
+.hchip .role-glyph { flex: none; opacity: 0.4; }
 .hchip:hover { color: var(--dim); border-color: var(--line); }
 .hchip[aria-pressed="true"] { background: var(--surface); border-color: currentColor; }
-.hchip[aria-pressed="true"] i { opacity: 1; }
+.hchip[aria-pressed="true"] .role-glyph { opacity: 1; }
 
 /* ------------------------------------------------------------ chart */
 
@@ -381,13 +394,12 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
   font-weight: 600;
   color: var(--dim);
 }
-.ledger-who i {
-  display: inline-block;
-  vertical-align: baseline;
-  width: 6px;
-  height: 6px;
+/* An inline SVG hands back the bottom of its box as its baseline, same as the
+   empty inline-block that used to sit here — but the glyph inside stops a
+   little short of that edge, so it is nudged down to rest on the line. */
+.ledger-who .role-glyph {
+  vertical-align: -1.5px;
   margin-right: 7px;
-  border-radius: 50%;
 }
 
 /* The rate is a divider as much as a label, hence the rules above and below:

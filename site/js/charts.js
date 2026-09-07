@@ -193,6 +193,17 @@ function legend(container, entries) {
   }
 }
 
+// The same three shapes, as a standalone glyph for the parts of the page that
+// are HTML rather than SVG: the role buttons and the overview's hero dots.
+// Drawn here rather than as CSS clip-paths so there is one definition of what a
+// support looks like — change ROLE_MARK and the whole page follows.
+export function roleGlyph(role, size = 9) {
+  const svg = el("svg", { viewBox: "0 0 14 14", width: size, height: size,
+                          class: "role-glyph", "aria-hidden": "true" });
+  mark(svg, ROLE_MARK[role] ?? "circle", 7, 7, 5, roleColour(role));
+  return svg;
+}
+
 // The three mark shapes, all drawn to about the same visual area so no role
 // looks heavier than another.
 function mark(parent, shape, cx, cy, r, colour, extra = {}) {
