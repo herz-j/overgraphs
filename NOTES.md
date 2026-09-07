@@ -2,4 +2,6 @@ There are already plenty of websites that present Blizzard's statistics with mor
 
 Actually, I can put all of that into a single word: elegance. I want to focus on elegant communication of information.
 
-The other sites are owtics.gg and owherostats.com, just for future reference. 
+The other sites are owtics.gg and owherostats.com, just for future reference.
+
+The rank trends stuff is kinda redundant seeing as you have already have rank curve for a more in depth exploration of that, and wouldn't fit well into any of the other places considering how they are laid out. Remember: elegance. If an idea doesn't feel good to you, don't go ahead with it. So that just leaves the queue trends, input trends, and region trends. Then you can set up the hosting and github actions and so on, and then promote it a little on reddit. 
