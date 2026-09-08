@@ -86,3 +86,5 @@ def write_rank_weights(date: str) -> Path:
     # rebuilds index.json from disk
     scraper.write_index()
     return out_path
+
+#def read_rank_weights(date: str, input_method: str) -> pd.DataFrame

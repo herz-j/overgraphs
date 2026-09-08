@@ -1,0 +1,3 @@
+How to display things like rank trends etc? I think that the scatter graphs were a little too hard to follow, so the simple bar charts showing e.g. how a hero trends with regard to rank would be good, call it rank trends. You could do the same for input trends and queue trends. Maybe the same for just the basic stats and just call it bar. That would necessitate doing some more pandas math to figure out how to do the trend breakdowns, which would be fun.
+
+Also a hero breakdown where you see where a hero is strongest, weakest, most/least picked, etc. Actually an overall breakdown which show for a certain combination of values which hero is the most picked, least picked, strongest etc. would also be cool. Call them hero breakdown and overall breakdown.
