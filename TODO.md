@@ -11,6 +11,7 @@
 - [x] github actions
 - [x] hosting, cloudflare, gzip etc
 - [ ] reddit promotions
+- [ ] add path entries for the weights files into index
 - [ ] retrain claude
 - [ ] reorganise repo around the fact that it is now a web development project, oops
 - [ ] queue trends

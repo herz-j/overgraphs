@@ -21,6 +21,9 @@ def resolve_snapshot(date:str | None) -> Path:
 
     return DATA_DIR / entries[date]['path']
 
+def resolve_weights(date:str | None)  -> Path:
+    pass
+
 # loads the json snapshot into a dict 
 def read_snapshot(date: str | None = None) -> dict:
     """Returns a dict corresponding to the snapshot of the given date, or of the most recent scrape if no date is specified."""
