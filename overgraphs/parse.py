@@ -25,7 +25,7 @@ def get_snapshot_path(date:str | None) -> Path:
     """Fetches the path of the most recent snapshot if None is passed. If a specific date is passed, checks to make sure that it exists before returning it."""
     return DATA_DIR / resolve_index(date)['path']
 
-def get_weights_path(date:str)  -> Path:
+def get_weights_path(date:str | None)  -> Path:
     """Fetches the path of the specified weights file.""" 
     return DATA_DIR / resolve_index(date)['weights']
 
@@ -53,7 +53,7 @@ def parse_snapshot(snapshot: dict) -> pd.DataFrame:
 
 def parse_weights(weights_file: dict, input_method: str, region: str) -> pd.DataFrame:
 
-    combinations = weights_dict['combinations']
+    combinations = weights_file['combinations']
 
     regions = next(
         (c['regions'] for c in combinations if c.get('input_method') == input_method), {}

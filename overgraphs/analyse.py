@@ -85,4 +85,41 @@ def generate_rank_weights(data: pd.DataFrame, queue: str, input_method: str, reg
 def generate_region_all_data(data: pd.DataFrame):
     return data.groupby(REGION_ALL_KEY).mean(numeric_only=True, skipna=False).round(1).reset_index()
 
+def get_full_rank_range(rank_range: list[str]) -> list[str]:
 
+    if len(rank_range) != 2: 
+        raise ValueError(f"Argument 'rank_range' must be a list of length 2. Length of range is: {len(rank_range)}")
+
+    r1 = constants.RANKS.index(rank_range[0])
+    r2 = constants.RANKS.index(rank_range[1])
+
+    lower_rank = min(r1, r2)
+    higher_rank = max(r1, r2)
+
+    return list(constants.RANKS[lower_rank: higher_rank + 1])
+
+def calculate_weighted_average_over_rank_range(
+        data: pd.DataFrame,
+        weights: pd.Series,
+        range: list[str],
+        rate: str,
+        input_method: str,
+        region: str,
+        hero_id: str):
+    """Takes a precut weights Series as the weights argument."""
+
+    # if not isinstance(weights, dict) and not isinstance(weights, pd.Series):
+    #     raise ValueError(f"Argument `weights` must be a `dict` or `pandas.Series`. `weights` is {type(weights)}.")
+
+    # if type(weights) == 'dict': weights = parse.parse_weights(weights, input_method, region) # type: ignore
+
+    rank_range = get_full_rank_range(range)
+    raw_values = shape_data(data, queue='comp', input_method=input_method, region=region, hero_id=hero_id).set_index('tier')[rate]
+
+    adjusted_weights = weights.loc[range] / weights.loc[range].sum()
+
+    weighted_elements = {}
+    for rank in rank_range:
+        weighted_elements[rank] = raw_values[rank] * adjusted_weights[rank]
+
+    return pd.Series(weighted_elements).sum() # type: ignore
