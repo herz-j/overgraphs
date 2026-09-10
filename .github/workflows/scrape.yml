@@ -36,6 +36,7 @@ jobs:
 
       - run: uv sync --no-dev
 
+      # solves the rank weights and rebuilds data/index.json as part of the same run
       - name: Fetch the rates
         env:
           SNAPSHOT_DATE: ${{ inputs.date }}
@@ -45,17 +46,6 @@ jobs:
           else
             uv run python -m overgraphs.scraper
           fi
-
-      - name: Solve the rank weights
-        env:
-          SNAPSHOT_DATE: ${{ inputs.date }}
-        run: |
-          uv run python -c '
-          import os
-          from overgraphs import parse, scraper
-          date = os.environ.get("SNAPSHOT_DATE") or scraper.today_utc()
-          print(parse.write_rank_weights(date))
-          '
 
       - name: Commit the snapshot
         run: |

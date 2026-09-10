@@ -1,33 +1,33 @@
 {
   "snapshot": "2026-09-09",
-  "fetched_at": "2026-09-09T09:16:56Z",
+  "fetched_at": "2026-09-09T10:07:54Z",
   "patch": "18.53.1",
   "combinations": [
     {
       "queue": "comp",
       "input_method": "controller",
-      "fetched_at": "2026-09-09T09:16:46Z",
+      "fetched_at": "2026-09-09T10:07:44Z",
       "patch": "18.53.1",
       "rows": 1431
     },
     {
       "queue": "comp",
       "input_method": "mnk",
-      "fetched_at": "2026-09-09T09:16:01Z",
+      "fetched_at": "2026-09-09T10:06:59Z",
       "patch": "18.53.1",
       "rows": 1431
     },
     {
       "queue": "qp",
       "input_method": "controller",
-      "fetched_at": "2026-09-09T09:16:56Z",
+      "fetched_at": "2026-09-09T10:07:54Z",
       "patch": "18.53.1",
       "rows": 159
     },
     {
       "queue": "qp",
       "input_method": "mnk",
-      "fetched_at": "2026-09-09T09:16:51Z",
+      "fetched_at": "2026-09-09T10:07:49Z",
       "patch": "18.53.1",
       "rows": 159
     }
@@ -783,9 +783,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "ana",
-      "pickrate": 12.2,
-      "winrate": 50,
-      "banrate": 5.5
+      "pickrate": 12.9,
+      "winrate": 48.7,
+      "banrate": 5.3
     },
     {
       "queue": "comp",
@@ -793,9 +793,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "anran",
-      "pickrate": 9.3,
-      "winrate": 50.7,
-      "banrate": 30.6
+      "pickrate": 9.9,
+      "winrate": 52.3,
+      "banrate": 29.1
     },
     {
       "queue": "comp",
@@ -803,9 +803,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "ashe",
-      "pickrate": 9.2,
-      "winrate": 49.9,
-      "banrate": 0.3
+      "pickrate": 8.9,
+      "winrate": 49.6,
+      "banrate": 0.6
     },
     {
       "queue": "comp",
@@ -813,8 +813,8 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "baptiste",
-      "pickrate": 3.9,
-      "winrate": 51.7,
+      "pickrate": 4.7,
+      "winrate": 45.7,
       "banrate": 0.1
     },
     {
@@ -823,9 +823,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "bastion",
-      "pickrate": 21.1,
-      "winrate": 51.4,
-      "banrate": 3.9
+      "pickrate": 19.7,
+      "winrate": 48,
+      "banrate": 3.8
     },
     {
       "queue": "comp",
@@ -833,8 +833,8 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "brigitte",
-      "pickrate": 3.2,
-      "winrate": 55.1,
+      "pickrate": 3.4,
+      "winrate": 50.2,
       "banrate": 0.2
     },
     {
@@ -844,157 +844,7 @@
       "tier": "bronze",
       "hero_id": "cassidy",
       "pickrate": 9,
-      "winrate": 50.5,
-      "banrate": 0.6
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "dmon",
-      "pickrate": 8.6,
-      "winrate": 59.1,
-      "banrate": 18.2
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "domina",
-      "pickrate": 5.9,
-      "winrate": 44.9,
-      "banrate": 4
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "doomfist",
-      "pickrate": 2.8,
-      "winrate": 54,
-      "banrate": 11.6
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "dva",
-      "pickrate": 11.3,
-      "winrate": 47,
-      "banrate": 2.9
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "echo",
-      "pickrate": 4.2,
-      "winrate": 46.2,
-      "banrate": 0.8
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "emre",
-      "pickrate": 8.1,
-      "winrate": 48.1,
-      "banrate": 0.1
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "freja",
-      "pickrate": 6.9,
-      "winrate": 47.1,
-      "banrate": 3.2
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "genji",
-      "pickrate": 6.6,
-      "winrate": 55.2,
-      "banrate": 3.7
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "hanzo",
-      "pickrate": 7.4,
-      "winrate": 45.3,
-      "banrate": 0.6
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "hazard",
-      "pickrate": 2.7,
-      "winrate": 59.4,
-      "banrate": 0.4
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "illari",
-      "pickrate": 5.5,
-      "winrate": 48.6,
-      "banrate": 0.1
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "jetpack-cat",
-      "pickrate": 5.5,
-      "winrate": 47.6,
-      "banrate": 57.2
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "junker-queen",
-      "pickrate": 3.7,
-      "winrate": 50.1,
-      "banrate": 0.2
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "junkrat",
-      "pickrate": 14.3,
-      "winrate": 50.6,
-      "banrate": 7.9
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "bronze",
-      "hero_id": "juno",
-      "pickrate": 34,
-      "winrate": 48.8,
+      "winrate": 49.7,
       "banrate": 0.9
     },
     {
@@ -1002,29 +852,59 @@
       "input_method": "mnk",
       "region": "americas",
       "tier": "bronze",
-      "hero_id": "kiriko",
-      "pickrate": 22.5,
-      "winrate": 50.1,
-      "banrate": 0.8
+      "hero_id": "dmon",
+      "pickrate": 11.1,
+      "winrate": 55.5,
+      "banrate": 17.2
     },
     {
       "queue": "comp",
       "input_method": "mnk",
       "region": "americas",
       "tier": "bronze",
-      "hero_id": "lifeweaver",
-      "pickrate": 13.7,
-      "winrate": 52.7,
-      "banrate": 0.1
+      "hero_id": "domina",
+      "pickrate": 5.6,
+      "winrate": 48.9,
+      "banrate": 5.7
     },
     {
       "queue": "comp",
       "input_method": "mnk",
       "region": "americas",
       "tier": "bronze",
-      "hero_id": "lucio",
-      "pickrate": 8.2,
-      "winrate": 45.9,
+      "hero_id": "doomfist",
+      "pickrate": 3,
+      "winrate": 53.9,
+      "banrate": 13.6
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "dva",
+      "pickrate": 10.8,
+      "winrate": 44.8,
+      "banrate": 3.2
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "echo",
+      "pickrate": 4.6,
+      "winrate": 46.6,
+      "banrate": 0.7
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "emre",
+      "pickrate": 7.5,
+      "winrate": 46.7,
       "banrate": 0.2
     },
     {
@@ -1032,10 +912,130 @@
       "input_method": "mnk",
       "region": "americas",
       "tier": "bronze",
+      "hero_id": "freja",
+      "pickrate": 7.3,
+      "winrate": 48.9,
+      "banrate": 2
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "genji",
+      "pickrate": 6.8,
+      "winrate": 53,
+      "banrate": 3.3
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "hanzo",
+      "pickrate": 7.5,
+      "winrate": 49.5,
+      "banrate": 0.7
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "hazard",
+      "pickrate": 2.1,
+      "winrate": 49.2,
+      "banrate": 0.7
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "illari",
+      "pickrate": 5.3,
+      "winrate": 48.2,
+      "banrate": 0.2
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "jetpack-cat",
+      "pickrate": 6.5,
+      "winrate": 52.4,
+      "banrate": 46.8
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "junker-queen",
+      "pickrate": 3.2,
+      "winrate": 51.7,
+      "banrate": 0.4
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "junkrat",
+      "pickrate": 14.8,
+      "winrate": 50,
+      "banrate": 8
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "juno",
+      "pickrate": 29.3,
+      "winrate": 51,
+      "banrate": 0.8
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "kiriko",
+      "pickrate": 26.7,
+      "winrate": 47.1,
+      "banrate": 1.2
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "lifeweaver",
+      "pickrate": 11.6,
+      "winrate": 47.3,
+      "banrate": 0.2
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
+      "hero_id": "lucio",
+      "pickrate": 7.5,
+      "winrate": 49.8,
+      "banrate": 0.5
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "bronze",
       "hero_id": "mauga",
-      "pickrate": 5.1,
-      "winrate": 50.4,
-      "banrate": 23.7
+      "pickrate": 5.7,
+      "winrate": 47.2,
+      "banrate": 21.8
     },
     {
       "queue": "comp",
@@ -1043,9 +1043,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "mei",
-      "pickrate": 10.1,
-      "winrate": 54.5,
-      "banrate": 9.3
+      "pickrate": 9.5,
+      "winrate": 52.6,
+      "banrate": 10.8
     },
     {
       "queue": "comp",
@@ -1054,8 +1054,8 @@
       "tier": "bronze",
       "hero_id": "mercy",
       "pickrate": 23,
-      "winrate": 46,
-      "banrate": 6.1
+      "winrate": 47.3,
+      "banrate": 7.3
     },
     {
       "queue": "comp",
@@ -1063,9 +1063,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "mizuki",
-      "pickrate": 14.2,
-      "winrate": 54.9,
-      "banrate": 0.9
+      "pickrate": 15.8,
+      "winrate": 52.3,
+      "banrate": 1.1
     },
     {
       "queue": "comp",
@@ -1073,9 +1073,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "moira",
-      "pickrate": 36.9,
+      "pickrate": 36.3,
       "winrate": 51.4,
-      "banrate": 15.8
+      "banrate": 13.7
     },
     {
       "queue": "comp",
@@ -1083,9 +1083,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "orisa",
-      "pickrate": 14.9,
-      "winrate": 42,
-      "banrate": 9.5
+      "pickrate": 14.3,
+      "winrate": 45.6,
+      "banrate": 10.3
     },
     {
       "queue": "comp",
@@ -1093,9 +1093,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "pharah",
-      "pickrate": 5.1,
-      "winrate": 45.7,
-      "banrate": 6.8
+      "pickrate": 5.6,
+      "winrate": 50.2,
+      "banrate": 9.3
     },
     {
       "queue": "comp",
@@ -1103,9 +1103,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "ramattra",
-      "pickrate": 10.9,
-      "winrate": 53.6,
-      "banrate": 8.9
+      "pickrate": 11.3,
+      "winrate": 50.5,
+      "banrate": 9.5
     },
     {
       "queue": "comp",
@@ -1113,9 +1113,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "reaper",
-      "pickrate": 6.7,
-      "winrate": 53.5,
-      "banrate": 1.7
+      "pickrate": 7.1,
+      "winrate": 51.8,
+      "banrate": 2.2
     },
     {
       "queue": "comp",
@@ -1123,9 +1123,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "reinhardt",
-      "pickrate": 12.3,
-      "winrate": 50.2,
-      "banrate": 5.8
+      "pickrate": 10.3,
+      "winrate": 54.1,
+      "banrate": 6
     },
     {
       "queue": "comp",
@@ -1133,9 +1133,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "roadhog",
-      "pickrate": 4.6,
-      "winrate": 40.9,
-      "banrate": 9.4
+      "pickrate": 4.8,
+      "winrate": 46.1,
+      "banrate": 9.3
     },
     {
       "queue": "comp",
@@ -1143,9 +1143,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "shion",
-      "pickrate": 10,
-      "winrate": 47.7,
-      "banrate": 1.4
+      "pickrate": 11.1,
+      "winrate": 48.5,
+      "banrate": 1.5
     },
     {
       "queue": "comp",
@@ -1153,9 +1153,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "sierra",
-      "pickrate": 18.2,
-      "winrate": 48.8,
-      "banrate": 31.7
+      "pickrate": 16.5,
+      "winrate": 49.8,
+      "banrate": 33.8
     },
     {
       "queue": "comp",
@@ -1163,9 +1163,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "sigma",
-      "pickrate": 9.9,
-      "winrate": 52.1,
-      "banrate": 4
+      "pickrate": 10.3,
+      "winrate": 49.3,
+      "banrate": 4.9
     },
     {
       "queue": "comp",
@@ -1174,7 +1174,7 @@
       "tier": "bronze",
       "hero_id": "sojourn",
       "pickrate": 11.6,
-      "winrate": 43.7,
+      "winrate": 44.3,
       "banrate": 0.3
     },
     {
@@ -1183,9 +1183,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "soldier-76",
-      "pickrate": 15.8,
-      "winrate": 49.6,
-      "banrate": 0.6
+      "pickrate": 15.9,
+      "winrate": 49.1,
+      "banrate": 0.7
     },
     {
       "queue": "comp",
@@ -1193,9 +1193,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "sombra",
-      "pickrate": 2.4,
-      "winrate": 45.4,
-      "banrate": 72.9
+      "pickrate": 2.2,
+      "winrate": 51.3,
+      "banrate": 74.3
     },
     {
       "queue": "comp",
@@ -1203,9 +1203,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "symmetra",
-      "pickrate": 2.6,
-      "winrate": 47.8,
-      "banrate": 3
+      "pickrate": 3.3,
+      "winrate": 51.4,
+      "banrate": 4.3
     },
     {
       "queue": "comp",
@@ -1213,9 +1213,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "torbjorn",
-      "pickrate": 6.3,
-      "winrate": 57.5,
-      "banrate": 0.8
+      "pickrate": 6.7,
+      "winrate": 53,
+      "banrate": 0.9
     },
     {
       "queue": "comp",
@@ -1224,8 +1224,8 @@
       "tier": "bronze",
       "hero_id": "tracer",
       "pickrate": 3.8,
-      "winrate": 55.2,
-      "banrate": 9
+      "winrate": 50.7,
+      "banrate": 8.4
     },
     {
       "queue": "comp",
@@ -1233,9 +1233,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "vendetta",
-      "pickrate": 4,
-      "winrate": 55.8,
-      "banrate": 4.5
+      "pickrate": 4.1,
+      "winrate": 52.6,
+      "banrate": 5.1
     },
     {
       "queue": "comp",
@@ -1243,9 +1243,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "venture",
-      "pickrate": 2.3,
-      "winrate": 50.3,
-      "banrate": 0.2
+      "pickrate": 2.4,
+      "winrate": 51.9,
+      "banrate": 0.5
     },
     {
       "queue": "comp",
@@ -1253,9 +1253,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "widowmaker",
-      "pickrate": 5.5,
-      "winrate": 47.5,
-      "banrate": 9.1
+      "pickrate": 4.1,
+      "winrate": 47.6,
+      "banrate": 7.9
     },
     {
       "queue": "comp",
@@ -1263,9 +1263,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "winston",
-      "pickrate": 3.5,
-      "winrate": 58.6,
-      "banrate": 4.4
+      "pickrate": 3.2,
+      "winrate": 49.8,
+      "banrate": 4.3
     },
     {
       "queue": "comp",
@@ -1273,9 +1273,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "wrecking-ball",
-      "pickrate": 1.9,
-      "winrate": 55.1,
-      "banrate": 11.2
+      "pickrate": 2,
+      "winrate": 51.6,
+      "banrate": 10.1
     },
     {
       "queue": "comp",
@@ -1284,8 +1284,8 @@
       "tier": "bronze",
       "hero_id": "wuyang",
       "pickrate": 6.3,
-      "winrate": 42.1,
-      "banrate": 0.2
+      "winrate": 49.5,
+      "banrate": 0.1
     },
     {
       "queue": "comp",
@@ -1294,8 +1294,8 @@
       "tier": "bronze",
       "hero_id": "zarya",
       "pickrate": 2.2,
-      "winrate": 45.6,
-      "banrate": 45.1
+      "winrate": 51,
+      "banrate": 47.2
     },
     {
       "queue": "comp",
@@ -1303,9 +1303,9 @@
       "region": "americas",
       "tier": "bronze",
       "hero_id": "zenyatta",
-      "pickrate": 10.9,
-      "winrate": 54.5,
-      "banrate": 0.9
+      "pickrate": 10.8,
+      "winrate": 52.2,
+      "banrate": 1.2
     },
     {
       "queue": "comp",
@@ -3433,9 +3433,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "ana",
-      "pickrate": 39.3,
-      "winrate": 52.2,
-      "banrate": 10.6
+      "pickrate": 40.1,
+      "winrate": 49.6,
+      "banrate": 10
     },
     {
       "queue": "comp",
@@ -3443,9 +3443,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "anran",
-      "pickrate": 5.3,
-      "winrate": 51.8,
-      "banrate": 9.5
+      "pickrate": 5.4,
+      "winrate": 50.9,
+      "banrate": 10.5
     },
     {
       "queue": "comp",
@@ -3453,9 +3453,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "ashe",
-      "pickrate": 10.2,
-      "winrate": 54.2,
-      "banrate": 1.3
+      "pickrate": 11.1,
+      "winrate": 51.5,
+      "banrate": 1.4
     },
     {
       "queue": "comp",
@@ -3463,9 +3463,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "baptiste",
-      "pickrate": 9.7,
-      "winrate": 49,
-      "banrate": 0.2
+      "pickrate": 6.8,
+      "winrate": 46.7,
+      "banrate": 0.1
     },
     {
       "queue": "comp",
@@ -3473,8 +3473,8 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "bastion",
-      "pickrate": 8.1,
-      "winrate": 46.4,
+      "pickrate": 8.4,
+      "winrate": 47.9,
       "banrate": 4
     },
     {
@@ -3483,9 +3483,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "brigitte",
-      "pickrate": 9.2,
-      "winrate": 52.4,
-      "banrate": 0.5
+      "pickrate": 6.4,
+      "winrate": 49.8,
+      "banrate": 0.3
     },
     {
       "queue": "comp",
@@ -3493,9 +3493,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "cassidy",
-      "pickrate": 25.8,
-      "winrate": 45.8,
-      "banrate": 15.3
+      "pickrate": 25.9,
+      "winrate": 45.9,
+      "banrate": 14.3
     },
     {
       "queue": "comp",
@@ -3503,9 +3503,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "dmon",
-      "pickrate": 8.8,
-      "winrate": 55.6,
-      "banrate": 32.5
+      "pickrate": 14.4,
+      "winrate": 54.6,
+      "banrate": 19.5
     },
     {
       "queue": "comp",
@@ -3513,9 +3513,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "domina",
-      "pickrate": 3,
-      "winrate": 56.3,
-      "banrate": 1.3
+      "pickrate": 2.4,
+      "winrate": 50.3,
+      "banrate": 1.1
     },
     {
       "queue": "comp",
@@ -3523,9 +3523,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "doomfist",
-      "pickrate": 10.6,
-      "winrate": 44.5,
-      "banrate": 17
+      "pickrate": 10.1,
+      "winrate": 51.1,
+      "banrate": 17.1
     },
     {
       "queue": "comp",
@@ -3533,9 +3533,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "dva",
-      "pickrate": 5.4,
-      "winrate": 48.5,
-      "banrate": 6.3
+      "pickrate": 5,
+      "winrate": 44.8,
+      "banrate": 7.7
     },
     {
       "queue": "comp",
@@ -3543,9 +3543,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "echo",
-      "pickrate": 4.2,
-      "winrate": 47.7,
-      "banrate": 0.2
+      "pickrate": 4.3,
+      "winrate": 50.8,
+      "banrate": 0.4
     },
     {
       "queue": "comp",
@@ -3553,8 +3553,8 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "emre",
-      "pickrate": 6.4,
-      "winrate": 49,
+      "pickrate": 7,
+      "winrate": 48.2,
       "banrate": 0.2
     },
     {
@@ -3563,9 +3563,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "freja",
-      "pickrate": 4,
-      "winrate": 45.1,
-      "banrate": 47.3
+      "pickrate": 6.1,
+      "winrate": 50.7,
+      "banrate": 52.2
     },
     {
       "queue": "comp",
@@ -3573,9 +3573,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "genji",
-      "pickrate": 15,
-      "winrate": 52.7,
-      "banrate": 3.8
+      "pickrate": 16.3,
+      "winrate": 51.8,
+      "banrate": 3.3
     },
     {
       "queue": "comp",
@@ -3583,9 +3583,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "hanzo",
-      "pickrate": 6,
-      "winrate": 50.7,
-      "banrate": 1.3
+      "pickrate": 6.5,
+      "winrate": 50.1,
+      "banrate": 1.1
     },
     {
       "queue": "comp",
@@ -3593,9 +3593,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "hazard",
-      "pickrate": 5,
-      "winrate": 53.8,
-      "banrate": 6.6
+      "pickrate": 5.1,
+      "winrate": 51.3,
+      "banrate": 7.4
     },
     {
       "queue": "comp",
@@ -3603,8 +3603,8 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "illari",
-      "pickrate": 3.2,
-      "winrate": 48.3,
+      "pickrate": 3.7,
+      "winrate": 49.5,
       "banrate": 0.1
     },
     {
@@ -3613,9 +3613,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "jetpack-cat",
-      "pickrate": 7.4,
-      "winrate": 51.4,
-      "banrate": 60
+      "pickrate": 8.6,
+      "winrate": 55.2,
+      "banrate": 52.3
     },
     {
       "queue": "comp",
@@ -3624,177 +3624,7 @@
       "tier": "diamond",
       "hero_id": "junker-queen",
       "pickrate": 4.8,
-      "winrate": 55.1,
-      "banrate": 0.4
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "junkrat",
-      "pickrate": 6.2,
-      "winrate": 55.5,
-      "banrate": 1.7
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "juno",
-      "pickrate": 23,
-      "winrate": 48.9,
-      "banrate": 0.2
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "kiriko",
-      "pickrate": 32.5,
-      "winrate": 43.4,
-      "banrate": 7.2
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "lifeweaver",
-      "pickrate": 10,
-      "winrate": 48.3,
-      "banrate": 0.8
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "lucio",
-      "pickrate": 7.2,
-      "winrate": 54.6,
-      "banrate": 0.2
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "mauga",
-      "pickrate": 4.9,
-      "winrate": 45.7,
-      "banrate": 31.4
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "mei",
-      "pickrate": 5.4,
-      "winrate": 48.2,
-      "banrate": 0.8
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "mercy",
-      "pickrate": 12.3,
-      "winrate": 50.8,
-      "banrate": 9.7
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "mizuki",
-      "pickrate": 11,
-      "winrate": 48.5,
-      "banrate": 13.2
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "moira",
-      "pickrate": 16.8,
-      "winrate": 52.1,
-      "banrate": 1.1
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "orisa",
-      "pickrate": 6.3,
-      "winrate": 43.9,
-      "banrate": 3.6
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "pharah",
-      "pickrate": 3.8,
-      "winrate": 49.7,
-      "banrate": 2.6
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "ramattra",
-      "pickrate": 4.8,
-      "winrate": 45.4,
-      "banrate": 3.6
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "reaper",
-      "pickrate": 9,
-      "winrate": 51.1,
-      "banrate": 1.8
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "reinhardt",
-      "pickrate": 9.1,
-      "winrate": 50.6,
-      "banrate": 0.9
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "roadhog",
-      "pickrate": 6.9,
-      "winrate": 50.2,
-      "banrate": 28.8
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "shion",
-      "pickrate": 11.1,
-      "winrate": 50.2,
+      "winrate": 52.5,
       "banrate": 0.6
     },
     {
@@ -3802,10 +3632,180 @@
       "input_method": "mnk",
       "region": "americas",
       "tier": "diamond",
+      "hero_id": "junkrat",
+      "pickrate": 5,
+      "winrate": 51.9,
+      "banrate": 1.1
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "juno",
+      "pickrate": 21.5,
+      "winrate": 51.5,
+      "banrate": 0.3
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "kiriko",
+      "pickrate": 38.6,
+      "winrate": 46.3,
+      "banrate": 8.1
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "lifeweaver",
+      "pickrate": 7.9,
+      "winrate": 48.7,
+      "banrate": 0.6
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "lucio",
+      "pickrate": 5.7,
+      "winrate": 50.7,
+      "banrate": 0.3
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "mauga",
+      "pickrate": 5.2,
+      "winrate": 50.4,
+      "banrate": 39.6
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "mei",
+      "pickrate": 5.6,
+      "winrate": 49.2,
+      "banrate": 1.3
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "mercy",
+      "pickrate": 13.9,
+      "winrate": 50.5,
+      "banrate": 9.3
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "mizuki",
+      "pickrate": 11.6,
+      "winrate": 48.9,
+      "banrate": 14.7
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "moira",
+      "pickrate": 16.2,
+      "winrate": 48.1,
+      "banrate": 0.8
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "orisa",
+      "pickrate": 6.1,
+      "winrate": 44,
+      "banrate": 4.7
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "pharah",
+      "pickrate": 4,
+      "winrate": 52.9,
+      "banrate": 2.8
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "ramattra",
+      "pickrate": 5.1,
+      "winrate": 45.9,
+      "banrate": 4
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "reaper",
+      "pickrate": 8.9,
+      "winrate": 49.6,
+      "banrate": 1.4
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "reinhardt",
+      "pickrate": 8.9,
+      "winrate": 50.6,
+      "banrate": 1.4
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "roadhog",
+      "pickrate": 6.7,
+      "winrate": 47.2,
+      "banrate": 26.5
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "shion",
+      "pickrate": 12.1,
+      "winrate": 51.1,
+      "banrate": 0.8
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
       "hero_id": "sierra",
-      "pickrate": 6.5,
-      "winrate": 53.4,
-      "banrate": 3.3
+      "pickrate": 4.6,
+      "winrate": 46.5,
+      "banrate": 2.6
     },
     {
       "queue": "comp",
@@ -3813,9 +3813,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "sigma",
-      "pickrate": 8,
-      "winrate": 52.1,
-      "banrate": 3.5
+      "pickrate": 7.6,
+      "winrate": 49.5,
+      "banrate": 4.6
     },
     {
       "queue": "comp",
@@ -3823,9 +3823,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "sojourn",
-      "pickrate": 16.2,
-      "winrate": 43,
-      "banrate": 2.7
+      "pickrate": 17,
+      "winrate": 46,
+      "banrate": 2.4
     },
     {
       "queue": "comp",
@@ -3833,9 +3833,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "soldier-76",
-      "pickrate": 16,
-      "winrate": 51.5,
-      "banrate": 0.4
+      "pickrate": 16.7,
+      "winrate": 50.3,
+      "banrate": 0.3
     },
     {
       "queue": "comp",
@@ -3843,9 +3843,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "sombra",
-      "pickrate": 4.6,
-      "winrate": 49.4,
-      "banrate": 3.7
+      "pickrate": 4,
+      "winrate": 47.3,
+      "banrate": 4.9
     },
     {
       "queue": "comp",
@@ -3853,9 +3853,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "symmetra",
-      "pickrate": 1.8,
-      "winrate": 44.9,
-      "banrate": 0.7
+      "pickrate": 2.2,
+      "winrate": 51.7,
+      "banrate": 1.1
     },
     {
       "queue": "comp",
@@ -3863,9 +3863,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "torbjorn",
-      "pickrate": 4.3,
-      "winrate": 52.7,
-      "banrate": 0.7
+      "pickrate": 4,
+      "winrate": 51.3,
+      "banrate": 0.3
     },
     {
       "queue": "comp",
@@ -3873,9 +3873,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "tracer",
-      "pickrate": 16.4,
-      "winrate": 50,
-      "banrate": 9.6
+      "pickrate": 14.6,
+      "winrate": 51.4,
+      "banrate": 10.4
     },
     {
       "queue": "comp",
@@ -3883,9 +3883,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "vendetta",
-      "pickrate": 5.2,
-      "winrate": 50.5,
-      "banrate": 3
+      "pickrate": 2.9,
+      "winrate": 52,
+      "banrate": 0.9
     },
     {
       "queue": "comp",
@@ -3893,8 +3893,8 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "venture",
-      "pickrate": 2.5,
-      "winrate": 55,
+      "pickrate": 2.4,
+      "winrate": 52.5,
       "banrate": 0.4
     },
     {
@@ -3903,28 +3903,8 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "widowmaker",
-      "pickrate": 6,
-      "winrate": 48.6,
-      "banrate": 9.8
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "winston",
-      "pickrate": 10.2,
-      "winrate": 51.5,
-      "banrate": 3.5
-    },
-    {
-      "queue": "comp",
-      "input_method": "mnk",
-      "region": "americas",
-      "tier": "diamond",
-      "hero_id": "wrecking-ball",
-      "pickrate": 6.2,
-      "winrate": 48.7,
+      "pickrate": 5.2,
+      "winrate": 51.7,
       "banrate": 9.4
     },
     {
@@ -3932,10 +3912,30 @@
       "input_method": "mnk",
       "region": "americas",
       "tier": "diamond",
+      "hero_id": "winston",
+      "pickrate": 6.7,
+      "winrate": 48.6,
+      "banrate": 1.9
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
+      "hero_id": "wrecking-ball",
+      "pickrate": 5.3,
+      "winrate": 49,
+      "banrate": 10.6
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "region": "americas",
+      "tier": "diamond",
       "hero_id": "wuyang",
-      "pickrate": 7.9,
-      "winrate": 51.8,
-      "banrate": 0.2
+      "pickrate": 7.8,
+      "winrate": 52.2,
+      "banrate": 0.1
     },
     {
       "queue": "comp",
@@ -3943,9 +3943,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "zarya",
-      "pickrate": 6.2,
-      "winrate": 44.7,
-      "banrate": 21.4
+      "pickrate": 6.6,
+      "winrate": 49.5,
+      "banrate": 25.3
     },
     {
       "queue": "comp",
@@ -3953,9 +3953,9 @@
       "region": "americas",
       "tier": "diamond",
       "hero_id": "zenyatta",
-      "pickrate": 10.6,
-      "winrate": 49.7,
-      "banrate": 2.7
+      "pickrate": 11.1,
+      "winrate": 52.8,
+      "banrate": 3.6
     },
     {
       "queue": "comp",
@@ -16153,9 +16153,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "ana",
-      "pickrate": 18.1,
-      "winrate": 47.8,
-      "banrate": 5.5
+      "pickrate": 17.6,
+      "winrate": 47.3,
+      "banrate": 6.2
     },
     {
       "queue": "comp",
@@ -16163,9 +16163,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "anran",
-      "pickrate": 8.4,
-      "winrate": 51.4,
-      "banrate": 11.1
+      "pickrate": 8.5,
+      "winrate": 50.8,
+      "banrate": 10.7
     },
     {
       "queue": "comp",
@@ -16173,9 +16173,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "ashe",
-      "pickrate": 13.4,
-      "winrate": 52.2,
-      "banrate": 1.5
+      "pickrate": 13.2,
+      "winrate": 50.8,
+      "banrate": 1.7
     },
     {
       "queue": "comp",
@@ -16184,8 +16184,8 @@
       "tier": "gold",
       "hero_id": "baptiste",
       "pickrate": 6.7,
-      "winrate": 50.4,
-      "banrate": 0.3
+      "winrate": 47.7,
+      "banrate": 0.2
     },
     {
       "queue": "comp",
@@ -16193,8 +16193,8 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "bastion",
-      "pickrate": 21.2,
-      "winrate": 48.4,
+      "pickrate": 21.8,
+      "winrate": 48.5,
       "banrate": 11.4
     },
     {
@@ -16203,8 +16203,8 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "brigitte",
-      "pickrate": 4.2,
-      "winrate": 51.6,
+      "pickrate": 3.8,
+      "winrate": 49.9,
       "banrate": 0.1
     },
     {
@@ -16213,9 +16213,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "cassidy",
-      "pickrate": 10,
-      "winrate": 47.4,
-      "banrate": 1
+      "pickrate": 10.4,
+      "winrate": 48.7,
+      "banrate": 1.1
     },
     {
       "queue": "comp",
@@ -16223,9 +16223,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "dmon",
-      "pickrate": 7.2,
-      "winrate": 58.6,
-      "banrate": 6.7
+      "pickrate": 10.6,
+      "winrate": 53.8,
+      "banrate": 8.1
     },
     {
       "queue": "comp",
@@ -16233,9 +16233,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "domina",
-      "pickrate": 5.2,
-      "winrate": 50.2,
-      "banrate": 5.2
+      "pickrate": 4.5,
+      "winrate": 48.7,
+      "banrate": 5.5
     },
     {
       "queue": "comp",
@@ -16243,9 +16243,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "doomfist",
-      "pickrate": 3.8,
-      "winrate": 51.1,
-      "banrate": 4.7
+      "pickrate": 3.7,
+      "winrate": 52.2,
+      "banrate": 4.6
     },
     {
       "queue": "comp",
@@ -16254,8 +16254,8 @@
       "tier": "gold",
       "hero_id": "dva",
       "pickrate": 10.7,
-      "winrate": 49.4,
-      "banrate": 7.5
+      "winrate": 48.2,
+      "banrate": 6.9
     },
     {
       "queue": "comp",
@@ -16264,8 +16264,8 @@
       "tier": "gold",
       "hero_id": "echo",
       "pickrate": 3.9,
-      "winrate": 48.2,
-      "banrate": 0.4
+      "winrate": 46.9,
+      "banrate": 0.3
     },
     {
       "queue": "comp",
@@ -16273,8 +16273,8 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "emre",
-      "pickrate": 7.5,
-      "winrate": 47.6,
+      "pickrate": 8.5,
+      "winrate": 47.1,
       "banrate": 0.2
     },
     {
@@ -16283,9 +16283,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "freja",
-      "pickrate": 5.9,
-      "winrate": 48.1,
-      "banrate": 2.5
+      "pickrate": 6.8,
+      "winrate": 48.7,
+      "banrate": 1.9
     },
     {
       "queue": "comp",
@@ -16293,9 +16293,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "genji",
-      "pickrate": 5.7,
-      "winrate": 53.2,
-      "banrate": 2
+      "pickrate": 6.1,
+      "winrate": 51.8,
+      "banrate": 2.3
     },
     {
       "queue": "comp",
@@ -16304,7 +16304,7 @@
       "tier": "gold",
       "hero_id": "hanzo",
       "pickrate": 6.7,
-      "winrate": 51.8,
+      "winrate": 50.2,
       "banrate": 0.4
     },
     {
@@ -16313,8 +16313,8 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "hazard",
-      "pickrate": 1.7,
-      "winrate": 56.8,
+      "pickrate": 1.5,
+      "winrate": 48.3,
       "banrate": 0.3
     },
     {
@@ -16323,8 +16323,8 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "illari",
-      "pickrate": 6.8,
-      "winrate": 50.8,
+      "pickrate": 7.4,
+      "winrate": 48.6,
       "banrate": 0.2
     },
     {
@@ -16333,9 +16333,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "jetpack-cat",
-      "pickrate": 9.7,
-      "winrate": 48.7,
-      "banrate": 24.7
+      "pickrate": 11.1,
+      "winrate": 52.4,
+      "banrate": 19.5
     },
     {
       "queue": "comp",
@@ -16343,9 +16343,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "junker-queen",
-      "pickrate": 3.2,
-      "winrate": 50.1,
-      "banrate": 0.2
+      "pickrate": 3.1,
+      "winrate": 50.5,
+      "banrate": 0.3
     },
     {
       "queue": "comp",
@@ -16355,7 +16355,7 @@
       "hero_id": "junkrat",
       "pickrate": 10.5,
       "winrate": 48.7,
-      "banrate": 2.6
+      "banrate": 2.3
     },
     {
       "queue": "comp",
@@ -16363,9 +16363,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "juno",
-      "pickrate": 31.2,
-      "winrate": 53.2,
-      "banrate": 0.7
+      "pickrate": 29.4,
+      "winrate": 51.6,
+      "banrate": 0.6
     },
     {
       "queue": "comp",
@@ -16373,9 +16373,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "kiriko",
-      "pickrate": 12.5,
-      "winrate": 43.5,
-      "banrate": 1.1
+      "pickrate": 14.3,
+      "winrate": 45.1,
+      "banrate": 1.2
     },
     {
       "queue": "comp",
@@ -16383,8 +16383,8 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "lifeweaver",
-      "pickrate": 14.8,
-      "winrate": 46.3,
+      "pickrate": 13.4,
+      "winrate": 47.5,
       "banrate": 0.3
     },
     {
@@ -16393,9 +16393,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "lucio",
-      "pickrate": 7.9,
-      "winrate": 49.6,
-      "banrate": 0.6
+      "pickrate": 8.1,
+      "winrate": 50.3,
+      "banrate": 0.5
     },
     {
       "queue": "comp",
@@ -16403,9 +16403,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "mauga",
-      "pickrate": 5.2,
-      "winrate": 42.8,
-      "banrate": 37
+      "pickrate": 6.1,
+      "winrate": 50,
+      "banrate": 37.1
     },
     {
       "queue": "comp",
@@ -16413,9 +16413,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "mei",
-      "pickrate": 11,
+      "pickrate": 10.8,
       "winrate": 50.1,
-      "banrate": 5.8
+      "banrate": 5
     },
     {
       "queue": "comp",
@@ -16423,9 +16423,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "mercy",
-      "pickrate": 20.1,
-      "winrate": 48.3,
-      "banrate": 14.3
+      "pickrate": 20.7,
+      "winrate": 47.9,
+      "banrate": 14.1
     },
     {
       "queue": "comp",
@@ -16433,9 +16433,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "mizuki",
-      "pickrate": 11.4,
-      "winrate": 51,
-      "banrate": 0.9
+      "pickrate": 12.5,
+      "winrate": 51.7,
+      "banrate": 1.6
     },
     {
       "queue": "comp",
@@ -16443,9 +16443,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "moira",
-      "pickrate": 37.4,
-      "winrate": 49.1,
-      "banrate": 6.7
+      "pickrate": 35.4,
+      "winrate": 49.4,
+      "banrate": 6.6
     },
     {
       "queue": "comp",
@@ -16453,8 +16453,8 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "orisa",
-      "pickrate": 17.7,
-      "winrate": 49.5,
+      "pickrate": 16.3,
+      "winrate": 48.4,
       "banrate": 24
     },
     {
@@ -16463,9 +16463,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "pharah",
-      "pickrate": 2.3,
-      "winrate": 46.2,
-      "banrate": 1
+      "pickrate": 2.5,
+      "winrate": 48.1,
+      "banrate": 1.1
     },
     {
       "queue": "comp",
@@ -16473,9 +16473,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "ramattra",
-      "pickrate": 10.7,
-      "winrate": 47.4,
-      "banrate": 8.1
+      "pickrate": 10.8,
+      "winrate": 48.7,
+      "banrate": 8.4
     },
     {
       "queue": "comp",
@@ -16483,9 +16483,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "reaper",
-      "pickrate": 9.8,
-      "winrate": 50.3,
-      "banrate": 2.3
+      "pickrate": 9.7,
+      "winrate": 50.9,
+      "banrate": 2.1
     },
     {
       "queue": "comp",
@@ -16493,9 +16493,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "reinhardt",
-      "pickrate": 10.3,
-      "winrate": 51,
-      "banrate": 2.4
+      "pickrate": 9.9,
+      "winrate": 52.3,
+      "banrate": 2.7
     },
     {
       "queue": "comp",
@@ -16503,9 +16503,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "roadhog",
-      "pickrate": 6.5,
-      "winrate": 48,
-      "banrate": 9.8
+      "pickrate": 6,
+      "winrate": 45.9,
+      "banrate": 9.4
     },
     {
       "queue": "comp",
@@ -16513,9 +16513,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "shion",
-      "pickrate": 7.7,
-      "winrate": 47.7,
-      "banrate": 0.6
+      "pickrate": 8.5,
+      "winrate": 49,
+      "banrate": 0.9
     },
     {
       "queue": "comp",
@@ -16523,9 +16523,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "sierra",
-      "pickrate": 15.3,
-      "winrate": 50.7,
-      "banrate": 33.6
+      "pickrate": 13.3,
+      "winrate": 49.7,
+      "banrate": 36.3
     },
     {
       "queue": "comp",
@@ -16533,9 +16533,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "sigma",
-      "pickrate": 9.3,
-      "winrate": 46.8,
-      "banrate": 4.4
+      "pickrate": 8.7,
+      "winrate": 47.8,
+      "banrate": 4.5
     },
     {
       "queue": "comp",
@@ -16543,9 +16543,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "sojourn",
-      "pickrate": 9.6,
-      "winrate": 43.4,
-      "banrate": 0.4
+      "pickrate": 9.7,
+      "winrate": 44.1,
+      "banrate": 0.5
     },
     {
       "queue": "comp",
@@ -16554,8 +16554,8 @@
       "tier": "gold",
       "hero_id": "soldier-76",
       "pickrate": 20.3,
-      "winrate": 50.1,
-      "banrate": 1.6
+      "winrate": 50.3,
+      "banrate": 1.7
     },
     {
       "queue": "comp",
@@ -16563,9 +16563,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "sombra",
-      "pickrate": 2.4,
-      "winrate": 53.1,
-      "banrate": 85.9
+      "pickrate": 2.2,
+      "winrate": 51.7,
+      "banrate": 86.1
     },
     {
       "queue": "comp",
@@ -16574,8 +16574,8 @@
       "tier": "gold",
       "hero_id": "symmetra",
       "pickrate": 4.2,
-      "winrate": 46.4,
-      "banrate": 22.2
+      "winrate": 49.6,
+      "banrate": 22.6
     },
     {
       "queue": "comp",
@@ -16583,9 +16583,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "torbjorn",
-      "pickrate": 10.3,
-      "winrate": 50.2,
-      "banrate": 4.9
+      "pickrate": 10,
+      "winrate": 53,
+      "banrate": 4.4
     },
     {
       "queue": "comp",
@@ -16594,8 +16594,8 @@
       "tier": "gold",
       "hero_id": "tracer",
       "pickrate": 3.9,
-      "winrate": 52.7,
-      "banrate": 8.2
+      "winrate": 52,
+      "banrate": 9.2
     },
     {
       "queue": "comp",
@@ -16603,9 +16603,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "vendetta",
-      "pickrate": 3,
-      "winrate": 53.3,
-      "banrate": 0.9
+      "pickrate": 2.4,
+      "winrate": 49.5,
+      "banrate": 0.5
     },
     {
       "queue": "comp",
@@ -16613,9 +16613,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "venture",
-      "pickrate": 1.9,
-      "winrate": 49.3,
-      "banrate": 0.1
+      "pickrate": 2,
+      "winrate": 50.8,
+      "banrate": 0.2
     },
     {
       "queue": "comp",
@@ -16623,8 +16623,8 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "widowmaker",
-      "pickrate": 5.4,
-      "winrate": 50.5,
+      "pickrate": 4.1,
+      "winrate": 48.8,
       "banrate": 7.4
     },
     {
@@ -16633,8 +16633,8 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "winston",
-      "pickrate": 2.6,
-      "winrate": 50.7,
+      "pickrate": 2.3,
+      "winrate": 47.3,
       "banrate": 1
     },
     {
@@ -16643,9 +16643,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "wrecking-ball",
-      "pickrate": 1.9,
-      "winrate": 46.7,
-      "banrate": 3.8
+      "pickrate": 2,
+      "winrate": 50.5,
+      "banrate": 3.4
     },
     {
       "queue": "comp",
@@ -16653,9 +16653,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "wuyang",
-      "pickrate": 3.5,
-      "winrate": 44.4,
-      "banrate": 0.2
+      "pickrate": 3.7,
+      "winrate": 49.3,
+      "banrate": 0.1
     },
     {
       "queue": "comp",
@@ -16663,9 +16663,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "zarya",
-      "pickrate": 4.1,
-      "winrate": 47.8,
-      "banrate": 50.9
+      "pickrate": 4,
+      "winrate": 49.5,
+      "banrate": 53.3
     },
     {
       "queue": "comp",
@@ -16673,9 +16673,9 @@
       "region": "americas",
       "tier": "gold",
       "hero_id": "zenyatta",
-      "pickrate": 15.7,
-      "winrate": 54.3,
-      "banrate": 1.9
+      "pickrate": 15.8,
+      "winrate": 53.5,
+      "banrate": 1.8
     },
     {
       "queue": "comp",
@@ -26753,9 +26753,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "ana",
-      "pickrate": 32.7,
-      "winrate": 48.4,
-      "banrate": 10.1
+      "pickrate": 31.8,
+      "winrate": 48.9,
+      "banrate": 10.5
     },
     {
       "queue": "comp",
@@ -26763,9 +26763,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "anran",
-      "pickrate": 6.1,
-      "winrate": 54.3,
-      "banrate": 6
+      "pickrate": 6.2,
+      "winrate": 51,
+      "banrate": 5.6
     },
     {
       "queue": "comp",
@@ -26773,9 +26773,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "ashe",
-      "pickrate": 16.1,
-      "winrate": 52.6,
-      "banrate": 5.7
+      "pickrate": 16.7,
+      "winrate": 52.9,
+      "banrate": 4.5
     },
     {
       "queue": "comp",
@@ -26783,9 +26783,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "baptiste",
-      "pickrate": 13.2,
-      "winrate": 52.7,
-      "banrate": 1.3
+      "pickrate": 12.7,
+      "winrate": 50.9,
+      "banrate": 1
     },
     {
       "queue": "comp",
@@ -26793,9 +26793,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "bastion",
-      "pickrate": 16.3,
-      "winrate": 47.9,
-      "banrate": 14.4
+      "pickrate": 16,
+      "winrate": 47.6,
+      "banrate": 15.3
     },
     {
       "queue": "comp",
@@ -26804,7 +26804,7 @@
       "tier": "emerald",
       "hero_id": "brigitte",
       "pickrate": 4.8,
-      "winrate": 51,
+      "winrate": 51.7,
       "banrate": 0.1
     },
     {
@@ -26813,9 +26813,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "cassidy",
-      "pickrate": 19.1,
-      "winrate": 47.2,
-      "banrate": 4.6
+      "pickrate": 19.6,
+      "winrate": 47,
+      "banrate": 5.4
     },
     {
       "queue": "comp",
@@ -26823,9 +26823,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "dmon",
-      "pickrate": 7.5,
-      "winrate": 58.8,
-      "banrate": 9.5
+      "pickrate": 9.7,
+      "winrate": 55.4,
+      "banrate": 6.7
     },
     {
       "queue": "comp",
@@ -26833,8 +26833,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "domina",
-      "pickrate": 4,
-      "winrate": 52.1,
+      "pickrate": 3.2,
+      "winrate": 48.9,
       "banrate": 1.4
     },
     {
@@ -26843,9 +26843,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "doomfist",
-      "pickrate": 7.4,
-      "winrate": 52.1,
-      "banrate": 6.5
+      "pickrate": 7.5,
+      "winrate": 50.9,
+      "banrate": 5.6
     },
     {
       "queue": "comp",
@@ -26853,9 +26853,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "dva",
-      "pickrate": 8.1,
-      "winrate": 51.5,
-      "banrate": 37.6
+      "pickrate": 7.6,
+      "winrate": 51.3,
+      "banrate": 42
     },
     {
       "queue": "comp",
@@ -26863,8 +26863,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "echo",
-      "pickrate": 2.6,
-      "winrate": 47.4,
+      "pickrate": 2.9,
+      "winrate": 50.2,
       "banrate": 0.1
     },
     {
@@ -26873,9 +26873,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "emre",
-      "pickrate": 7.7,
-      "winrate": 48.1,
-      "banrate": 0.1
+      "pickrate": 8.2,
+      "winrate": 47.2,
+      "banrate": 0.2
     },
     {
       "queue": "comp",
@@ -26883,9 +26883,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "freja",
-      "pickrate": 4.7,
-      "winrate": 44.1,
-      "banrate": 4.6
+      "pickrate": 6.1,
+      "winrate": 49.3,
+      "banrate": 3.2
     },
     {
       "queue": "comp",
@@ -26893,9 +26893,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "genji",
-      "pickrate": 9.5,
-      "winrate": 52.9,
-      "banrate": 3.8
+      "pickrate": 10,
+      "winrate": 51.6,
+      "banrate": 2.9
     },
     {
       "queue": "comp",
@@ -26903,9 +26903,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "hanzo",
-      "pickrate": 7.3,
-      "winrate": 51.3,
-      "banrate": 0.6
+      "pickrate": 7,
+      "winrate": 49.9,
+      "banrate": 0.5
     },
     {
       "queue": "comp",
@@ -26914,8 +26914,8 @@
       "tier": "emerald",
       "hero_id": "hazard",
       "pickrate": 3.3,
-      "winrate": 50.9,
-      "banrate": 0.8
+      "winrate": 51.3,
+      "banrate": 1.1
     },
     {
       "queue": "comp",
@@ -26923,9 +26923,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "illari",
-      "pickrate": 7.7,
-      "winrate": 50,
-      "banrate": 0.1
+      "pickrate": 7.9,
+      "winrate": 50.4,
+      "banrate": 0.2
     },
     {
       "queue": "comp",
@@ -26933,9 +26933,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "jetpack-cat",
-      "pickrate": 13.8,
-      "winrate": 51,
-      "banrate": 15.9
+      "pickrate": 15.6,
+      "winrate": 52.8,
+      "banrate": 12.1
     },
     {
       "queue": "comp",
@@ -26943,8 +26943,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "junker-queen",
-      "pickrate": 3,
-      "winrate": 46.7,
+      "pickrate": 2.9,
+      "winrate": 50.3,
       "banrate": 0.1
     },
     {
@@ -26953,9 +26953,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "junkrat",
-      "pickrate": 6.2,
-      "winrate": 48.6,
-      "banrate": 0.8
+      "pickrate": 5.1,
+      "winrate": 50,
+      "banrate": 0.5
     },
     {
       "queue": "comp",
@@ -26963,8 +26963,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "juno",
-      "pickrate": 24.4,
-      "winrate": 51.1,
+      "pickrate": 22.5,
+      "winrate": 51.6,
       "banrate": 0.1
     },
     {
@@ -26973,9 +26973,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "kiriko",
-      "pickrate": 18.1,
-      "winrate": 43.9,
-      "banrate": 1.8
+      "pickrate": 21.7,
+      "winrate": 44.3,
+      "banrate": 1.9
     },
     {
       "queue": "comp",
@@ -26983,8 +26983,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "lifeweaver",
-      "pickrate": 15.4,
-      "winrate": 46.8,
+      "pickrate": 12.7,
+      "winrate": 47.2,
       "banrate": 0.4
     },
     {
@@ -26994,7 +26994,7 @@
       "tier": "emerald",
       "hero_id": "lucio",
       "pickrate": 5.8,
-      "winrate": 55.4,
+      "winrate": 51.7,
       "banrate": 0.5
     },
     {
@@ -27003,9 +27003,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "mauga",
-      "pickrate": 4.8,
-      "winrate": 47.1,
-      "banrate": 54.6
+      "pickrate": 6,
+      "winrate": 51.9,
+      "banrate": 56.7
     },
     {
       "queue": "comp",
@@ -27013,9 +27013,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "mei",
-      "pickrate": 7.8,
+      "pickrate": 6.8,
       "winrate": 48.5,
-      "banrate": 1.8
+      "banrate": 1.5
     },
     {
       "queue": "comp",
@@ -27023,9 +27023,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "mercy",
-      "pickrate": 15.2,
-      "winrate": 54.1,
-      "banrate": 27
+      "pickrate": 16,
+      "winrate": 50.5,
+      "banrate": 28.5
     },
     {
       "queue": "comp",
@@ -27033,9 +27033,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "mizuki",
-      "pickrate": 9.7,
-      "winrate": 50,
-      "banrate": 2.8
+      "pickrate": 10.6,
+      "winrate": 49.9,
+      "banrate": 2.9
     },
     {
       "queue": "comp",
@@ -27043,8 +27043,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "moira",
-      "pickrate": 21.8,
-      "winrate": 47.7,
+      "pickrate": 21.4,
+      "winrate": 47.3,
       "banrate": 1.9
     },
     {
@@ -27053,9 +27053,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "orisa",
-      "pickrate": 14.1,
-      "winrate": 49,
-      "banrate": 29.5
+      "pickrate": 13.5,
+      "winrate": 48.6,
+      "banrate": 29.4
     },
     {
       "queue": "comp",
@@ -27063,9 +27063,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "pharah",
-      "pickrate": 1.7,
-      "winrate": 48.8,
-      "banrate": 0.6
+      "pickrate": 1.8,
+      "winrate": 50.6,
+      "banrate": 0.7
     },
     {
       "queue": "comp",
@@ -27073,9 +27073,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "ramattra",
-      "pickrate": 6.6,
-      "winrate": 46.4,
-      "banrate": 4.3
+      "pickrate": 6.2,
+      "winrate": 45.3,
+      "banrate": 4.2
     },
     {
       "queue": "comp",
@@ -27083,9 +27083,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "reaper",
-      "pickrate": 11.8,
-      "winrate": 50.5,
-      "banrate": 2.9
+      "pickrate": 12.2,
+      "winrate": 50,
+      "banrate": 3.1
     },
     {
       "queue": "comp",
@@ -27093,9 +27093,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "reinhardt",
-      "pickrate": 10.1,
-      "winrate": 50.4,
-      "banrate": 1.2
+      "pickrate": 9.8,
+      "winrate": 50.9,
+      "banrate": 1.1
     },
     {
       "queue": "comp",
@@ -27103,9 +27103,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "roadhog",
-      "pickrate": 10.3,
-      "winrate": 46.7,
-      "banrate": 12.3
+      "pickrate": 10.1,
+      "winrate": 46.9,
+      "banrate": 12.6
     },
     {
       "queue": "comp",
@@ -27113,38 +27113,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "shion",
-      "pickrate": 6.8,
-      "winrate": 50.9,
-      "banrate": 0.4
-    },
-    {
-      "queue": "comp",
-      "input_method": "controller",
-      "region": "europe",
-      "tier": "emerald",
-      "hero_id": "sierra",
-      "pickrate": 9.6,
-      "winrate": 47.6,
-      "banrate": 3.6
-    },
-    {
-      "queue": "comp",
-      "input_method": "controller",
-      "region": "europe",
-      "tier": "emerald",
-      "hero_id": "sigma",
-      "pickrate": 8.2,
-      "winrate": 49.1,
-      "banrate": 2.3
-    },
-    {
-      "queue": "comp",
-      "input_method": "controller",
-      "region": "europe",
-      "tier": "emerald",
-      "hero_id": "sojourn",
-      "pickrate": 10.3,
-      "winrate": 47.8,
+      "pickrate": 7,
+      "winrate": 49.7,
       "banrate": 0.3
     },
     {
@@ -27152,10 +27122,40 @@
       "input_method": "controller",
       "region": "europe",
       "tier": "emerald",
+      "hero_id": "sierra",
+      "pickrate": 7.8,
+      "winrate": 46.8,
+      "banrate": 3.9
+    },
+    {
+      "queue": "comp",
+      "input_method": "controller",
+      "region": "europe",
+      "tier": "emerald",
+      "hero_id": "sigma",
+      "pickrate": 8.1,
+      "winrate": 48.1,
+      "banrate": 2.8
+    },
+    {
+      "queue": "comp",
+      "input_method": "controller",
+      "region": "europe",
+      "tier": "emerald",
+      "hero_id": "sojourn",
+      "pickrate": 11,
+      "winrate": 45.7,
+      "banrate": 0.5
+    },
+    {
+      "queue": "comp",
+      "input_method": "controller",
+      "region": "europe",
+      "tier": "emerald",
       "hero_id": "soldier-76",
-      "pickrate": 27,
-      "winrate": 49.5,
-      "banrate": 2
+      "pickrate": 27.7,
+      "winrate": 50.3,
+      "banrate": 2.5
     },
     {
       "queue": "comp",
@@ -27163,9 +27163,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "sombra",
-      "pickrate": 3.7,
-      "winrate": 46.3,
-      "banrate": 65.3
+      "pickrate": 3.6,
+      "winrate": 50.3,
+      "banrate": 64
     },
     {
       "queue": "comp",
@@ -27173,9 +27173,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "symmetra",
-      "pickrate": 2.9,
-      "winrate": 48.3,
-      "banrate": 4.1
+      "pickrate": 2.8,
+      "winrate": 49.6,
+      "banrate": 4.3
     },
     {
       "queue": "comp",
@@ -27183,9 +27183,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "torbjorn",
-      "pickrate": 5.1,
-      "winrate": 50.7,
-      "banrate": 1.2
+      "pickrate": 4.9,
+      "winrate": 50.2,
+      "banrate": 1.1
     },
     {
       "queue": "comp",
@@ -27193,9 +27193,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "tracer",
-      "pickrate": 7.2,
-      "winrate": 51.9,
-      "banrate": 9.3
+      "pickrate": 7.8,
+      "winrate": 52.7,
+      "banrate": 9
     },
     {
       "queue": "comp",
@@ -27203,9 +27203,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "vendetta",
-      "pickrate": 2.1,
-      "winrate": 55.1,
-      "banrate": 0
+      "pickrate": 1.5,
+      "winrate": 49.9,
+      "banrate": 0.1
     },
     {
       "queue": "comp",
@@ -27214,7 +27214,7 @@
       "tier": "emerald",
       "hero_id": "venture",
       "pickrate": 1.5,
-      "winrate": 56.6,
+      "winrate": 50.8,
       "banrate": 0.1
     },
     {
@@ -27223,9 +27223,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "widowmaker",
-      "pickrate": 6.9,
-      "winrate": 52.6,
-      "banrate": 37.5
+      "pickrate": 5.8,
+      "winrate": 53.4,
+      "banrate": 37.4
     },
     {
       "queue": "comp",
@@ -27233,8 +27233,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "winston",
-      "pickrate": 4.1,
-      "winrate": 49.4,
+      "pickrate": 3.4,
+      "winrate": 48.4,
       "banrate": 0.6
     },
     {
@@ -27243,9 +27243,9 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "wrecking-ball",
-      "pickrate": 3.3,
-      "winrate": 50.2,
-      "banrate": 3.4
+      "pickrate": 3.6,
+      "winrate": 49.1,
+      "banrate": 2.8
     },
     {
       "queue": "comp",
@@ -27253,8 +27253,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "wuyang",
-      "pickrate": 3.5,
-      "winrate": 49.2,
+      "pickrate": 3.6,
+      "winrate": 50,
       "banrate": 0.1
     },
     {
@@ -27263,8 +27263,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "zarya",
-      "pickrate": 5.3,
-      "winrate": 42.7,
+      "pickrate": 5.1,
+      "winrate": 45.2,
       "banrate": 24
     },
     {
@@ -27273,8 +27273,8 @@
       "region": "europe",
       "tier": "emerald",
       "hero_id": "zenyatta",
-      "pickrate": 13.9,
-      "winrate": 50.9,
+      "pickrate": 12.8,
+      "winrate": 52.4,
       "banrate": 1.7
     },
     {

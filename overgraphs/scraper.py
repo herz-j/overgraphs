@@ -244,6 +244,22 @@ def scan_snapshots() -> list[dict]:
     return entries
 
 
+def days_missing_weights(snapshots: list[dict]) -> list[str]:
+    # the rank weights are solved from comp rates, so a comp snapshot with no
+    # weights.json beside it is a half-finished day
+    return [s["date"] for s in snapshots
+            if "weights" not in s
+            and any(c.get("queue") == "comp" for c in s.get("combinations", []))]
+
+
+def warn_missing_weights(index: dict) -> None:
+    # the index is rebuilt from whatever is on disk, so a day whose weights were
+    # never solved reads as having none — say so rather than writing it quietly
+    for date in days_missing_weights(index["snapshots"]):
+        print(f"  ! {date}: comp rates but no {WEIGHTS_FILE}, "
+              f"so index.json reads as having none")
+
+
 def write_index() -> dict:
     snapshots = scan_snapshots()
     dated = [s for s in snapshots if "path" in s]
@@ -807,6 +823,14 @@ def scrape_combination(
 
     previous = previous_rows(date, queue, input_method)
     blocking, warnings = audit(all_rows, heroes, tiers, regions, queue, previous)
+
+    # Space for analyse.pickrate_validity_check() — Jonathan's, not written yet.
+    # The audit above checks the shape of the data, not whether it adds up: pick
+    # rates in each region/tier group should total ~500% (five players a team),
+    # and on 2026-09-10 Asia grandmaster came to 742% and 1308% and sailed through.
+    # Whatever groups it flags get appended to `blocking` here, so a bad group is
+    # refused rather than saved. Import analyse locally, as with parse in main().
+
     if not report_audit(blocking, warnings, force):
         return None
 
@@ -935,7 +959,9 @@ def main() -> None:
     if args.list_snapshots or args.reindex:
         for line in migrate():
             print(f"  {line}")
-        print_snapshots(write_index())
+        index = write_index()
+        print_snapshots(index)
+        warn_missing_weights(index)
         return
 
     date = args.date or today_utc()
@@ -1015,8 +1041,22 @@ def main() -> None:
         # this went, so leave it alone for the map path too
         return
 
+    if not args.maps:
+        # the weights are derived from the rates in this very snapshot, so they
+        # belong to this run: a scrape that stops short leaves the day looking
+        # finished while index.json says it has no weights
+        from overgraphs import parse  # local import: parse imports this module
+        print("\nSolving the rank weights...")
+        try:
+            print(f"  wrote {relative(parse.write_rank_weights(date))}")
+        except Exception as err:
+            # the snapshot is the irreplaceable half — keep it and complain loudly
+            # rather than taking the run down and losing the day's rates
+            print(f"  ! rank weights not solved: {err}")
+
     index = write_index()
     print(f"\ndata/index.json: {len(index['snapshots'])} snapshot(s), latest {index['latest']}")
+    warn_missing_weights(index)
 
 
 if __name__ == "__main__":
