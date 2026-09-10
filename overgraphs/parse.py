@@ -7,8 +7,8 @@ import pandas as pd
 
 DATA_DIR = Path(__file__).parent.parent / "data"
 
-def resolve_snapshot(date:str | None) -> Path:
-    """Fetches the path of the most recent snapshot if None is passed. If a specific date is passed, checks to make sure that it exists before returning it."""
+def resolve_index(date: str | None) -> dict:
+    """Finds the index entry that matches the given date."""
 
     with open(DATA_DIR / "index.json") as f:
         index = json.load(f)
@@ -19,28 +19,53 @@ def resolve_snapshot(date:str | None) -> Path:
     if date not in entries:
         raise ValueError(f"No snapshot for {date}. Snapshots exist for: {sorted(entries)}")
 
-    return DATA_DIR / entries[date]['path']
+    return entries[date]
 
-def resolve_weights(date:str | None)  -> Path:
-    pass
+def get_snapshot_path(date:str | None) -> Path:
+    """Fetches the path of the most recent snapshot if None is passed. If a specific date is passed, checks to make sure that it exists before returning it."""
+    return DATA_DIR / resolve_index(date)['path']
+
+def get_weights_path(date:str)  -> Path:
+    """Fetches the path of the specified weights file.""" 
+    return DATA_DIR / resolve_index(date)['weights']
 
 # loads the json snapshot into a dict 
 def read_snapshot(date: str | None = None) -> dict:
     """Returns a dict corresponding to the snapshot of the given date, or of the most recent scrape if no date is specified."""
 
-    with open(resolve_snapshot(date)) as f:
+    with open(get_snapshot_path(date)) as f:
         snapshot = json.load(f)
 
     return snapshot
+
+def read_weights(date: str | None = None) -> dict:
+    "Returns a weights file matching the passed date string as a dictionary"
+
+    with open(get_weights_path(date)) as f:
+        weights_file = json.load(f)
+
+    return weights_file
 
 def parse_snapshot(snapshot: dict) -> pd.DataFrame:
     data = pd.DataFrame(snapshot['rows'])
     data = analyse.add_roles_column(data, snapshot['heroes'])
     return data
 
+def parse_weights(weights_file: dict, input_method: str, region: str) -> pd.DataFrame:
+
+    combinations = weights_dict['combinations']
+
+    regions = next(
+        (c['regions'] for c in combinations if c.get('input_method') == input_method), {}
+        )
+    return regions[region]['weights']
+
 def fetch_snapshot(date: str | None = None) -> pd.DataFrame:
     """Returns a DataFrame corresponding to the snapshot of the given date, or of the most recent scrape if no date is specified"""
     return parse_snapshot(read_snapshot(date))
+
+def fetch_weights(date: str | None = None, input_method: str = 'mnk', region: str = 'all') -> pd.DataFrame:
+    return parse_weights(read_weights(date), input_method, region)
 
 # not to be confused with analyse.rank_weights, which does the maths of figuring out what the rates should be, whereas this function takes in a scraped file and spits out the corresponding rank weights unsing analyse.rank_weights
 def write_rank_weights(date: str) -> Path:
@@ -81,7 +106,7 @@ def write_rank_weights(date: str) -> Path:
     }
 
     # sits next to the scrape.json from which it was derived
-    out_path = resolve_snapshot(date).with_name(scraper.WEIGHTS_FILE)
+    out_path = get_snapshot_path(date).with_name(scraper.WEIGHTS_FILE)
     tmp = out_path.with_name(out_path.name + ".tmp")
     tmp.write_text(json.dumps(output, indent=2), encoding="utf-8")
     os.replace(tmp, out_path)
