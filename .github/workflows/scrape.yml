@@ -28,9 +28,11 @@ jobs:
       # Playwright downloaded and thrown away on every job.
       UV_NO_DEV: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v5
+      # setup-uv stopped publishing floating major tags at v8, so this has to
+      # be an exact version.
+      - uses: astral-sh/setup-uv@v10.1.0
         with:
           enable-cache: true
 

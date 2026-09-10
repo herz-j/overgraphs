@@ -35,9 +35,11 @@ jobs:
       # Playwright downloaded and thrown away on every job.
       UV_NO_DEV: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v5
+      # setup-uv stopped publishing floating major tags at v8, so this has to
+      # be an exact version.
+      - uses: astral-sh/setup-uv@v10.1.0
         with:
           enable-cache: true
 
@@ -56,13 +58,13 @@ jobs:
       # it already works here. wrangler.jsonc says what to upload and where it
       # is served.
       - name: Deploy to Cloudflare
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@v4
         with:
-          # The action still defaults to wrangler 3, which predates
-          # assets-only Workers and rejects wrangler.jsonc for having no
-          # `main` script. Latest 4.x rather than an exact pin: majors are
-          # where the breaking changes are, and nothing here should need a
-          # manual version bump to keep working.
+          # The action's default is the newest wrangler, whatever major that
+          # is. Latest 4.x rather than an exact pin: majors are where the
+          # breaking changes are, and nothing here should need a manual
+          # version bump to keep working. (Wrangler 3 and older reject
+          # wrangler.jsonc outright — they predate assets-only Workers.)
           wranglerVersion: "4"
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
