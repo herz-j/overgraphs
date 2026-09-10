@@ -32,23 +32,27 @@ def shape_data(
     return data
 
 def add_presence_column(data:pd.DataFrame) -> pd.DataFrame:
-    data['presence'] = data['pickrate'] + data['banrate']
-    return data
+    df = data.copy()
+    df['presence'] = df['pickrate'] + df['banrate']
+    return df
 
 def add_availability_adjusted_pickrate_column(data: pd.DataFrame) -> pd.DataFrame:
-    data['AAPR'] = ( (data['pickrate'] / (100 - data['banrate'])) * 100 ).round(1)
-    return data
+    df = data.copy()
+    df['AAPR'] = ( (df['pickrate'] / (100 - df['banrate'])) * 100 ).round(1)
+    return df
 
 def add_fear_factor_column(data: pd.DataFrame) -> pd.DataFrame:
+    df = data.copy()
     keys = ['queue', 'input_method', 'region', 'tier']
-    ranks = data.groupby(keys)[['winrate', 'banrate']].rank(ascending=True)
-    data['fear_factor'] = (((ranks['banrate'] - ranks['winrate']) / data['hero_id'].nunique()) * 100).round(1)
-    return data
+    ranks = df.groupby(keys)[['winrate', 'banrate']].rank(ascending=True)
+    df['fear_factor'] = (((ranks['banrate'] - ranks['winrate']) / df['hero_id'].nunique()) * 100).round(1)
+    return df
 
 def add_roles_column(data: pd.DataFrame, hero_dict: dict) -> pd.DataFrame:
+    df = data.copy()
     heroes = list( hero_dict.keys() )
     roles = {h : hero_dict[h]['role'] for h in heroes}
-    data['role'] = data['hero_id'].map(roles)
+    df['role'] = df['hero_id'].map(roles)
     return data
 
 def order_tiers(data: pd.DataFrame) -> pd.DataFrame:
@@ -79,6 +83,6 @@ def generate_rank_weights(data: pd.DataFrame, queue: str, input_method: str, reg
     return weights, fit
 
 def generate_region_all_data(data: pd.DataFrame):
-    return data.groupby(REGION_ALL_KEY).mean(numeric_only=True).round(1).reset_index()
+    return data.groupby(REGION_ALL_KEY).mean(numeric_only=True, skipna=False).round(1).reset_index()
 
 
