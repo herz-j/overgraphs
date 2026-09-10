@@ -83,7 +83,7 @@ def write_rank_weights(date: str) -> Path:
         for region in constants.REGIONS:
             weights, fit = analyse.generate_rank_weights(data, queue, input_method, region)
             regions[region] = {
-                'weights' : weights.round(6).to_dict(),
+                'weights': weights.round(6).to_dict() if weights is not None else None,
                 'fit' : fit
             }
 

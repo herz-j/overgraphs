@@ -53,7 +53,7 @@ def add_roles_column(data: pd.DataFrame, hero_dict: dict) -> pd.DataFrame:
     heroes = list( hero_dict.keys() )
     roles = {h : hero_dict[h]['role'] for h in heroes}
     df['role'] = df['hero_id'].map(roles)
-    return data
+    return df
 
 def order_tiers(data: pd.DataFrame) -> pd.DataFrame:
     data['tier'] = pd.Categorical(data['tier'], categories=(['all'] + list(constants.RANKS)), ordered=True)
@@ -65,7 +65,7 @@ def generate_rank_weights(data: pd.DataFrame, queue: str, input_method: str, reg
     # checks for missing data
     holes = wide[wide.isna().any(axis=1)].index.tolist()
     if holes:
-        raise ValueError(f"{region}: missing rates for {', '.join(holes)}")
+        return None, {'heroes': int(len(wide)), 'missing': holes}
 
     A = wide[list(constants.RANKS)]
     b = wide['all']
