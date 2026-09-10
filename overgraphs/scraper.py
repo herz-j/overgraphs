@@ -1046,6 +1046,9 @@ def main() -> None:
         # belong to this run: a scrape that stops short leaves the day looking
         # finished while index.json says it has no weights
         from overgraphs import parse  # local import: parse imports this module
+        # parse finds snapshots through index.json, so today has to be listed
+        # before it can be read; the index is rebuilt again below to add the weights
+        write_index()
         print("\nSolving the rank weights...")
         try:
             print(f"  wrote {relative(parse.write_rank_weights(date))}")
