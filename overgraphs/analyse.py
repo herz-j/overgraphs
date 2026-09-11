@@ -54,7 +54,7 @@ def add_fear_factor_column(data: pd.DataFrame) -> pd.DataFrame:
     keys = ['queue', 'input_method', 'region', 'tier']
     ranks = data.groupby(keys)[['winrate', 'banrate']].rank(ascending=True)
     fear_factor = (((ranks['banrate'] - ranks['winrate']) / data['hero_id'].nunique()) * 100).round(1)
-    data.insert(len(data.columns), "fear_factor", fear_factor)
+    data['fear_factor'] = fear_factor
     return data
 
 def add_roles_column(data: pd.DataFrame, hero_dict: dict) -> pd.DataFrame:
