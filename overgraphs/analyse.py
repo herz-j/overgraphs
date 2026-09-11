@@ -4,6 +4,12 @@ import numpy as np
 
 REGION_ALL_KEY = ['queue', 'input_method', 'tier', 'hero_id', 'role']
 
+def insert_column_after(data: pd.DataFrame, column_name: str, column: pd.Series, insert_after: str) -> pd.DataFrame:
+    data = data.copy()
+    location = data.columns.get_loc(insert_after) + 1 # type: ignore
+    data.insert(location, column_name, column) # type: ignore
+    return data
+
 def shape_data(
         input: pd.DataFrame,
         queue: str | None = None,
@@ -32,28 +38,32 @@ def shape_data(
     return data
 
 def add_presence_column(data:pd.DataFrame) -> pd.DataFrame:
-    df = data.copy()
-    df['presence'] = df['pickrate'] + df['banrate']
-    return df
+    data = data.copy()
+    presence_col = data['pickrate'] + data['banrate']
+    data = insert_column_after(data, 'presence', presence_col, 'banrate')
+    return data
 
 def add_availability_adjusted_pickrate_column(data: pd.DataFrame) -> pd.DataFrame:
-    df = data.copy()
-    df['AAPR'] = ( (df['pickrate'] / (100 - df['banrate'])) * 100 ).round(1)
-    return df
+    data = data.copy()
+    aapr = ( (data['pickrate'] / (100 - data['banrate'])) * 100 ).round(1)
+    data = insert_column_after(data, 'aapr', aapr, 'pickrate')
+    return data
 
 def add_fear_factor_column(data: pd.DataFrame) -> pd.DataFrame:
-    df = data.copy()
+    data = data.copy()
     keys = ['queue', 'input_method', 'region', 'tier']
-    ranks = df.groupby(keys)[['winrate', 'banrate']].rank(ascending=True)
-    df['fear_factor'] = (((ranks['banrate'] - ranks['winrate']) / df['hero_id'].nunique()) * 100).round(1)
-    return df
+    ranks = data.groupby(keys)[['winrate', 'banrate']].rank(ascending=True)
+    fear_factor = (((ranks['banrate'] - ranks['winrate']) / data['hero_id'].nunique()) * 100).round(1)
+    data.insert(len(data.columns), "fear_factor", fear_factor)
+    return data
 
 def add_roles_column(data: pd.DataFrame, hero_dict: dict) -> pd.DataFrame:
-    df = data.copy()
+    data = data.copy()
     heroes = list( hero_dict.keys() )
     roles = {h : hero_dict[h]['role'] for h in heroes}
-    df['role'] = df['hero_id'].map(roles)
-    return df
+    role_column = data['hero_id'].map(roles)
+    data = insert_column_after(data, 'role', role_column, 'hero_id')
+    return data
 
 def order_tiers(data: pd.DataFrame) -> pd.DataFrame:
     data['tier'] = pd.Categorical(data['tier'], categories=(['all'] + list(constants.RANKS)), ordered=True)
