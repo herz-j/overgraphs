@@ -7,6 +7,22 @@
 <meta name="description" content="Pick, win and ban rates for every Overwatch hero, across ranks, regions and input methods.">
 <link rel="stylesheet" href="css/tokens.css">
 <link rel="stylesheet" href="css/site.css">
+<script>
+  // Inline, and in the head, because this has to happen before the first
+  // paint. Setting the theme from app.js instead would mean one frame of the
+  // wrong one, and between these two palettes that frame is a flash of the
+  // whole screen going from near-black to near-white.
+  //
+  // localStorage throws rather than returning null when a browser is set to
+  // block site data, so the whole thing is in a try — a locked-down browser
+  // should get the default theme, not a blank page.
+  try {
+    const saved = localStorage.getItem("overgraphs-theme");
+    if (saved === "dark" || saved === "light") {
+      document.documentElement.dataset.theme = saved;
+    }
+  } catch (ignored) {}
+</script>
 </head>
 <body class="loading">
 
@@ -15,11 +31,21 @@
     <p class="eyebrow">Overwatch stats, visualised</p>
     <h1>overgraphs</h1>
   </div>
-  <dl class="masthead-meta">
-    <div><dt>Patch</dt><dd id="patch">—</dd></div>
-    <div><dt>Snapshot</dt><dd id="snapshot">—</dd></div>
-    <div><dt>Fetched</dt><dd><time id="fetched">—</time></dd></div>
-  </dl>
+  <div class="masthead-side">
+    <dl class="masthead-meta">
+      <div><dt>Patch</dt><dd id="patch">—</dd></div>
+      <div><dt>Snapshot</dt><dd id="snapshot">—</dd></div>
+      <div><dt>Fetched</dt><dd><time id="fetched">—</time></dd></div>
+    </dl>
+    <!-- Both states spelled out rather than one button that flips. A single
+         button reading "Light" is ambiguous — it could be saying what you are
+         looking at or what you would get — and this is the same two-of-a-row
+         shape as the tabs, so it needs no explaining. -->
+    <div id="theme" class="theme-switch" role="group" aria-label="Theme">
+      <button type="button" class="theme-option" data-theme-choice="dark">Dark</button>
+      <button type="button" class="theme-option" data-theme-choice="light">Light</button>
+    </div>
+  </div>
 </header>
 
 <nav id="views" class="tabs" role="tablist" aria-label="Chart"></nav>

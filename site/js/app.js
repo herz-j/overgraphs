@@ -43,6 +43,7 @@ const state = { ...DEFAULTS, selected: new Set(), optionsOpen: false };
 
 let data;
 const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
 
 // -------------------------------------------------------------- url sharing
 
@@ -679,9 +680,56 @@ function update(patch) {
   render();
 }
 
+// -------------------------------------------------------------- theme
+
+// Deliberately not in `state` and not in the url, for the same reason
+// `optionsOpen` is not: it says how this browser likes to look at the page,
+// not what the page is showing. A link shared from light mode should arrive
+// showing the same chart, not impose a palette on whoever opens it.
+//
+// Nothing here has to redraw anything. Every colour in the charts is handed to
+// the SVG as `var(--something)` rather than resolved to a hex in JavaScript,
+// so moving the attribute on <html> is the whole of the change — the browser
+// recascades and the bars are a different colour. That was not planned for;
+// it is just what not putting colours in the JavaScript bought.
+const THEME_KEY = "overgraphs-theme";
+const THEMES = ["dark", "light"];   // first is the default
+
+function applyTheme(name) {
+  // Anything unrecognised lands on the default rather than being written to
+  // the attribute as-is. `data-theme="undefined"` matches no block in
+  // tokens.css, which CSS resolves by falling back to :root — so the page
+  // would look right while both buttons sat unpressed, which is the kind of
+  // half-broken that never gets noticed.
+  if (!THEMES.includes(name)) name = THEMES[0];
+  document.documentElement.dataset.theme = name;
+  for (const button of $$(".theme-option")) {
+    button.setAttribute("aria-pressed", String(button.dataset.themeChoice === name));
+  }
+}
+
+function initTheme() {
+  // index.html has already applied any stored choice, before the first paint.
+  // This only catches the buttons up to it and listens for a change — and it
+  // writes to storage only on a click, so that a visitor who never touched the
+  // switch still follows the default if the default ever moves.
+  applyTheme(document.documentElement.dataset.theme);
+  for (const button of $$(".theme-option")) {
+    button.addEventListener("click", () => {
+      applyTheme(button.dataset.themeChoice);
+      try { localStorage.setItem(THEME_KEY, button.dataset.themeChoice); } catch (ignored) {}
+    });
+  }
+}
+
 // -------------------------------------------------------------- boot
 
 async function main() {
+  // Before the fetch, and outside the try: the switch is furniture rather than
+  // data, and a day the scraper fails is the worst day for the page to also
+  // stop responding to a click.
+  initTheme();
+
   try {
     data = await load(".");
   } catch (error) {

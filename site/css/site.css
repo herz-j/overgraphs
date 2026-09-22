@@ -4,6 +4,20 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Two things the browser decides for itself, and both of them need telling
+   which way round the page is: `color-scheme` is what makes the scrollbar, the
+   <select> popup and the focus ring match the page instead of the OS.
+
+   The smoothing is the subtler one. Light text on a dark ground optically
+   fattens, and `antialiased` thins it back — which is why it has always been
+   on. Dark text on a light ground has the opposite problem, so the same
+   declaration makes it spindly. It belongs to the theme, not to the body. */
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
+
+[data-theme="dark"] { -webkit-font-smoothing: antialiased; }
+[data-theme="light"] { -webkit-font-smoothing: auto; }
+
 body {
   margin: 0;
   padding: clamp(20px, 4vw, 48px) clamp(16px, 4vw, 48px) 64px;
@@ -12,7 +26,6 @@ body {
   font-family: var(--font-display);
   font-size: 15px;
   line-height: 1.55;
-  -webkit-font-smoothing: antialiased;
   max-width: 1180px;
   margin-inline: auto;
 }
@@ -63,6 +76,17 @@ a:hover { text-decoration-color: var(--ink); }
   letter-spacing: -0.005em;
 }
 
+/* The meta and the theme switch travel together on the right, so the header
+   is two things — who this is, and what you are looking at — rather than
+   three competing for the same row. `flex-end` puts the switch on the same
+   baseline as the Patch/Snapshot values beside it. */
+.masthead-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 32px;
+}
+
 .masthead-meta { display: flex; gap: 32px; margin: 0; }
 .masthead-meta div { display: flex; flex-direction: column; gap: 3px; }
 .masthead-meta dt { margin: 0; }
@@ -72,6 +96,39 @@ a:hover { text-decoration-color: var(--ink); }
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   color: var(--dim);
+}
+
+/* --------------------------------------------------- theme switch */
+
+/* Quiet on purpose: this is a preference, not navigation, so it takes the
+   caption type the masthead labels use and sits at their weight. The tabs are
+   the only thing on the page allowed to look like the main control. */
+.theme-switch {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+
+.theme-option {
+  padding: 5px 11px;
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.theme-option:hover { color: var(--ink); }
+.theme-option[aria-pressed="true"] {
+  background: var(--raised);
+  color: var(--ink);
+  cursor: default;
 }
 
 /* ------------------------------------------------------------ tabs */
@@ -618,7 +675,7 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
   background: var(--raised);
   border: 1px solid var(--rule);
   border-radius: 4px;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.5);
+  box-shadow: 0 8px 24px var(--shadow);
   pointer-events: none;
 }
 

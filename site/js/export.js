@@ -118,6 +118,15 @@ function build(card, meta) {
   // which language a foreign element is written in.
   frame.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
   frame.style.width = `${WIDTH}px`;
+  // The theme has to be restated, not inherited. On the page the tokens come
+  // from <html data-theme="...">, but the copy that goes into the image is a
+  // loose fragment inside an <svg> — and inside that svg the root element is
+  // the <svg>, not the page's <html>, so there is nothing above the frame
+  // carrying the attribute. Left off, every export would come out in whatever
+  // theme :root happens to declare, however the site was set when it was
+  // clicked. This is why theme.py emits a block for the active theme as well
+  // as the other one: both names have to be sayable.
+  frame.dataset.theme = document.documentElement.dataset.theme;
 
   const head = frame.appendChild(document.createElement("div"));
   head.className = "export-head";

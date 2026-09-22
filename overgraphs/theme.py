@@ -91,9 +91,15 @@ FALLBACK = {
 # --------------------------------------------------------------------------
 # Colour
 # --------------------------------------------------------------------------
-# "Broadcast" — esports telemetry. Dark is the only theme that ships; `light`
-# exists so the structure can hold a second one, and its role colours are
-# validated, but nothing renders with it today.
+# "Broadcast" — esports telemetry. Both themes ship: dark is what the site
+# opens in, light is what a chart bound for Reddit is exported in, because a
+# near-black picture in a feed gets scrolled past.
+#
+# The grounds and the text below are checked for both. The *game* colours —
+# rank, region, role — are not: they were chosen against `surface` when there
+# was only one surface, and on a light ground most of them collapse. Gold on
+# #fbfbfa is 1.25:1. Fixing that is its own job; see the light-palette note
+# further down.
 #
 # Every value below has been checked, not eyeballed. The three role colours
 # clear a colourblind separation of 8 (OKLab dE x100, worst of protanopia and
@@ -118,6 +124,12 @@ THEMES = {
         "tank":    "#3987e5",
         "damage":  "#d95926",
         "support": "#199e70",
+        # the one non-hex token: what a tooltip casts. It lives here rather
+        # than in site.css because it is a colour, and site.css is not allowed
+        # to hold one. A shadow on a dark ground is a hole; on a light one it
+        # is a smudge, so the two themes are not the same value at a different
+        # opacity.
+        "shadow":  "rgb(0 0 0 / 0.5)",
     },
     "light": {
         "surface": "#fbfbfa",
@@ -131,6 +143,7 @@ THEMES = {
         "tank":    "#2a78d6",
         "damage":  "#eb6834",
         "support": "#1baf7a",
+        "shadow":  "rgb(18 21 27 / 0.14)",
     },
 }
 
@@ -172,6 +185,53 @@ REGION_COLOURS = {
     "asia":     "#e15362",
     "europe":   "#0fc0b9",
 }
+
+# --------------------------------------------------------------------------
+# Unfinished: the light palette
+# --------------------------------------------------------------------------
+# "Bronze is Bronze on any background" is the assumption the two tables above
+# are built on, and shipping a light theme is what breaks it. It was true while
+# there was one surface to check against. Measured against #fbfbfa instead of
+# #0a0c10, contrast on the same eight values:
+#
+#     bronze       3.04      silver     1.57      gold     1.25
+#     platinum     1.16      emerald    2.26      diamond  1.94
+#     master       1.87      grandmaster 3.61
+#
+#     americas     3.62      asia       3.61      europe   2.19
+#
+# Platinum at 1.16 is not a pale chip, it is a blank one — go to Hero Overview
+# in light mode and the word PLATINUM is not there. The reason is not that the
+# colours are bad: it is that lightness has to flip. A colour readable on
+# near-black is light, and a light colour on near-white is nothing. Every value
+# above is doing exactly what it was chosen to do.
+#
+# Two grounds make it worse than eight bad numbers. `surface` and `raised` are
+# #fbfbfa and #ffffff — a step of 1.035, against dark's 1.16 — so a hero chip
+# and a hover band both disappear, and `line` is 2.51 where the dark theme
+# deliberately holds control borders at 3:1.
+#
+# So there are three jobs here and they are one job, because the constraints
+# fight each other and solving them one at a time gives back the collisions the
+# original nudging removed:
+#
+#   1. a light-ground rank set and region set, holding 4.5:1 on both light
+#      grounds, while keeping the separations the comment above bought — 10
+#      within a family, 7 across the two, worst of normal, protanopia and
+#      deuteranopia
+#   2. a `raised` that is a visible step from `surface` rather than 1.035
+#   3. `line` back over 3:1
+#
+# And one decision before any of it: whether these stay one table or become
+# two. Two tables is the honest answer to "Bronze is Bronze" being false, and
+# it is also two things to keep in step. The charts do not care — rank_colours()
+# is the only way in, and it can take a theme argument the way role_colours()
+# already does.
+#
+# Nothing on the site reads a rank or region colour except the Hero Overview
+# chips and the rank-curve key, so the blast radius is small and the work is
+# measurable: a script that prints the table above for a candidate set is the
+# whole of the feedback loop.
 
 
 def _check(table: dict[str, str], expected: tuple[str, ...], what: str) -> None:
@@ -403,9 +463,15 @@ def to_css(font_base: str | None = None) -> str:
     game += "".join(f"  --region-{k}: {v};\n" for k, v in region_colours().items())
     out.append(root.rstrip("}\n") + "\n" + fonts + game + "}\n")
 
+    # Every theme gets a block, including the active one, even though :root
+    # already carries its values. The reason is the export: the PNG is a copy
+    # of the card wrapped in an <svg>, and inside that svg the `:root` is the
+    # <svg> element rather than the page's <html>. So the exported fragment
+    # cannot inherit the theme — it has to state it, and it can only state a
+    # theme that has a selector to name. Without a "dark" block, asking for
+    # dark explicitly would silently get whatever ACTIVE happened to be.
     for name in THEMES:
-        if name != ACTIVE:
-            out.append(_block(f'[data-theme="{name}"]', name))
+        out.append(_block(f'[data-theme="{name}"]', name))
 
     return "\n".join(out)
 

@@ -11,6 +11,9 @@
 - [x] github actions
 - [x] hosting, cloudflare, gzip etc
 - [ ] reddit promotions
+- [ ] light palette: rank + region colours for a light ground, a `raised` that
+      is actually a step up from `surface`, and `line` back over 3:1 — see the
+      note at the bottom of the colour section in theme.py
 - [ ] add path entries for the weights files into index
 - [ ] retrain claude
 - [ ] reorganise repo around the fact that it is now a web development project, oops
