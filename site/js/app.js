@@ -708,18 +708,37 @@ function applyTheme(name) {
   }
 }
 
+// Wrapped because localStorage throws rather than returning null when a
+// browser is set to block site data — the same reason the head of index.html
+// guards its read.
+function storedTheme() {
+  try { return localStorage.getItem(THEME_KEY); } catch (ignored) { return null; }
+}
+
 function initTheme() {
-  // index.html has already applied any stored choice, before the first paint.
-  // This only catches the buttons up to it and listens for a change — and it
-  // writes to storage only on a click, so that a visitor who never touched the
-  // switch still follows the default if the default ever moves.
+  // index.html has already settled the theme before the first paint — stored
+  // choice, else the visitor's system setting. This catches the buttons up to
+  // whatever it decided and listens from there.
   applyTheme(document.documentElement.dataset.theme);
+
   for (const button of $$(".theme-option")) {
     button.addEventListener("click", () => {
       applyTheme(button.dataset.themeChoice);
+      // Written only on a click, which is what makes a click mean something:
+      // until there is a stored value the system setting is still in charge,
+      // and reading it back is how the listener below knows to stand down.
       try { localStorage.setItem(THEME_KEY, button.dataset.themeChoice); } catch (ignored) {}
     });
   }
+
+  // A laptop that turns light at sunrise should turn the page with it, but
+  // only for someone who has not said otherwise. Checked at the moment the
+  // event arrives rather than captured up front, so clicking the switch during
+  // a session stops this immediately.
+  window.matchMedia?.("(prefers-color-scheme: light)")
+    .addEventListener("change", (event) => {
+      if (storedTheme() === null) applyTheme(event.matches ? "light" : "dark");
+    });
 }
 
 // -------------------------------------------------------------- boot

@@ -132,11 +132,20 @@ THEMES = {
         "shadow":  "rgb(0 0 0 / 0.5)",
     },
     "light": {
-        "surface": "#fbfbfa",
+        # The page is an off-white and the raised things are pure white, which
+        # is the opposite way round from dark but the same idea: `raised` is
+        # one visible step away from the page. It has to be spent deliberately.
+        # The first light theme had #fbfbfa over #ffffff — a step of 1.035,
+        # against dark's 1.16 — and at that distance a hero chip, a hover band
+        # and the lit half of the theme switch were all simply not there.
+        "surface": "#eeedea",   # step to `raised` is 1.17, matching dark's 1.16
         "raised":  "#ffffff",
-        "rule":    "#e3e4e8",
-        "grid":    "#ececef",
-        "line":    "#9aa1ae",
+        # Both hairlines are set to the ratio dark holds against its own
+        # surface rather than to a value that looked right, because darkening
+        # `surface` is what put the old pair (1.09 and 1.01) out of sight.
+        "rule":    "#d4d4d3",   # 1.27 on surface, as dark's 1.27
+        "grid":    "#dbdbda",   # 1.18 on surface, as dark's 1.18
+        "line":    "#767e8c",   # 3.5:1 — control borders are held to 3:1
         "ink":     "#12151b",
         "dim":     "#3f4653",
         "muted":   "#5f6675",
@@ -170,20 +179,39 @@ ACTIVE = "dark"
 # drifted most in character.
 
 RANK_COLOURS = {
-    "bronze":      "#ce7f21",   # official #cd7f32 — the smallest move of the set
-    "silver":      "#caccc4",
-    "gold":        "#fce42f",
-    "platinum":    "#d2efff",   # official #a5c9d3 — lifted well clear of silver
-    "emerald":     "#52bd86",
-    "diamond":     "#4cc3f7",
-    "master":      "#82ce43",   # official #5eca69 — the yellower half of the split
-    "grandmaster": "#9b66f5",
+    "dark": {
+        "bronze":      "#ce7f21",   # official #cd7f32 — the smallest move of the set
+        "silver":      "#caccc4",
+        "gold":        "#fce42f",
+        "platinum":    "#d2efff",   # official #a5c9d3 — lifted well clear of silver
+        "emerald":     "#52bd86",
+        "diamond":     "#4cc3f7",
+        "master":      "#82ce43",   # official #5eca69 — the yellower half of the split
+        "grandmaster": "#9b66f5",
+    },
+    "light": {
+        "bronze":      "LIGHT_bronze",
+        "silver":      "LIGHT_silver",
+        "gold":        "LIGHT_gold",
+        "platinum":    "LIGHT_platinum",
+        "emerald":     "LIGHT_emerald",
+        "diamond":     "LIGHT_diamond",
+        "master":      "LIGHT_master",
+        "grandmaster": "LIGHT_grandmaster",
+    },
 }
 
 REGION_COLOURS = {
-    "americas": "#ac68cc",
-    "asia":     "#e15362",
-    "europe":   "#0fc0b9",
+    "dark": {
+        "americas": "#ac68cc",
+        "asia":     "#e15362",
+        "europe":   "#0fc0b9",
+    },
+    "light": {
+        "americas": "LIGHT_americas",
+        "asia":     "LIGHT_asia",
+        "europe":   "LIGHT_europe",
+    },
 }
 
 # --------------------------------------------------------------------------
@@ -242,13 +270,20 @@ def _check(table: dict[str, str], expected: tuple[str, ...], what: str) -> None:
     and reports nowhere — the same silent-wrong-output failure register_fonts()
     exists to prevent, so it gets the same treatment.
     """
-    missing = [k for k in expected if k not in table]
-    extra = [k for k in table if k not in expected]
-    if missing or extra:
+    if set(table) != set(THEMES):
         raise ValueError(
-            f"{what} does not match constants.py — "
-            f"missing {missing or 'nothing'}, unexpected {extra or 'nothing'}"
+            f"{what} covers themes {sorted(table)}, but THEMES has "
+            f"{sorted(THEMES)} — a theme with no game colours would render "
+            f"every rank chip as an empty var()."
         )
+    for theme, values in table.items():
+        missing = [k for k in expected if k not in values]
+        extra = [k for k in values if k not in expected]
+        if missing or extra:
+            raise ValueError(
+                f"{what}[{theme!r}] does not match constants.py — "
+                f"missing {missing or 'nothing'}, unexpected {extra or 'nothing'}"
+            )
 
 
 _check(RANK_COLOURS, constants.RANKS, "RANK_COLOURS")
@@ -268,19 +303,41 @@ def role_colours(theme: str = ACTIVE) -> dict[str, str]:
     return {role: t[role] for role in constants.ROLES}
 
 
-def rank_colours() -> dict[str, str]:
+def rank_colours(theme: str = ACTIVE) -> dict[str, str]:
     """Rank -> hex, in competitive order rather than alphabetical.
 
-    No theme argument, unlike role_colours(): these are the same in every theme.
+    Takes a theme, the same as role_colours(). It did not use to: these came
+    from the game and the belief was that Bronze is Bronze on any background.
+    Shipping a light theme is what proved that false — see the note above the
+    tables.
+
     The order is the point — hand this straight to a chart and bronze through
     grandmaster comes out in the order a player expects.
     """
-    return {rank: RANK_COLOURS[rank] for rank in constants.RANKS}
+    if theme not in RANK_COLOURS:
+        raise ValueError(f"No theme {theme!r}. Themes: {', '.join(RANK_COLOURS)}")
+    return {rank: RANK_COLOURS[theme][rank] for rank in constants.RANKS}
 
 
-def region_colours() -> dict[str, str]:
+def region_colours(theme: str = ACTIVE) -> dict[str, str]:
     """Region -> hex, in constants.REGIONS order."""
-    return {region: REGION_COLOURS[region] for region in constants.REGIONS}
+    if theme not in REGION_COLOURS:
+        raise ValueError(f"No theme {theme!r}. Themes: {', '.join(REGION_COLOURS)}")
+    return {region: REGION_COLOURS[theme][region] for region in constants.REGIONS}
+
+
+def css_variables(theme: str = ACTIVE) -> dict[str, str]:
+    """Every custom property a theme defines: the tokens plus the game colours.
+
+    The game colours are prefixed, so --rank-master and --region-europe cannot
+    collide with each other or with a token name; the site builds these names
+    from the value in the data rather than looking them up, so the prefix is
+    the namespace.
+    """
+    out = dict(tokens(theme))
+    out |= {f"rank-{k}": v for k, v in rank_colours(theme).items()}
+    out |= {f"region-{k}": v for k, v in region_colours(theme).items()}
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -426,7 +483,7 @@ def _stack(family: str) -> str:
 
 
 def _block(selector: str, theme: str, indent: str = "  ") -> str:
-    body = "\n".join(f"{indent}--{k}: {v};" for k, v in tokens(theme).items())
+    body = "\n".join(f"{indent}--{k}: {v};" for k, v in css_variables(theme).items())
     return f"{selector} {{\n{body}\n}}\n"
 
 
@@ -452,16 +509,15 @@ def to_css(font_base: str | None = None) -> str:
                 f"}}\n"
             )
 
+    # :root is the default theme plus the type, which no theme varies. The
+    # rank and region colours used to live here too, on the grounds that they
+    # were the same everywhere; they are now per-theme and have moved down into
+    # the blocks below with everything else.
     root = _block(":root", ACTIVE)
     fonts = (f"  --font-title: {_stack(TITLE)};\n"
              f"  --font-display: {_stack(DISPLAY)};\n"
              f"  --font-mono: {_stack(MONO)};\n")
-    # Prefixed, so --rank-master and --region-europe cannot collide with each
-    # other or with a token name; the site builds these names from the value in
-    # the data rather than looking them up, so the prefix is the namespace.
-    game = "".join(f"  --rank-{k}: {v};\n" for k, v in rank_colours().items())
-    game += "".join(f"  --region-{k}: {v};\n" for k, v in region_colours().items())
-    out.append(root.rstrip("}\n") + "\n" + fonts + game + "}\n")
+    out.append(root.rstrip("}\n") + "\n" + fonts + "}\n")
 
     # Every theme gets a block, including the active one, even though :root
     # already carries its values. The reason is the export: the PNG is a copy

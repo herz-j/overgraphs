@@ -13,15 +13,22 @@
   // wrong one, and between these two palettes that frame is a flash of the
   // whole screen going from near-black to near-white.
   //
-  // localStorage throws rather than returning null when a browser is set to
-  // block site data, so the whole thing is in a try — a locked-down browser
-  // should get the default theme, not a blank page.
-  try {
-    const saved = localStorage.getItem("overgraphs-theme");
-    if (saved === "dark" || saved === "light") {
-      document.documentElement.dataset.theme = saved;
-    }
-  } catch (ignored) {}
+  // A choice made on this browser wins; failing that the visitor's own setting
+  // decides. The query asks for `light` rather than `dark` on purpose: a
+  // browser that has no preference matches neither, and asking this way round
+  // means no-preference falls to dark, so the site keeps the look it has
+  // always had unless someone has actually said they want light.
+  //
+  // The storage read has its own try, and only it: localStorage throws rather
+  // than returning null when a browser is set to block site data, and a
+  // visitor with cookies off should still get their system preference rather
+  // than dropping out of the whole block.
+  var saved = null;
+  try { saved = localStorage.getItem("overgraphs-theme"); } catch (ignored) {}
+  var wantsLight = window.matchMedia
+    && window.matchMedia("(prefers-color-scheme: light)").matches;
+  document.documentElement.dataset.theme =
+    (saved === "dark" || saved === "light") ? saved : (wantsLight ? "light" : "dark");
 </script>
 </head>
 <body class="loading">
@@ -37,13 +44,38 @@
       <div><dt>Snapshot</dt><dd id="snapshot">—</dd></div>
       <div><dt>Fetched</dt><dd><time id="fetched">—</time></dd></div>
     </dl>
-    <!-- Both states spelled out rather than one button that flips. A single
-         button reading "Light" is ambiguous — it could be saying what you are
-         looking at or what you would get — and this is the same two-of-a-row
-         shape as the tabs, so it needs no explaining. -->
+    <!-- Both states shown rather than one button that flips. A single button
+         is ambiguous — it could be saying what you are looking at or what you
+         would get — and a lit one of two is the same shape as the tabs, so it
+         needs no explaining.
+
+         The icons are drawn here rather than typed as ☀ and ☾, because the
+         vendored fonts are subset to Latin (see theme.py) and both of those
+         characters would fall through to whatever the system happened to have
+         — which on a phone is an emoji. They are also inline rather than built
+         by app.js, so the switch is complete before any script runs.
+
+         Stroked rather than filled, at the same weight as each other, so
+         neither reads as the heavier option. `currentColor` is what lets the
+         button's own hover and pressed colours carry the icon with them. -->
     <div id="theme" class="theme-switch" role="group" aria-label="Theme">
-      <button type="button" class="theme-option" data-theme-choice="dark">Dark</button>
-      <button type="button" class="theme-option" data-theme-choice="light">Light</button>
+      <button type="button" class="theme-option" data-theme-choice="dark"
+              aria-label="Dark" title="Dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.2 14.8A8.6 8.6 0 0 1 9.2 3.8a8.6 8.6 0 1 0 11 11z"/>
+        </svg>
+      </button>
+      <button type="button" class="theme-option" data-theme-choice="light"
+              aria-label="Light" title="Light">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none"
+             stroke="currentColor" stroke-width="1.7"
+             stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4.1"/>
+          <path d="M12 2.4v2.3M12 19.3v2.3M4.2 4.2l1.6 1.6M18.2 18.2l1.6 1.6M2.4 12h2.3M19.3 12h2.3M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/>
+        </svg>
+      </button>
     </div>
   </div>
 </header>

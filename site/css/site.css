@@ -111,24 +111,37 @@ a:hover { text-decoration-color: var(--ink); }
   border-radius: 4px;
 }
 
+/* Square, so the two sit as a pair rather than as a wide word and a narrow
+   one. The icon is 15px inside a 27px button: small enough to stay a caption,
+   big enough that the sun's rays survive being drawn at 1.7px. */
 .theme-option {
-  padding: 5px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
   background: none;
   border: 0;
   border-radius: 2px;
   color: var(--muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   cursor: pointer;
 }
+.theme-option svg { width: 15px; height: 15px; display: block; }
 .theme-option:hover { color: var(--ink); }
 .theme-option[aria-pressed="true"] {
   background: var(--raised);
   color: var(--ink);
   cursor: default;
+}
+
+/* The switch is the one control on the page with no text in it, so it is also
+   the one that has to answer a keyboard. Everything else gets the browser's
+   default ring on top of a visible label; this needs the ring to be the whole
+   of the feedback. */
+.theme-option:focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: -2px;
 }
 
 /* ------------------------------------------------------------ tabs */
