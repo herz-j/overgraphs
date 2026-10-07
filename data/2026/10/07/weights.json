@@ -1,0 +1,117 @@
+{
+  "generated_at": "2026-10-07T12:01:09Z",
+  "snapshot": "2026-10-07",
+  "patch": "18.54.0",
+  "source": "scrape.json",
+  "method": "least_squares",
+  "combinations": [
+    {
+      "queue": "comp",
+      "input_method": "controller",
+      "regions": {
+        "americas": {
+          "weights": {
+            "bronze": 0.022177,
+            "silver": 0.109075,
+            "gold": 0.211346,
+            "platinum": 0.313949,
+            "emerald": 0.234328,
+            "diamond": 0.078101,
+            "master": 0.018022,
+            "grandmaster": 0.012894
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 0.999892,
+            "max_residual": 0.055481
+          }
+        },
+        "asia": {
+          "weights": null,
+          "fit": {
+            "heroes": 54,
+            "missing": [
+              "echo",
+              "junker-queen",
+              "mei",
+              "mercy",
+              "mizuki",
+              "roadhog",
+              "venture",
+              "winston",
+              "wrecking-ball",
+              "zarya"
+            ]
+          }
+        },
+        "europe": {
+          "weights": {
+            "bronze": 0.013148,
+            "silver": 0.106381,
+            "gold": 0.201118,
+            "platinum": 0.323613,
+            "emerald": 0.223728,
+            "diamond": 0.08748,
+            "master": 0.021886,
+            "grandmaster": 0.023058
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 1.000412,
+            "max_residual": 0.064773
+          }
+        }
+      }
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "regions": {
+        "americas": {
+          "weights": {
+            "bronze": 0.043845,
+            "silver": 0.141981,
+            "gold": 0.276737,
+            "platinum": 0.276772,
+            "emerald": 0.163732,
+            "diamond": 0.068458,
+            "master": 0.017806,
+            "grandmaster": 0.011277
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 1.000608,
+            "max_residual": 0.075028
+          }
+        },
+        "asia": {
+          "weights": null,
+          "fit": {
+            "heroes": 54,
+            "missing": [
+              "anran",
+              "lifeweaver"
+            ]
+          }
+        },
+        "europe": {
+          "weights": {
+            "bronze": 0.028064,
+            "silver": 0.149416,
+            "gold": 0.249759,
+            "platinum": 0.266024,
+            "emerald": 0.200982,
+            "diamond": 0.060702,
+            "master": 0.028186,
+            "grandmaster": 0.017083
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 1.000217,
+            "max_residual": 0.061983
+          }
+        }
+      }
+    }
+  ]
+}
