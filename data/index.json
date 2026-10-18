@@ -1,7 +1,46 @@
 {
-  "updated_at": "2026-10-17T09:41:41Z",
-  "latest": "2026-10-17",
+  "updated_at": "2026-10-18T09:54:52Z",
+  "latest": "2026-10-18",
   "snapshots": [
+    {
+      "date": "2026-10-18",
+      "path": "2026/10/18/scrape.json",
+      "patch": "18.54.1",
+      "fetched_at": "2026-10-18T09:54:51Z",
+      "rows": 3240,
+      "heroes": 54,
+      "combinations": [
+        {
+          "queue": "comp",
+          "input_method": "controller",
+          "fetched_at": "2026-10-18T09:54:42Z",
+          "patch": "18.54.1",
+          "rows": 1458
+        },
+        {
+          "queue": "comp",
+          "input_method": "mnk",
+          "fetched_at": "2026-10-18T09:53:57Z",
+          "patch": "18.54.1",
+          "rows": 1458
+        },
+        {
+          "queue": "qp",
+          "input_method": "controller",
+          "fetched_at": "2026-10-18T09:54:51Z",
+          "patch": "18.54.1",
+          "rows": 162
+        },
+        {
+          "queue": "qp",
+          "input_method": "mnk",
+          "fetched_at": "2026-10-18T09:54:46Z",
+          "patch": "18.54.1",
+          "rows": 162
+        }
+      ],
+      "weights": "2026/10/18/weights.json"
+    },
     {
       "date": "2026-10-17",
       "path": "2026/10/17/scrape.json",
