@@ -1,0 +1,123 @@
+{
+  "generated_at": "2026-10-28T11:39:25Z",
+  "snapshot": "2026-10-28",
+  "patch": "18.54.1",
+  "source": "scrape.json",
+  "method": "least_squares",
+  "combinations": [
+    {
+      "queue": "comp",
+      "input_method": "controller",
+      "regions": {
+        "americas": {
+          "weights": {
+            "bronze": 0.029157,
+            "silver": 0.091589,
+            "gold": 0.268676,
+            "platinum": 0.257601,
+            "emerald": 0.24586,
+            "diamond": 0.087696,
+            "master": -0.001143,
+            "grandmaster": 0.020411
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 0.999848,
+            "max_residual": 0.071195
+          }
+        },
+        "asia": {
+          "weights": {
+            "bronze": 0.053307,
+            "silver": 0.152591,
+            "gold": 0.258843,
+            "platinum": 0.249601,
+            "emerald": 0.199098,
+            "diamond": 0.052623,
+            "master": 0.027625,
+            "grandmaster": 0.005993
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 0.999682,
+            "max_residual": 0.064617
+          }
+        },
+        "europe": {
+          "weights": {
+            "bronze": 0.0269,
+            "silver": 0.088834,
+            "gold": 0.250673,
+            "platinum": 0.291594,
+            "emerald": 0.201611,
+            "diamond": 0.096772,
+            "master": 0.024834,
+            "grandmaster": 0.019206
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 1.000423,
+            "max_residual": 0.050511
+          }
+        }
+      }
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "regions": {
+        "americas": {
+          "weights": {
+            "bronze": 0.010391,
+            "silver": 0.327006,
+            "gold": 0.023687,
+            "platinum": 0.38965,
+            "emerald": 0.235948,
+            "diamond": -0.072713,
+            "master": 0.083455,
+            "grandmaster": 0.003507
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 1.000931,
+            "max_residual": 0.142872
+          }
+        },
+        "asia": {
+          "weights": {
+            "bronze": 0.070484,
+            "silver": 0.192707,
+            "gold": 0.241094,
+            "platinum": 0.241114,
+            "emerald": 0.190024,
+            "diamond": 0.023767,
+            "master": 0.039005,
+            "grandmaster": 0.001914
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 1.00011,
+            "max_residual": 0.060891
+          }
+        },
+        "europe": {
+          "weights": {
+            "bronze": 0.009066,
+            "silver": 0.247611,
+            "gold": 0.138262,
+            "platinum": 0.330061,
+            "emerald": 0.153719,
+            "diamond": 0.107721,
+            "master": -0.018666,
+            "grandmaster": 0.033114
+          },
+          "fit": {
+            "heroes": 54,
+            "sum": 1.000887,
+            "max_residual": 0.13013
+          }
+        }
+      }
+    }
+  ]
+}
