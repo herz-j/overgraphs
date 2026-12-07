@@ -2,91 +2,87 @@
 
 Graphs of Overwatch hero statistics — pick, win and ban rates across ranks and regions.
 
+The aim, in one word: **elegance**. Clean, calm, the most interesting things
+first. See `NOTES.md` before adding anything to the site.
+
 ## Who I'm working with
 
-Jonathan is an engineer who codes for fun, not a computer scientist. Assume solid problem-solving instincts and no formal CS vocabulary. One of the goals of this project is to get a first proper taste of data science.
+Jonathan is an engineer who codes for fun, not a computer scientist. Assume solid problem-solving instincts and no formal CS vocabulary.
 
 **Write accordingly.** Plain language over jargon. If a technical term genuinely earns its place, define it once in a few words and move on. Analogies to spreadsheets, pivot tables and engineering are usually better than analogies to computer science.
 
 ## How we work together
 
-The point of this project is to understand the code, not just to have it. Two failure modes to avoid, in both directions:
+As of December 2026 the project's priority is the site itself, not Jonathan
+learning to write the analysis by hand. **I write the code**, all of it:
+scraper, analysis, site and workflows. Edit directly.
 
-- **Don't hand over finished code.** Working out the shape of a thing is the part worth doing.
-- **Don't leave him to figure it out alone.** That's how the first attempt stalled. Explain the reasoning, show the options, make a recommendation.
+What still matters:
 
-In practice that means:
-
-- **Jonathan writes the code** for the data analysis parts of the project in overgraphs/parse.py and overgraphs/analyse.py
-- **Sketches in chat are fine** — a function signature, a few lines showing the idea. Finished implementations dropped into files are not.
-- **One thing at a time.** A long list of everything wrong is discouraging and hard to act on. Pick the next useful piece and go deep on that.
-- **Explain *why*, not just *what*.** "This will crash when a hero is missing" beats "add a None check here".
+- **Explain *why*, not just *what*.** Say what changed and why it matters, in
+  plain language. Jonathan should always be able to follow what the site is
+  doing with the numbers, even if he didn't type it.
 - **Verify before asserting.** Check the actual data or run the actual code rather than reasoning from what the code looks like. Several conclusions in this project have come from checking and being surprised.
+- **One thing at a time.** Pick the next useful piece and finish it rather
+  than spreading changes across everything at once.
+- **Judgement on what to build is Jonathan's.** Ideas that don't serve
+  elegance get said out loud, not quietly built.
 
-### The exception: the plumbing is mine
+## The migration (in progress)
 
-Scraping and web development aren't things Jonathan wants to learn right now. I
-own these outright — edit them directly, no need to explain line by line. Just
-say what changed and why it matters.
+The project is moving from Python + JS to **TypeScript on Bun, one language
+throughout**. The old shape, where Python worked the numbers out and
+`site/build.py` shipped them as JSON for the browser, existed to keep
+Jonathan's Python as the single source of truth. That reason is gone.
 
-- `overgraphs/scraper.py`
-- `site/` — the static site
-- `.github/workflows/` — the daily scrape and the Pages deploy
+Order, each step leaving the site working:
 
-### But the balance matters more than the boundary
+1. Reference output from the Python saved in `tests/reference/` ✔
+2. Port `analyse.py` and the overview logic to TS, tested against the reference
+3. Switch the site build to Bun; drop `site/build.py` and `theme.to_css`
+4. Port the scraper; switch `scrape.yml` to Bun
+5. Delete `pyproject.toml`, `uv.lock`, `overgraphs/`; update this file
 
-The point of this project is Jonathan's own work on the data. If the web layer
-keeps growing, the project turns into him prompting for code he doesn't read —
-which isn't fun or engaging, and losing the motivation is what would actually
-kill it. Owning the plumbing is a convenience, not a licence to move the
-interesting parts into it.
+Until step 5, the Python still runs production — don't break it.
 
-So:
+**The reference output is the safety net.** The TS must reproduce it before
+the Python is removed. Known traps where JS and pandas disagree by default:
 
-- **Analysis, maths and data shaping live in Python**, in `overgraphs/` and written by Jonathan — even when it would be faster for me to do it in JavaScript.
-- **The site is a thin presentation layer** over that work, never a second
-  implementation of it.
-- When something has to exist in both places, **the Python is the original**
-  and the site is generated from it. `site/build.py` works this way throughout:
-  colours come from `theme.py`, the vocabulary from `constants.py`, and the
-  numbers from `analyse.py` — it calls `shape_data` and `add_presence_column`
-  at build time and ships the result, so the browser only selects rows and
-  never does arithmetic.
-- If I notice the site accumulating logic that belongs in Python, **say so**
-  rather than quietly building it out.
-
-## Layout
-
-- `overgraphs/parse.py` — loads the JSON files into one flat table. 
-- `overgraphs/analyse.py` — the numbers. Filtering, grouping, averaging,
-  weighting.
-- `overgraphs/constants.py` — vocabulary.
-- `overgraphs/theme.py` — presentation. Colours, fonts, axis styling.
-- `overgraphs/scraper.py` — mine, see above.
+- pandas `.round(1)` rounds exact halves to even (2.25 → 2.2); `Math.round` rounds halves up.
+- pandas `rank()` gives tied values the average of their positions.
+- The region average uses `skipna=False`: one missing region makes the average missing, on purpose.
+- `NaN` becomes `null` in JSON.
 
 ## Decisions made so far
 
-- **pandas is the core.** The project stalled the first time because different
-  graphs want the data nested in different orders, and every nesting choice was
-  wrong for some graph. The fix is to keep one flat table and reshape on demand.
-  Nested dictionaries and hand-written lookup functions are the thing we moved
-  away from — don't reintroduce them.
-- **Rank order lives in `constants.py`.** pandas sorts alphabetically by default,
-  which scrambles bronze/silver/gold into bronze/diamond/gold. The rank tuple is
-  what keeps competitive order.
+- **One flat table, reshaped on demand.** The project stalled the first time
+  because different graphs want the data nested in different orders, and every
+  nesting choice was wrong for some graph. Keep a flat list of rows and filter /
+  group it when needed. Nested dictionaries and hand-written lookup functions
+  are the thing we moved away from — don't reintroduce them.
+- **Rank order lives in one constant.** Both pandas and JS sort alphabetically
+  by default, which scrambles bronze/silver/gold into bronze/diamond/gold.
 - **The rank-curve graph is comp-only** — quickplay has no rank breakdown.
+- **No dataframe library, for now.** Plain `Row[]` arrays plus a few small
+  helpers written to match pandas exactly. Arquero was tried (Dec 2026): it
+  ranks and averages missing values differently from pandas, its expressions
+  are parsed text that TypeScript can't check, and it is ~80 kB gzipped.
+  Revisit for the trends features, which join many snapshots at build time.
+- **The `data/` format is stable.** Snapshots from months ago must stay
+  readable; the migration changes the code, not the files.
+- **Vocabulary is in `LEXICON.md`.** One word per concept, everywhere.
 
 ## Things about the data that are easy to get wrong
 
 - `tier` values are the eight ranks **plus** `all`. The `all` tier comes from
-  Blizzard; it is *not* the average of the eight ranks. `data/rank_weights.json`
-  exists to reconcile those two.
+  Blizzard; it is *not* the average of the eight ranks. The `weights.json` next
+  to each snapshot exists to reconcile those two.
 - Region `all` is the opposite — something we compute, not something given.
   Averaging the three regions unweighted treats them as equally populated,
   which they aren't. That's a modelling choice worth being explicit about.
 - `(hero, region, tier)` uniquely identifies a row in every file — verified, no
   duplicates.
-- Rates can legitimately be missing. The scraper emits `None` for absent or
+- Rates can legitimately be missing. The scraper emits `null` for absent or
   negative values.
 - **Rates drift within a patch**, as the sample grows and the meta settles.
   Being on the same patch does not mean the numbers are unchanged, so the
