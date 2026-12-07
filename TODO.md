@@ -13,6 +13,7 @@
 - [x] reddit promotions
 - [x] light palette
 - [x] add path entries for the weights files into index
+- [ ] light theme rank and region colours: tokens.css has placeholders, so the chips on the hero tab are uncoloured in light mode (see the FIXME there)
 - [ ] proper mobile-friendly export mode
 - [ ] actually why not have a whole mobile-friendly website too?
 - [ ] retrain claude
