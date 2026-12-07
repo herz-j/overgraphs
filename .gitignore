@@ -22,3 +22,6 @@ site/css/tokens.css
 .DS_Store
 
 # exceptions
+
+# Bun
+node_modules/

@@ -38,7 +38,7 @@ Jonathan's Python as the single source of truth. That reason is gone.
 Order, each step leaving the site working:
 
 1. Reference output from the Python saved in `tests/reference/` ✔
-2. Port `analyse.py` and the overview logic to TS, tested against the reference
+2. Port `analyse.py` and the overview logic to TS, tested against the reference ✔ (`src/lib/`, `bun test`)
 3. Switch the site build to Bun; drop `site/build.py` and `theme.to_css`
 4. Port the scraper; switch `scrape.yml` to Bun
 5. Delete `pyproject.toml`, `uv.lock`, `overgraphs/`; update this file
