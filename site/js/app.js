@@ -198,9 +198,8 @@ function renderControls() {
 //
 // It used to be three independent toggles on the charts, which allowed slices
 // like "tanks and supports but not damage" — a question nobody was asking, and
-// one the overview cannot answer anyway (build.py precomputes one ledger per
-// role, and merging two of them in the browser would be a second
-// implementation of draw.overview()). Dropping the combinations makes the same
+// one the overview cannot answer anyway (it works out one ledger per role).
+// Dropping the combinations makes the same
 // control fit everywhere, and makes "all roles" a place you click rather than a
 // state you reach by unclicking.
 //
@@ -528,19 +527,19 @@ function toggle(parent, { on, label, note, description, onChange }) {
 
 // -------------------------------------------------------------- ledger
 
-// Both tabs are a lookup: build.py has already called draw.overview() and
-// draw.hero_overview() for every slice and every hero.
+// Both tabs come from src/lib/overview.ts, via data.overview, which works
+// each one out the first time it is asked for.
 function renderLedger(host) {
   const shared = { heroes: data.heroes, display: data.vocab.display };
 
   if (state.view === "overview") {
-    // Five parts, in build.py's order — where "all" means no role filter
-    // rather than a fourth role, the same as it does in the state.
+    // Five parts — where "all" means no role filter rather than a fourth
+    // role, the same as it does in the state.
     const key = [state.queue, state.input_method, state.region, state.tier,
                  state.role].join("|");
     ledger(host, {
       ...shared,
-      rows: data.overview.slices[key],
+      rows: data.overview.slice(key),
       title: VIEWS.overview.label,
       subtitle: slice(),
     });
@@ -549,7 +548,7 @@ function renderLedger(host) {
 
   ledger(host, {
     ...shared,
-    rows: data.overview.heroes[state.hero],
+    rows: data.overview.hero(state.hero),
     title: data.heroes[state.hero]?.hero_name ?? state.hero,
     note: "banrate and fear factor only exist in ranked queue",
   });

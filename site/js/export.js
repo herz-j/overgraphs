@@ -2,7 +2,7 @@
 //
 // The chart card is cloned, not redrawn. That is the whole design: a second
 // implementation of the charts — one for the page, one for the image — is the
-// same drift trap build.py exists to close, and it would be a much worse one,
+// kind of drift that one shared src/lib/ avoids, and it would be a worse one,
 // because a wrong export looks fine until someone puts it next to the site.
 // So the export is the live DOM, given padding, a wordmark and a footer.
 //
@@ -124,7 +124,7 @@ function build(card, meta) {
   // the <svg>, not the page's <html>, so there is nothing above the frame
   // carrying the attribute. Left off, every export would come out in whatever
   // theme :root happens to declare, however the site was set when it was
-  // clicked. This is why theme.py emits a block for the active theme as well
+  // clicked. This is why tokens.css has a block for the default theme as well
   // as the other one: both names have to be sayable.
   frame.dataset.theme = document.documentElement.dataset.theme;
 

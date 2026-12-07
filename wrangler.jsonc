@@ -1,6 +1,6 @@
 // Cloudflare serves _site/ and nothing else — there is no Worker script, and
-// that is deliberate. The site is built by site/build.py in GitHub Actions and
-// uploaded from there, so Cloudflare never needs Python, uv or the fonts.
+// that is deliberate. The site is built by site/build.ts in GitHub Actions and
+// uploaded from there, so Cloudflare never needs to build anything.
 //
 // Static asset requests are free and unlimited on Workers; only requests that
 // run a Worker script are metered, and there is no script here to run.

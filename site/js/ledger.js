@@ -1,10 +1,9 @@
 // The split ledger: lowest on the left, highest on the right, the rate named
 // down the middle.
 //
-// Nothing is worked out here. site/build.py calls draw.overview() and
-// draw.hero_overview() at build time and ships the answers in overview.json;
-// this file turns one of those lists into markup. If a number looks wrong, it
-// is wrong in overgraphs/draw.py, not in here.
+// Nothing is worked out here. src/lib/overview.ts decides who holds each
+// extreme; this file turns its list into markup. If a number looks wrong, it
+// is wrong there, not in here.
 
 import { RATES } from "./data.js";
 import { roleGlyph } from "./charts.js";
@@ -48,8 +47,8 @@ function heroSubject(hero_id, heroes) {
 // Only rank and region are coloured. They are the two the game itself gives a
 // colour to, and colouring all four would leave the colour meaning nothing
 // beyond "this is a chip". The token name is built from the value rather than
-// looked up, so constants.py stays the only place the vocabulary is written
-// down — a rank theme.py has no colour for would fail loudly as a missing
+// looked up, so constants.ts stays the only place the vocabulary is written
+// down — a rank tokens.css has no colour for would fail loudly as a missing
 // custom property, not quietly as a wrong one.
 function sliceSubject(slice, display) {
   const box = el("span", "ledger-chips");

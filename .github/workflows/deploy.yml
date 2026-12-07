@@ -5,10 +5,12 @@ on:
     branches: [main]
     paths:
       - "site/**"
-      - "overgraphs/theme.py"
-      - "overgraphs/constants.py"
+      - "src/**"
+      - "tests/**"
       - "data/**"
       - "fonts/**"
+      - "package.json"
+      - "bun.lock"
       - ".github/workflows/deploy.yml"
   # The scrape commits as GITHUB_TOKEN, and pushes made with that token do not
   # trigger `push` workflows. Without this the data would update daily and the
@@ -29,34 +31,30 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # `uv run` re-syncs before it runs, and without this it would reinstate
-      # the dev group that `uv sync --no-dev` just left out — 45 MB of
-      # Playwright downloaded and thrown away on every job.
-      UV_NO_DEV: "1"
     steps:
       - uses: actions/checkout@v7
 
-      # setup-uv stopped publishing floating major tags at v8, so this has to
-      # be an exact version.
-      - uses: astral-sh/setup-uv@v10.1.0
+      - uses: oven-sh/setup-bun@v2
         with:
-          enable-cache: true
+          # Pinned to what the site was last built and tested with locally, so
+          # a new Bun can't change the build without anyone noticing. Bump it
+          # on purpose.
+          bun-version: "1.4.5"
 
-      - run: uv sync --no-dev
+      - run: bun install --frozen-lockfile
 
-      # Fails loudly if the vendored fonts are missing, rather than letting the
-      # site ship in a fallback typeface.
-      - name: Check the theme renders
-        run: uv run python -c "from overgraphs import theme; theme.use(); print('fonts ok')"
+      # The parity tests check the numbers against the old Python's output. A
+      # failure here stops the deploy and the live site keeps yesterday's build.
+      - run: bun test
 
+      # Also fails loudly if a font tokens.css asks for is missing, or if
+      # today's snapshot has something the code can't handle.
       - name: Build
-        run: uv run python site/build.py
+        run: bun run build
 
       # We upload a finished build rather than letting Cloudflare build from
-      # the repo: the build needs Python 3.14, uv and the vendored fonts, and
-      # it already works here. wrangler.jsonc says what to upload and where it
-      # is served.
+      # the repo: it already works here, next to the tests. wrangler.jsonc
+      # says what to upload and where it is served.
       - name: Deploy to Cloudflare
         uses: cloudflare/wrangler-action@v4
         with:

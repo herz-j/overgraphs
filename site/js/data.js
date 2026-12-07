@@ -1,13 +1,18 @@
 // Loading and selecting.
 //
-// Deliberately not a twin of analyse.py: everything derived — the region
-// averages, the presence column — is computed in pandas at build time by
-// site/build.py calling analyse.py, and arrives here already done. This file
-// only *selects* rows. If you find yourself adding arithmetic below, it
-// belongs in overgraphs/analyse.py instead.
+// The page fetches the day's raw snapshot and works everything out here, with
+// the same src/lib/ code that tests/parity.test.ts checks against the old
+// Python output. There is one implementation of every number on the page, and
+// it lives in src/lib/; this file loads, joins and selects, and charts.js and
+// ledger.js only draw. If you find yourself writing maths in those two, it
+// belongs in src/lib/.
 //
-// The whole shaped table is small enough to fetch once and filter in memory,
-// so changing a dropdown is a re-filter, not a round trip.
+// The whole table is ~4,000 rows: small enough to work out once on load and
+// filter in memory, so changing a dropdown is a re-filter, not a round trip.
+
+import * as constants from "../../src/lib/constants.ts";
+import { select, siteTable, rowsFrom, addFearFactor } from "../../src/lib/analyse.ts";
+import { overview, heroOverview } from "../../src/lib/overview.ts";
 
 // The measures a chart can plot. All four are percentages, but not of the same
 // thing: three are a share of games, while fear factor is a share of the
@@ -60,53 +65,81 @@ async function json(url) {
   return response.json();
 }
 
-export async function load(base = ".") {
-  const [vocab, table, overview] = await Promise.all([
-    json(`${base}/vocab.json`),
-    json(`${base}/rates.json`),
-    json(`${base}/overview.json`),
-  ]);
+// The vocabulary, in the shape the page has always read it in.
+const vocab = {
+  roles: [...constants.ROLES],
+  regions: [...constants.REGIONS],
+  ranks: [...constants.RANKS],
+  queues: [...constants.QUEUES],
+  inputs: [...constants.INPUT_METHODS],
+  display: {
+    role: constants.ROLE_DISPLAY,
+    region: constants.REGION_DISPLAY,
+    tier: constants.TIER_DISPLAY,
+    queue: constants.QUEUE_DISPLAY,
+    input: constants.INPUT_METHOD_DISPLAY,
+  },
+};
 
-  // Role and display name are the one thing joined on this side, because they
-  // describe the hero rather than the measurement.
-  const rows = table.rows.map((row) => ({
+// Both overview tabs, worked out the first time each one is asked for and
+// kept. Most visitors look at a handful of slices, so computing all 320 up
+// front would be work nobody sees.
+function overviews(snapshot) {
+  const rows = rowsFrom(snapshot);
+  let withFear = null;
+  const slices = new Map();
+  const heroes = new Map();
+  return {
+    // key: "queue|input|region|tier|role", role "all" meaning every role
+    slice(key) {
+      if (!slices.has(key)) {
+        const [queue, input_method, region, tier, role] = key.split("|");
+        slices.set(key, overview(rows, { queue, input_method, region, tier }, role === "all" ? null : role));
+      }
+      return slices.get(key);
+    },
+    hero(hero_id) {
+      if (!heroes.has(hero_id)) {
+        withFear ??= addFearFactor(rows);
+        heroes.set(hero_id, heroOverview(withFear, hero_id));
+      }
+      return heroes.get(hero_id);
+    },
+  };
+}
+
+export async function load(base = ".") {
+  const snapshot = await json(`${base}/snapshot.json`);
+
+  // Role and display name are joined on here, because they describe the hero
+  // rather than the measurement.
+  const rows = siteTable(snapshot).map((row) => ({
     ...row,
-    role: table.heroes[row.hero_id]?.role ?? null,
-    hero_name: table.heroes[row.hero_id]?.hero_name ?? row.hero_id,
+    hero_name: snapshot.heroes[row.hero_id]?.hero_name ?? row.hero_id,
   }));
 
   return {
     vocab,
     rows,
-    overview,
-    heroes: table.heroes,
+    overview: overviews(snapshot),
+    heroes: snapshot.heroes,
     meta: {
-      date: table.snapshot,
-      patch: table.patch,
-      fetchedAt: table.fetched_at,
+      date: snapshot.snapshot,
+      patch: snapshot.patch,
+      fetchedAt: snapshot.fetched_at,
     },
   };
 }
 
-// The trim half of analyse.shape_data, and only that half. Any argument left
-// out is not filtered on. "all" is a real region in the table now — pandas put
-// it there — so it needs no special case here.
+// Any filter left out, null or empty is not filtered on. "all" is a real
+// region in the table (siteTable added the averages), so it needs no special
+// case here.
 export function shape(rows, filters = {}) {
-  const { queue, input_method, region, tier, hero_id, role } = filters;
-  let out = rows;
-
-  if (queue) out = out.filter((r) => r.queue === queue);
-  if (input_method) out = out.filter((r) => r.input_method === input_method);
-  if (region) out = out.filter((r) => r.region === region);
-  if (tier) out = out.filter((r) => r.tier === tier);
-  if (hero_id) out = out.filter((r) => r.hero_id === hero_id);
-  if (role) out = out.filter((r) => r.role === role);
-
-  return out;
+  const given = Object.fromEntries(Object.entries(filters).filter(([, v]) => v));
+  return select(rows, given);
 }
 
-// Every rate is a column, presence included — analyse.add_presence_column put
-// it there at build time.
+// Every rate is a column, fear factor included.
 export function rate(row, name) {
   return row[name] ?? null;
 }
@@ -127,6 +160,6 @@ export function availableRates(queue, view = "scatter") {
   });
 }
 
-// Competitive order, from constants.py. Sorting these as strings would give
-// bronze/diamond/gold, which is the same trap pandas sets.
+// Competitive order, from src/lib/constants.ts. Sorting these as strings
+// would give bronze/diamond/gold.
 export const tierOrder = (vocab) => ["all", ...vocab.ranks];

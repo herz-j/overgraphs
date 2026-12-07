@@ -1,6 +1,6 @@
-/* The colours and typefaces come from tokens.css, which theme.py generates.
+/* The colours and typefaces come from tokens.css.
    Nothing in this file should contain a hex code — if a colour is missing,
-   it belongs in theme.py, not here. */
+   it belongs in tokens.css, not here. */
 
 *, *::before, *::after { box-sizing: border-box; }
 

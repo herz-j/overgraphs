@@ -39,11 +39,11 @@ Order, each step leaving the site working:
 
 1. Reference output from the Python saved in `tests/reference/` ✔
 2. Port `analyse.py` and the overview logic to TS, tested against the reference ✔ (`src/lib/`, `bun test`)
-3. Switch the site build to Bun; drop `site/build.py` and `theme.to_css`
+3. Switch the site build to Bun; drop `site/build.py` and `theme.to_css` ✔ (`site/build.ts`; the page computes from `snapshot.json`)
 4. Port the scraper; switch `scrape.yml` to Bun
 5. Delete `pyproject.toml`, `uv.lock`, `overgraphs/`; update this file
 
-Until step 5, the Python still runs production — don't break it.
+Until step 4, the Python still runs the daily scrape — don't break it.
 
 **The reference output is the safety net.** The TS must reproduce it before
 the Python is removed. Known traps where JS and pandas disagree by default:
@@ -52,6 +52,17 @@ the Python is removed. Known traps where JS and pandas disagree by default:
 - pandas `rank()` gives tied values the average of their positions.
 - The region average uses `skipna=False`: one missing region makes the average missing, on purpose.
 - `NaN` becomes `null` in JSON.
+
+## Running it
+
+- `bun test` — parity with the old Python, plus the maths helpers
+- `bun run dev` — build and serve on http://localhost:8000
+- `bun run build` — what the deploy runs
+- `bun run typecheck`
+
+Where things are: `src/lib/` is every number on the site, shared by the build
+and the browser; `site/` is the page (HTML, CSS, and the JS that draws);
+`site/css/tokens.css` is the only place colours and fonts are defined.
 
 ## Decisions made so far
 

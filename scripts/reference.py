@@ -5,8 +5,9 @@ Temporary: this goes when overgraphs/ does (migration step 5, see CLAUDE.md).
 For each chosen snapshot it writes tests/reference/<date>.json holding exactly
 what the site is built from today:
 
-    rates     site/build.py rates(): rows + region "all" + fear factor
-    overview  site/build.py overviews(): both ledger tabs
+    rates     what site/build.py's rates() shipped: rows + region "all" + fear factor
+    overview  what its overviews() shipped: both ledger tabs (copied in below,
+              since site/build.py itself is gone)
     weights   analyse.generate_rank_weights() for every comp input x region
 
     uv run python scripts/reference.py              -> the dates in KEEP
@@ -23,10 +24,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "site"))
 
-import build  # site/build.py
-from overgraphs import analyse, constants, parse
+from overgraphs import analyse, constants, draw, parse
 
 OUT = ROOT / "tests" / "reference"
 
@@ -40,6 +39,82 @@ KEEP = {
     "2026-11-05": "missing rates, one refused solve",
     "2026-12-07": "an ordinary recent day",
 }
+
+
+# ---- from site/build.py, verbatim -------------------------------------------
+
+# The order the ledger reads down its spine. Quickplay has no bans, so
+# draw.overview() simply leaves those two out and the page draws two rows.
+LEDGER_RATES = ("winrate", "pickrate", "banrate", "fear_factor")
+
+SLICE_KEYS = ("queue", "input_method", "region", "tier")
+
+
+def _end(cell: pd.Series, rate: str) -> dict:
+    """One end of one row: what holds the extreme, and the value.
+
+    Only the rate the row is about — a hero's other rates are not the question
+    the box is answering. Rounded here because floats being floats, an
+    average-of-regions value can arrive as 53.400000000000006.
+    """
+    end = {"value": round(float(cell[rate]), 1)}
+    if "hero_id" in cell.index:
+        end["hero_id"] = cell["hero_id"]          # overview: a hero holds it
+    else:
+        end["slice"] = {k: cell[k] for k in SLICE_KEYS}   # hero_overview: a slice does
+    return end
+
+
+def ledger(frame: pd.DataFrame) -> list[dict]:
+    """draw.overview()'s wide frame, as the rows the page draws.
+
+    The frame is one column per extreme; the page wants one row per rate with
+    both ends on it, because that pairing is the whole point of the layout.
+    """
+    rows = []
+    for rate in LEDGER_RATES:
+        low, high = f"min_{rate}", f"max_{rate}"
+        if high not in frame.columns:
+            continue
+        rows.append({
+            "rate": rate,
+            "low": _end(frame[low], rate),
+            "high": _end(frame[high], rate),
+        })
+    return rows
+
+
+def overviews(frame: pd.DataFrame, heroes: dict) -> dict:
+    """Both overview tabs, worked out in pandas at build time.
+
+    Every slice the controls can reach is precomputed — so the page looks up an
+    answer rather than working one out. The alternative was a JavaScript argmax
+    over the shipped rows, which would be a second implementation of
+    draw.overview() and free to disagree with it.
+
+    Role is the fifth thing that scopes a slice, and "all" here means no role
+    filter rather than a fourth role — draw.overview() takes None for that, the
+    same way every other shape_data filter does.
+    """
+    slices = {}
+    for queue in constants.QUEUES:
+        tiers = ("all", *constants.RANKS) if queue == "comp" else ("all",)
+        for input_method in constants.INPUT_METHODS:
+            for region in (*constants.REGIONS, "all"):
+                for tier in tiers:
+                    for role in ("all", *constants.ROLES):
+                        key = "|".join((queue, input_method, region, tier, role))
+                        slices[key] = ledger(draw.overview(
+                            frame, queue, input_method, region, tier,
+                            None if role == "all" else role,
+                        ))
+
+    return {
+        "slices": slices,
+        "heroes": {h: ledger(draw.hero_overview(frame, h)) for h in heroes},
+    }
+
+# ------------------------------------------------------------------------------
 
 
 def rates(date: str) -> dict:
@@ -63,7 +138,7 @@ def overview(date: str, heroes: dict) -> dict | None:
     TS port has to decide what an empty slice shows."""
     frame = analyse.add_fear_factor_column(parse.fetch_snapshot(date))
     try:
-        return build.overviews(frame, heroes)
+        return overviews(frame, heroes)
     except ValueError:
         return None
 

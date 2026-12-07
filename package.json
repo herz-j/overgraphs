@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "bun site/build.ts",
+    "dev": "bun site/build.ts --serve",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },

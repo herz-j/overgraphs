@@ -1,6 +1,6 @@
 # Cloudflare reads this from the root of the deploy and does not serve it
 # as a file. Everything not listed keeps the default — revalidate on every
-# request — which is what rates.json and overview.json want (they change daily)
+# request — which is what snapshot.json wants (it changes daily)
 # and what js/ and css/ need (they are not content-hashed, so a long cache
 # would make a deploy invisible).
 
