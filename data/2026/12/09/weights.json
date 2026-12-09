@@ -1,0 +1,75 @@
+{
+  "generated_at": "2026-12-09T19:27:02Z",
+  "snapshot": "2026-12-09",
+  "patch": "18.56.0",
+  "source": "scrape.json",
+  "method": "least_squares",
+  "combinations": [
+    {
+      "queue": "comp",
+      "input_method": "controller",
+      "regions": {
+        "americas": {
+          "weights": null,
+          "fit": {
+            "heroes": 55,
+            "missing": [
+              "hudson"
+            ]
+          }
+        },
+        "asia": {
+          "weights": null,
+          "fit": {
+            "heroes": 55,
+            "missing": [
+              "hudson"
+            ]
+          }
+        },
+        "europe": {
+          "weights": null,
+          "fit": {
+            "heroes": 55,
+            "missing": [
+              "hudson"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "queue": "comp",
+      "input_method": "mnk",
+      "regions": {
+        "americas": {
+          "weights": null,
+          "fit": {
+            "heroes": 55,
+            "missing": [
+              "hudson"
+            ]
+          }
+        },
+        "asia": {
+          "weights": null,
+          "fit": {
+            "heroes": 55,
+            "missing": [
+              "hudson"
+            ]
+          }
+        },
+        "europe": {
+          "weights": null,
+          "fit": {
+            "heroes": 55,
+            "missing": [
+              "hudson"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
