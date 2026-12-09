@@ -28,25 +28,18 @@ What still matters:
 - **Judgement on what to build is Jonathan's.** Ideas that don't serve
   elegance get said out loud, not quietly built.
 
-## The migration (in progress)
+## History: from Python to TypeScript (done, Dec 2026)
 
-The project is moving from Python + JS to **TypeScript on Bun, one language
-throughout**. The old shape, where Python worked the numbers out and
-`site/build.py` shipped them as JSON for the browser, existed to keep
-Jonathan's Python as the single source of truth. That reason is gone.
+The project was Python (pandas, matplotlib) plus JS for the page, with the
+Python as the single source of truth for the numbers. It is now **TypeScript on
+Bun, one language throughout**: analysis, site build, scraper and workflows.
+The Python is in git history only.
 
-Order, each step leaving the site working:
-
-1. Reference output from the Python saved in `tests/reference/` ✔
-2. Port `analyse.py` and the overview logic to TS, tested against the reference ✔ (`src/lib/`, `bun test`)
-3. Switch the site build to Bun; drop `site/build.py` and `theme.to_css` ✔ (`site/build.ts`; the page computes from `snapshot.json`)
-4. Port the scraper; switch `scrape.yml` to Bun ✔ (`src/scrape/`, `bun run scrape`)
-5. Delete `pyproject.toml`, `uv.lock`, `overgraphs/`; update this file
-
-The daily scrape now runs on Bun; the Python is unused and waits for step 5.
-
-**The reference output is the safety net.** The TS must reproduce it before
-the Python is removed. Known traps where JS and pandas disagree by default:
+**The numbers must not move.** `tests/reference/` holds what the Python
+produced for six awkward days, and `bun test` checks `src/lib/` still matches
+it; `tests/scrape.test.ts` checks the scraper still writes `data/` exactly as
+the Python did. The traps the helpers in `src/lib/maths.ts` exist for, where JS
+and pandas disagree by default:
 
 - pandas `.round(1)` rounds exact halves to even (2.25 → 2.2); `Math.round` rounds halves up.
 - pandas `rank()` gives tied values the average of their positions.
@@ -55,7 +48,7 @@ the Python is removed. Known traps where JS and pandas disagree by default:
 
 ## Running it
 
-- `bun test` — parity with the old Python, plus the maths helpers
+- `bun test` — the numbers and files still match the old Python's, plus the maths helpers
 - `bun run dev` — build and serve on http://localhost:8000
 - `bun run build` — what the deploy runs
 - `bun run typecheck`

@@ -1,6 +1,15 @@
-// The TypeScript must reproduce what the Python produced, on the snapshots in
-// tests/reference/ (chosen for their oddities: see scripts/reference.py).
-// Until this passes, the Python stays.
+// The numbers must stay what the old Python produced, on the snapshots in
+// tests/reference/. The Python is gone (Dec 2026); this is what's left of it,
+// and what stops a change to src/lib/ quietly moving a number on the site.
+//
+// The days were chosen for their oddities:
+//   2026-08-30  the first snapshot
+//   2026-09-01  partial: comp + mnk only, so most overview slices are empty
+//   2026-09-10  missing rates, one rank-weight solve refused
+//   2026-10-07  patch day: a new hero, 78 missing comp rates, two refused solves
+//   2026-11-05  missing rates, one refused solve
+//   2026-12-07  an ordinary recent day
+// The script that wrote them is scripts/reference.py in git history.
 
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";

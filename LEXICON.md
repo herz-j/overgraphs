@@ -5,8 +5,7 @@ graphs and the site. If a term isn't here and you had to think about which word
 to use, add it here.
 
 Where Blizzard's rates page has a word for something, we use their word. Where
-it doesn't, or where their word is a Python builtin, the reason for the
-difference is written down below.
+it doesn't, the reason for the difference is written down below.
 
 ---
 
@@ -52,8 +51,9 @@ mean what everyone thinks it means.
 
 ### `input_method`, not input
 
-`input` is a Python builtin, and shadowing it invites a bug that is confusing
-out of all proportion to its size. Same reason `map` is `map_slug`.
+Chosen when the project was Python, where `input` is a builtin and shadowing it
+invites a confusing bug; same reason `map` is `map_slug`. Kept because the files
+in `data/` are stable, and because a bare `input` says less anyway.
 
 The values follow the site's *labels*, not its codes: "Mouse & Keyboard" is
 `mnk`, "Controller" is `controller`. The codes are `PC` and `Console`, which are
@@ -95,13 +95,11 @@ This one is worth reading twice, because they look like synonyms and aren't.
 - **`rank`** — one of the **eight** competitive divisions. A rank is a tier that
   isn't `all`.
 
-So `constants.RANKS` is eight long and that is correct. `analyse.order_ranks()`
-is exactly the operation "drop `all`, put the other eight in competitive
-order" — it turns tiers into ranks.
+So `RANKS` is eight long and `TIERS` is nine, and that is correct.
 
-The eight ranks, in order — and the order is the whole reason `constants.py`
-exists, because pandas sorts alphabetically and would file Diamond between
-Bronze and Gold:
+The eight ranks, in order — and the order is the whole reason
+`src/lib/constants.ts` exists, because sorting as text would file Diamond
+between Bronze and Gold:
 
 ```
 bronze  silver  gold  platinum  emerald  diamond  master  grandmaster
@@ -126,7 +124,7 @@ own figure by 1.1 points on average and 5.4 points for Moira (25.2 against
 | `pickrate` | site | percent of games the hero was played |
 | `winrate` | site | percent of those games won |
 | `banrate` | site | `null` for quickplay — there is no ban phase |
-| `presence` | ours | `pickrate + banrate`, computed in `analyse.py` |
+| `presence` | ours | `pickrate + banrate`. Not on the site at the moment |
 
 A rate can legitimately be missing. The site uses a negative number as its "no
 data" sentinel; the scraper turns that into `null` on the way in, because a
@@ -205,7 +203,7 @@ Written down so they can be found again rather than rediscovered.
   `generated-at`.
 - **lowercase** for every stored value: `americas`, not `Americas`; `support`,
   not `SUPPORT`. Capitalisation is a display concern and lives in the
-  `*_DISPLAY` maps in `constants.py`.
+  `*_DISPLAY` maps in `src/lib/constants.ts`.
 - **The site's spelling for the thing itself**, where it has one — `pickrate`,
   not `pick_rate`.
 - **`_DISPLAY` maps cover every stored value they might be handed**, including
@@ -213,8 +211,8 @@ Written down so they can be found again rather than rediscovered.
 
 ## Order
 
-pandas sorts alphabetically, so anything with a meaningful order needs that
-order stated somewhere. `constants.py` is that somewhere.
+Text sorts alphabetically, so anything with a meaningful order needs that
+order stated somewhere. `src/lib/constants.ts` is that somewhere.
 
 - **ranks** — competitive order, bronze to grandmaster. Non-negotiable.
 - **roles** — tank, damage, support. The game's own order, and the one every
