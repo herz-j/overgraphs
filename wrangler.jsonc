@@ -12,7 +12,7 @@
   }
   // Served at https://overgraphs.dzheay.net — attached to this Worker in the
   // Cloudflare dashboard, deliberately not declared here. Declaring it would
-  // mean the deploy token needed DNS edit on the whole dzheay.net zone, and
-  // that zone also carries vault.dzheay.net. The domain is set once and does
-  // not change; the token stays limited to Workers scripts.
+  // mean the deploy token needed DNS edit on the whole dzheay.net zone, which
+  // carries more than this site. The domain is set once and does not change;
+  // the token stays limited to Workers scripts.
 }

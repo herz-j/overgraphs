@@ -12,3 +12,6 @@ _site/
 
 # Bun
 node_modules/
+
+# notes for Claude, kept local
+CLAUDE.md
