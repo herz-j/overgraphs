@@ -22,31 +22,26 @@ concurrency:
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    env:
-      # `uv run` re-syncs before it runs, and without this it would reinstate
-      # the dev group that `uv sync --no-dev` just left out — 45 MB of
-      # Playwright downloaded and thrown away on every job.
-      UV_NO_DEV: "1"
     steps:
       - uses: actions/checkout@v7
 
-      # setup-uv stopped publishing floating major tags at v8, so this has to
-      # be an exact version.
-      - uses: astral-sh/setup-uv@v10.1.0
+      - uses: oven-sh/setup-bun@v2
         with:
-          enable-cache: true
+          # Same pin as deploy.yml, so the scrape and the site run on the Bun
+          # they were tested with. Bump both together, on purpose.
+          bun-version: "1.4.5"
 
-      - run: uv sync --no-dev
+      - run: bun install --frozen-lockfile
 
-      # solves the rank weights and rebuilds data/index.json as part of the same run
+      # Also solves the rank weights and rebuilds data/index.json, in the same run.
       - name: Fetch the rates
         env:
           SNAPSHOT_DATE: ${{ inputs.date }}
         run: |
           if [ -n "$SNAPSHOT_DATE" ]; then
-            uv run python -m overgraphs.scraper --date "$SNAPSHOT_DATE"
+            bun run scrape --date "$SNAPSHOT_DATE"
           else
-            uv run python -m overgraphs.scraper
+            bun run scrape
           fi
 
       - name: Commit the snapshot

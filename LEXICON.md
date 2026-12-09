@@ -19,7 +19,7 @@ The site's *codes* change without warning. The cached response in
 patch, says competitive is `rq: "1"`. It moved mid-patch, silently.
 
 The site's *labels* are stable. "Competitive - Role Queue" has been that all
-along. So `scraper.py` resolves every code by reading its label, and the codes
+along. So the scraper (`src/scrape/`) resolves every code by reading its label, and the codes
 never reach `data/`. A file in `data/` should still be readable in a year, when
 the codes mean something else entirely.
 
@@ -46,7 +46,7 @@ The site's labels are "Competitive - Role Queue" and "Quick Play - Role Queue",
 so *queue* is its word, not ours.
 
 **`game_mode` is reserved and does not mean this.** In Overwatch a game mode is
-Control, Escort, Push, Flashpoint, Clash. `scraper.py` can already scrape
+Control, Escort, Push, Flashpoint, Clash. The scraper can already scrape
 per-map data, and the day that lands, `game_mode: "control"` has to be free to
 mean what everyone thinks it means.
 
@@ -129,7 +129,7 @@ own figure by 1.1 points on average and 5.4 points for Moira (25.2 against
 | `presence` | ours | `pickrate + banrate`, computed in `analyse.py` |
 
 A rate can legitimately be missing. The site uses a negative number as its "no
-data" sentinel; `scraper.py` turns that into `null` on the way in, because a
+data" sentinel; the scraper turns that into `null` on the way in, because a
 negative left in place would quietly drag averages down — much worse than a
 visible gap.
 

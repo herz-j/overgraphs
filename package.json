@@ -5,6 +5,7 @@
   "scripts": {
     "build": "bun site/build.ts",
     "dev": "bun site/build.ts --serve",
+    "scrape": "bun src/scrape/cli.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
